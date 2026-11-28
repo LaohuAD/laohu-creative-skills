@@ -6,11 +6,13 @@
 
 ## 1. 电影叙事、镜头语法、剪辑与情绪理论
 
-- **镜头文法、信息 vs 情绪时长与反应镜**：参考 Roy Thompson & Christopher J. Bowen，*Grammar of the Shot* / *Grammar of the Edit*（镜头职能三分：Master / Insert / Reaction、景别推进文法与视听句法）及 Edward Dmytryk，*On Film Editing*（信息吸收时间 vs 情绪发酵深度、反应镜头是情感核心）。运行态闭合于 `SKILL.md` 与 `references/benchmark-directors.md`。
+- **镜头文法、信息 vs 情绪时长与反应镜**：参考 Roy Thompson & Christopher J. Bowen，*Grammar of the Shot* / *Grammar of the Edit*（镜头职能三分：Master / Insert / Reaction、景别推进文法与视听句法）、Edward Dmytryk，*On Film Editing*（信息吸收完毕点 vs 情绪发酵深度、反应镜头是情感核心）、David Bordwell 平均镜长（ASL）影视实证、Ernst Pöppel 心理当下感知窗（Subjective Present）及 Daniel Kahneman 锚定效应与峰值-终值规律（Peak-End Rule，用于破除上限锚定虚高估时与建立情绪保质期判断）。运行态闭合于 `SKILL.md`、`references/prompt-assembly.md`、`references/segmentation-and-handoff.md` 与 `references/benchmark-directors.md`。
 - **景别心理序列与空间调度**：参考 Steven Katz，*Film Directing Shot by Shot*、Ken Dancyger，*The Technique of Film and Video Editing*、Gustavo Mercado，*The Filmmaker's Eye*（大→小聚焦收拢、小→大悬念揭晓、客观→主观→反应沉浸代入、构图负空间与框中框压迫）及 Edward T. Hall 空间距离心理与 Bruce Block 视觉对比与亲和律。运行态提纯内化于 `SKILL.md`。
 - **空镜情绪原则（枕头镜头）与库里肖夫效应**：参考小津安二郎枕头镜头实践（空镜必载具体情绪，无情绪不空镜）与 Lev Kuleshov 蒙太奇实验（客观细节直撞克制反应镜，逼观众大脑在切镜缝隙中自发补完情绪）。运行态闭合于 `SKILL.md` 与 `references/benchmark-directors.md`。
 - **场景价值转向、悬念/惊讶与剪辑冲突优先序**：参考 Robert McKee，*Story*、Alfred Hitchcock 悬念/惊讶分界与 Walter Murch，*In the Blink of an Eye*（情绪 → 故事 → 节奏 → 视线 → 二维平面 → 三维空间六项优先序，以及声音跨切粘合原则）。运行态闭合于 `SKILL.md`、`references/segmentation-and-handoff.md` 与 `references/benchmark-directors.md`。
 - **触觉视觉与身体共情**：参考 Laura U. Marks，*The Skin of the Film*（Haptic Visuality，以皮肤与冷/热/湿/糙/锐/重物体的真实物理摩擦唤醒镜像神经元、破除画面塑料抽离感）。运行态闭合于 `SKILL.md`。
+- **认知连续性、情境模型与画外空间**：参考 Tim J. Smith，*Attentional Theory of Cinematic Continuity*（AToCC，眼动预测、凝视引导与动作切割掩蔽）、Jeffrey M. Zacks，*Event Segmentation Theory* 与情境模型（Situation Model：时空、主体、目标与因果四维连续更新）、Noël Burch，*Theory of Film Practice*（六向画外空间与景深先兆预埋）、David Bordwell，*Staging in Depth*（纵深主次焦层与*Planet Hong Kong* 的“静—爆—静”*Pause–Burst–Pause* 节律）及 Pat P. Miller，*Script Supervising and Film Continuity*（跨镜守恒与道具/伤痕/轴线连戏账本）。运行态闭合于 `SKILL.md` 与 `references/prompt-assembly.md`。
+- **银幕剧作升维、俯视平面调度与镜头光学可见性**：参考 Alexander Mackendrick，*On Film-Making*（双向意志角力 Clash of Wills、前语言空间叙事 Pre-Verbal Storytelling、打破文学字数平摊的戏剧权重弹性剪裁）、David Mamet，*On Directing Film*（动作因果推进替代流水账翻译）、Steven D. Katz，*Film Directing: Shot by Shot*（俯视平面调度图 Overhead Floorplan 与镜头光学可见性 Optical Legibility / 景别匹配微表演）及黑泽明 / 斯皮尔伯格 / 奉俊昊的倾听者反应镜与空间权力几何调度。运行态以四维全闭环原则内化于 `SKILL.md`、`references/prompt-assembly.md` 与三大剧情子模块。
 
 ## 2. 表演、声音、动作力学与动画理论
 
@@ -25,6 +27,7 @@
 
 - **跨模型提示词物理规律（2025–2026 主流模型官方与实战共识）**：综合参考 OpenAI Sora 2 官方指南（One Shot, One Move, One Action 与跨卡锚点一致）、Google Veo 3 / 3.1 官方指南（单镜单一动作、高信噪比词序权重与独立 `Audio:` 声画协同）、Kling 3.0 官方多镜头动作指南（把打斗拆为 1–3 秒原子短拍、进攻与受击分镜拍、Elements 绑定）、ByteDance Seedance 2.0 / 2.5 全能多模态参考实践（15 秒 5–7 镜甜区、30 秒剧场版高密 10–15 镜快切、图/音/视单主责绑定、防未出场参考污染与视频参考让位）、Runway Gen-4 / 4.5 单动作控制、电影三层纵深调度与图底分离（Deep Staging / Figure-Ground Separation，解决扩散模型多物件尺度惯性膨胀与穿模）、潜在空间概念指针像素锚定实践，以及 AI 电影多段工作流（跨段切在气口换景别硬切 ＋ 前段实片高光抽帧延续光色环境，替代硬接半截动作与滥建死板静态场景资产）。
 - **平台专项与光学专项**：隔离于 `references/platform-seedance.md` 与 `references/anamorphic-optics.md`（平时 0 加载）。
+- **Video DiT 双向时空注意力、属性绑定与正向传感器成像（防粉红大象）**：综合视频扩散 Transformer 时空一致性与跨模态注意力研究（Yin et al., 2026，Video DiT 跨帧注意力传播机制；跨注意力属性泄漏 / Prompt Bleeding 与就近 Token 绑定规律；Daniel M. Wegner 讽刺过程理论与扩散模型跨注意力否定词激活规律——正文中写入“无某物/不露某面”会反向激活目标实体 Token 造成粉红大象污染），在 `SKILL.md` 与 `references/prompt-assembly.md` 闭合为“正向传感器成像（只拍有、不拍无）× 状态括号与纯净动作流双通道”。
 
 ## 4. 演进记录
 
@@ -36,9 +39,5 @@
   2. **彻底扭转视频模型反向假设**：废除“15 秒强压 1–3 镜 / 单镜硬塞整套攻防链 / 单镜 120–180 字工程参数单 / 块内逐镜死时间轴（`0.0–1.5s`）”四大僵化枷锁，确立**一镜一事原子切镜（15 秒文戏 3–6 镜、武打 5–7 镜）、单镜 50–90 字高杠杆钢钉、块内去死时间码改自然节奏词＋活态微动、块外给建议生成总时长区间**；
   3. **打通由里及表的四维情绪与物理控制链**：补齐歌词式大胆质疑输入与剥壳换血、灵魂三问（情绪核 × 情绪阻力 × 唯一视觉母题）、情绪驱动完整分镜文法（主/插/反、大→小/小→大/客观→主观→反应心理原理、信息短情绪长、无情绪不空镜、库里肖夫缝隙与构图压迫）、极轻三链后台逻辑暗检（伏笔因果链 / 手物连戏链 / 2 行空间站位），以及四颗高杠杆钢钉（唯一几何可见面破正面人脸偏置、物理铁证三支点反推发力、面部松弛＋单点生理泄密＋触觉联觉＋跨镜情绪物理残留）；
   4. **升级全模态资产分级与跨 P 无缝衔接正道**：支持图/音/视三模态按段零污染精准引用（只引本段真实出场资产、视频参考清冲突运镜词、实用分级不滥建死板场景与状态资产）；确立跨段绝不劈半截动作、切在回合/气口换景别硬切 ＋ 跨段声桥 ＋ 前段实片高光抽帧延续光色的四档衔接策略。
-- `v7.1`（2026-11-26）：吸收 30 秒实拍生成成片实测反馈与剧场版动画高标对标，完成五项精准升维——
-  1. **未锁定剧本与既有提示词旧稿全面纳入大胆升维态**：明确“改通顺、修穿帮”仅是及格线，必须同步拉升 1 秒强钩子开场、人体本能动作修复、喜剧滞后反应、仰俯机位、前景光学景深与奇观尺度；
-  2. **废除固定 8 镜硬上限**：按“单段时长 × 节奏类型”弹性伸缩，30 秒高频剧场版动画/喜剧/史诗大胆放开至 10–15 镜，支持风雪浪涌等物理动势跨场无缝转场；
-  3. **新增复杂群像与多元素大场面四律及 VFX 阵列防穿模铁律**：以一主多群、三层纵深隔离＋主角 Z 轴净空区＋物小于口比例、特写切全景必换明显观察角（破尺度惯性）及动静守恒律，根治实测中后景飞剑膨胀撑破光环、扎穿前景主角与指向跑偏问题；
-  4. **补全大银幕光学纵深/像素级媒介肌理与概念指针三轨平衡法**：在控稳前提下主动种入前景虚焦散景、冷暖光色与 2.5D 水粉次表面等像素级肌理，确立名作片名“先写透像素 DNA 再按平台可选辅锚”的平衡策略；
-  5. **确立奇观尺度裁决与“极小因 × 极大果”神级反差**：理清剧本改结局与视频拉满奇观尺度的职责边界，并在看片排障表中补充阵列穿模与画质平淡两项实测减法修法。
+
+多参考素材按分段编号，一段内只列出会用到的图像、声音与视频。镜头密度随人物表演、特效和喜剧节拍调整，给资产制作提供可逐项核对的拍摄清单。
