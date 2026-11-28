@@ -430,3 +430,7 @@ These source scopes support conditional local questions and production mapping o
   - **George Loewenstein，“The Psychology of Curiosity: A Review and Reinterpretation”（*Psychological Bulletin*, 1994，信息缺口理论 Information-Gap Theory）× James A. Russell 情绪二维环（接续上文 2026-11-22 条目）**：提出好奇心源于当前已知与想知之间的精确信息缺口，情绪可按唤醒度与效价维度拆解。**本地改写：** 将动画情绪设计从“凭感觉猜氛围”升级为按唤醒度/效价与信息缺口制造“好奇→期待→顿悟→震撼”的镜头与信息揭示顺序。
   - **Bluma Zeigarnik（1927，蔡格尼克效应 Zeigarnik Effect）与 Steve Swink（*Game Feel*）/ Martin Jonasson（“Juice it or Lose it”）物理手感原则**：未完成动作触发大脑持续追踪直至闭环；带有触觉联觉与物理弹性反馈的微观交互（Juice）制造持续的多巴胺预期与解压爽感。**本地改写：** 支撑开场 1.5 秒物理未完成钩子与全程磁吸咬合、弹性阻尼、每 1.5–2.5 秒微期待→微兑现循环的动态体感审片，并明确静态关键帧不能替代连续动态小样验收。
 - 以上为跨学科方法论登记，不构成具体成片已通过观众质量评估的实证。
+
+## 影视调度与声音
+
+动画调度参考本仓视频入口的镜头距离、视线与空间连续性，结合 Disney 动画中跟随动作与延迟停顿，用实际音轨的语句和节拍安排出画时间。

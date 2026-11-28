@@ -264,3 +264,11 @@ Library of Congress、Smithsonian Folkways、Berklee、作者本人材料、同�
 
 - **David Huron《甜蜜的预期》（*Sweet Anticipation*, 2006, ITPRA 理论）与 Pat Pattison / Ralph Murphy 副歌中心法则**：核验日期 2026-11-23。解释了 Exp-v16 预副歌蓄压拧紧后副歌反而跌成情绪低点的机理（防御盾牌、比喻说明与理性结案阻断了 Tension → Contrastive Valence 释放），以及 Exp-v17 一锅煮式破防指令反向把主歌和格调污染成抖音口水的根因；由此确立主歌与副歌双脑物理隔离的两阶段解耦流程（先按 `laohu-title-chorus` 锁定副歌核，再切回克制镜头大脑编织其余段落，并配合预副歌收束韵 → 副歌宽亮开口韵的声场绽放）。
 - **认知具身与唤醒研究（Pulvermüller 动作动词具身激活、Berlyne 惊奇与冲突唤起、Loewenstein 信息缺口理论）与传播记忆点研究（Rachel Giora *Optimal Innovation Hypothesis* 2004、William Empson 1930、Wolfgang Iser 文本空白理论、Craik & Lockhart 加工深度、McGraw & Warren 良性越界、Jonah Berger《疯传》、Chip & Dan Heath《粘住》）**：核验日期 2026-11-23。经 Exp-v13 至 Exp-v19 七轮单变量纯净隔离实证，收敛为 200–270 字抒情留白容器、80/20 素底点睛与 100% 地道母语（清扫塑料道具、生造怪词与空洞体感谓语刷屏）、全曲 2–3 处黄金记忆点分布与三秒质检（六大武器唯一真源维护在 `laohu-title/SKILL.md`），并按三级风格非对称突出原则定制落地至核心曲风子 Skill；以上均为纸面文本与传播机制依据，真实演唱与旋律适配仍待配曲实唱核验。
+
+
+
+## 2026-11-28 field1 单核诗乐情态场基线落地与上位诗学补录
+
+- **王国维《人间词话》「有我之境：以我观物，故物皆著我之色彩」与「不隔」论、Jonathan Culler《抒情诗理论》（*Theory of the Lyric*, 2015）抒情当下性、T.S. Eliot 客观对应物（Objective Correlative）**：核验日期 2026-11-28。作为本次 `field1` 正式落地的上位统摄母法，彻底界定歌词所属的「单核诗乐情态场（以情染物 × 凝时咏叹）」与客观信息宇宙（事件经过叙事、心理报告、理性因果辩论、无人物理说明书、冰冷无情功能杂物）的本体边界，并将运行态 `SKILL.md` 全面净化为无学术黑话的自然作词心法（学术出处统一沉降留存本文件）。
+- **Eleanor Rosch 原型范畴理论（Prototype Theory）、Dedre Gentner 结构映射理论（Structure-Mapping Theory）、George Lakoff & Mark Johnson 概念隐喻理论与 Sheila Davis / 余光中声律与汉语意合工艺**：核验日期 2026-11-28。支持 `field1` 单核诗意母体选材（只收情绪可一秒染透且具真实特质关联的高美感载体）、`XAXA XAXA` 副歌一韵贯通与自由择韵、5–10 字清爽歌性落差及「脱韵搭配洁癖检」；经四组真实落盘隔离测试与盲审并获老胡确认后正式落盘为当前基线。
+- **高阶殿堂级奇喻与意象张力预研理论（供后续隔离升级迭代参考）**：Gilles Fauconnier & Mark Turner 概念整合理论中的双域整合与涌现结构（Double-Scope Blends & Emergent Structure）、Max Black 隐喻互动论（Interaction Theory of Metaphor, 1954/1962：关联蕴涵系统 *System of Associated Implications*）、Paul Ricoeur《活隐喻》（*The Rule of Metaphor*, 1975：语义抵牾 *Semantic Impertinence* 与辩证张力）、以及刘勰《文心雕龙·比兴 / 练字》、陈廷焯《白雨斋词话》沉郁顿挫论与林夕《富士山下》、黄伟文《陀飞轮》、方文山《青花瓷》公开词作结构观察。以上理论与作品观察仅用于阐明高辨识度意象与张力生成机制，不直接替代真实听众与演唱验证。

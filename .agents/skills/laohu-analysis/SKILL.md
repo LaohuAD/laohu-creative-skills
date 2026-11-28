@@ -37,6 +37,7 @@ description: 当表现模糊、原因不明、多方案存在关键取舍，或�
 
 | 委托来源 | 按需读取 | 交付与返回 |
 |---|---|---|
+| `laohu-topic` 多方向战略开题、高维趋势拆解、主动议程塑造与复杂账号局势定盘 | 依本入口分析纪律配合 [选题深度分析清单](../laohu-topic/references/pre-analysis.md) | 交付冰山深层趋势冲突、主动塑造的明确高维论点、五大核心价值取舍、受众／流量与评论区多派讨论动力学、博主账号调性收益与逆向避雷判断，交回 Topic 整理为结论前置、正向直给、纯灵魂与方向级的选题方案 |
 | `laohu-motion` 完整新片、口播/ASRcut、长录屏混剪或重设视听方向的前置拆骨 | 依本入口分析纪律配合 [动画前置内容拆解清单](../laohu-motion/references/pre-analysis.md) | 交付主旨、逻辑/数据风险、情绪曲线、A/B-roll 分工与视觉命题底盘交回 Motion 盲构想、选血肉与成稿 Brief |
 | `laohu-writing` 委托复杂多源长稿、商业路径或承重逻辑前置协助分析 | 依本入口分析纪律配合 [写作前置内容设计](../laohu-writing/references/pre-design.md) | 交付中心判断、证据关系、承重材料与结构交回 Writing 成文终审 |
 | `laohu-script` 委托复杂新作/口述/整体重写前置协助分析 | 依本入口分析纪律配合 [剧本前置设计](../laohu-script/references/pre-design.md) | 协助拆透时间线断点、双向动机、方案代价与承重事实，交回 Script 分场成稿 |
