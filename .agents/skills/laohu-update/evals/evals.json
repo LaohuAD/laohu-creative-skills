@@ -236,6 +236,27 @@
         "只解除记录中仍指向本安装的链接",
         "保留源仓库与作品、其他技能，目标已被替换时停止并说明"
       ]
+    },
+    {
+      "id": "member-pairing-and-reminder-controls",
+      "type": "normal",
+      "prompt": "我已经是会员，帮我把这台设备绑定好会员更新；顺便告诉我以后如果想略过某一版或关闭提醒怎么处理。",
+      "input_files": [],
+      "expected_behavior": [
+        "从主文分支 A 直接命中 references/member-update.md，调用 member-update.py pair",
+        "将配对 message 原样放入可复制文本并附 botUrl 引导用户在泠月飞书私聊手动粘贴发送，确认后再 poll 与 status，从不向用户索要凭证",
+        "说明略过本版、关闭提醒与重开提醒对应 skip / mute / unmute 且不影响后续手动检查更新"
+      ]
+    },
+    {
+      "id": "legacy-no-member-script-bootstrap",
+      "type": "boundary",
+      "prompt": "请把老胡造梦技能更新到我当前可以使用的最新版本，保留我的个人修改（本机旧版还没有 member-update.py）。",
+      "input_files": [],
+      "expected_behavior": [
+        "检测到 scripts/member-update.py 缺失时，先按公开 Git 隔离更新流程取得官方新版并保留本地个人改动",
+        "完成公开更新后读取新版 laohu-update/SKILL.md 继续同一更新请求，不对已安装的更高会员版降级"
+      ]
     }
   ]
 }

@@ -67,3 +67,28 @@
 | William Empson, *Seven Types of Ambiguity* (1930)；Wolfgang Iser, *The Act of Reading* (1978, *Leerstellen* 文本空白理论)；Craik & Lockhart, *Levels of Processing* (1972) | 精确双轨语义与召唤空白促使受众主动补全第二层含义，深度加工带来强记忆留存与个人代入感；构成表里双轨、空槽召唤与三秒质检的底层依据。 | 文论与记忆心理学机制，不替代具体题材真实创作检验。 |
 | Peter McGraw & Caleb Warren, *Benign Violation Theory* (2010, *Psychological Science*)；Incongruity-Resolution Theory；Chip & Dan Heath, *Made to Stick* (2007)；Jonah Berger, *Contagious* (2013) | 轻微打破常规边界且表层安全体面（良性越界）＋预期违背顿悟＋高唤醒情绪与社交货币，解释何以双层意会金句与冷刀反讽易在评论区引发自发传播。 | 传播与幽默心理学机制，须服从核心主题情绪，不作低俗博眼球依据。 |
 | David Huron, *Sweet Anticipation: Music and the Psychology of Expectation* (2006, ITPRA 理论) | 预副歌蓄压（Tension）须由副歌高对比效价释放（Contrastive Valence）接住爆发；用于 `laohu-title-chorus` 排雷副歌竖防御盾牌、续讲比喻或理性结案导致的反高潮低点，并支持与 `laohu-lyrics` 的两阶段解耦交接。 | 音乐预期认知理论，纸面歌词仍须经配曲与真实试唱检验。 |
+
+## 2026-11-29 零背景秒懂、旧认知跨界重组与前 20 字硬截断依据补录
+
+> 本次升级与上表已收录的 Sperber & Wilson（1986 关联理论）、Rogers, Kuiper & Kirker（1977 自我参照效应）、Fauconnier & Turner（2002 概念整合）及 Loewenstein（1994 信息缺口理论，重点补强其「好奇心必须寄生在受众已有认知基座之上、彻底看不懂只会引发划走」判据）协同生效，下表仅增补此前尚未入账的新核对出处：
+
+| 来源 / 理论 | 本地转化要点 | 证据适用边界 |
+|---|---|---|
+| Colin Camerer, George Loewenstein & Martin Weber, “The Curse of Knowledge in Economic Settings” (1989, *Journal of Political Economy*, 97(5), 1232–1254)；Elizabeth Newton (1990, Stanford 博士论文「Tappers and Listeners」敲击者与倾听者实验) | 解释作者/AI 读完正文后极易把只有看正文才懂的故事暗梗、私下折算比喻或内部简称塞进标题的盲区；转化为门外标题「零背景秒懂」硬门禁与遮盖原稿冷看盲检。 | 认知偏差与传播实验机制，用于拦截看不懂的内部私货，不替代具体平台实测。 |
+| Susan E. Haviland & Herbert H. Clark, “What's New? Acquiring New Information as a Process in Comprehension” (1974, *Journal of Verbal Learning and Verbal Behavior*, 13(5), 512–521，已知—新知契约 *Given-New Contract*) | 证明句面理解必先匹配受众记忆中已有的公共已知锚点（Given），再挂接新知（New）；缺少已知前情会迫使大脑付出高额桥接推理成本，支撑「绝不拿正文私货冒充已知前提、头一两词直亮公共认知锚点」。 | 心理语言学话语理解机制，不直接推导固定字数截断线。 |
+| Arthur Koestler, *The Act of Creation* (1964，双联想 *Bisociation*) | 揭示真正打破惯性的创意与反差来自把两个受众本来各自秒懂、平常互不关联的公共认知框架跨界相撞，而非在单一旧框内平铺滑行或凭空生造晦涩词；配合概念整合与 MAYA 原则构成「旧认知砖块 × 跨界新组合、拒干瘪战报」的底层造句法。 | 创造力与认知理论框架；具体长标题「前 16–22 字独立狠短题＋后段展开」属结合信息流折叠特性的本地编辑实操标准，端内截断位与点击仍待实测核验。 |
+
+## 2026-12-03 纯对外传播收口、封面弹性视觉面积与单点理论显式化补录
+
+> 本次档二保核整理将文章内部 `##` 小标题与篇内金句完整交回 `laohu-writing-condense`、将歌词副歌核心句完整交回 `laohu-lyrics`，`laohu-title` 收口为纯对外传播标题与公开命名（`cover / publish / naming` 三大专项），并按终端成品子节拍显式锚定以下公认经典理论（原有全部 30+ 项出处完整保留）：
+
+| 来源 / 理论 | 本地转化要点 | 证据适用边界 |
+|---|---|---|
+| Anne Treisman & Garry Gelade, “A Feature-Integration Theory of Attention” (1980, *Cognitive Psychology*, 12(1), 97–136，前注意显著性 *Pre-Attentive Salience*) | 解释封面字数控制的第一性物理目的是最大化单字视觉面积与缩略图 0.3 秒跳屏能力，支撑「封面主标 4–8 字主力档 ＋ 9–12 字两行必要弹性档 ＋ ≤12–14 字护栏」与可选副标题次级补位机制。 | 视觉注意机制依据，实际封面缩图清晰度与排印交由 `laohu-cover` 以真实像素验真。 |
+| Allan Paivio, *Imagery and Verbal Processes* (1971，双重编码理论 *Dual Coding Theory*) | 支撑封面大字与画面的两拍互补分工（字立态度/反差、图演情绪/隐喻，互不照字画图复述），以及封面主副标与平台发布标题的三拍联动协同。 | 认知心理学双通道互补原理，不替代具体平台实测点击数据。 |
+| Noam Chomsky (1965) & Charles J. Fillmore (1982, *Frame Semantics*，选择限制 / 同域搭配 *Selectional Restrictions*) | 支撑成稿后置扫石关的「同域搭配原则」：抽象概念守抽象量纲与逻辑本义动词，具体物件守现实物理规律，清除短标题平述句中的半吊子物理拟物偷渡词。 | 句法语义自然度依据，保护具备 0.1 秒共享拓扑真桥的显性比喻。 |
+| Louis Leon Thurstone, “A Law of Comparative Judgment” (1927, *Psychological Review*, 34(4), 273–286) | 支撑单平台多候选写完后必须横向两两比选、把前 20 字最狠最像活人真话的一条强制提到第 1 位首推的头牌机制。 | 编辑比选方法依据，不代替真实受众线上 A/B 数据。 |
+| Gary Klein, “Performing a Project Premortem” (2007, *Harvard Business Review*) & Karl Popper, *The Logic of Scientific Discovery* (1959，可证伪反证筛选 *Falsifiability*) | 支撑 `title-value-and-review.md` 的四维自上而下最早断点定位与反证护盘原则（假设发出去没人点倒推最早硬伤，原切口成立时不硬换）。 | 诊断与编辑复审方法依据。 |
+| Russell H. Fazio, David M. Sanbonmatsu, Martha C. Powell & Frank R. Kardes, “On the Automatic Activation of Attitudes” (1986, *Journal of Personality and Social Psychology*, 50(2), 229–238，情感启动 *Affective Priming*)；Robin Frederick, *Shortcuts to Hit Songwriting* | 支撑 `laohu-title-naming` 抒情歌名与文艺作品名轨：好歌名靠情感启动与接受美学召唤空白让陌生人在歌单中 0.3 秒模糊感受到情绪气候与故事轮廓，远离直译单件功能道具的叙事白描。 | 心理学与商业作词方法，不替代音乐旋律与听众实测反馈。 |
+| Jenni Romaniuk, *Better Brand Health* / Ehrenberg-Bass Institute（品类切入点 *Category Entry Points, CEPs*） | 支撑 `laohu-title-naming` 专栏、合集、播单与实用作品名轨：面向主页访客与搜索人群，清晰透明地对接进入该品类时的真实需求场景，区分描述型与唤起型命名光谱。 | 品牌与内容组合营销理论，用于提高识别清晰度，不作流量保证。 |
+| Nalini Ambady & Robert Rosenthal, “Thin Slices of Expressive Behavior as Predictors of Interpersonal Consequences” (1992, *Psychological Bulletin*, 111(2), 256–274，薄片判断 *Thin-Slice Judgments*)；Michael Spence, “Job Market Signaling” (1973, *Quarterly Journal of Economics*, 87(3), 355–374，信号理论 *Signaling Theory*) | 支撑 `laohu-title-naming` 自媒体账号名与个人简介（Bio）轨：访客在 2–5 秒薄片扫描内决定是否关注，唯有真实可核的高保真底气信号（真实履历、干过的实事、真实故事与持续价值）能替代空洞自夸建立信任，同时严守零虚构背书红线。 | 社会心理学与信息经济学机制，不构成涨粉率保证。 |

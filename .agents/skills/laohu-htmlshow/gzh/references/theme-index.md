@@ -14,11 +14,11 @@
 | 留白禅意风 | `#4A5D52` 墨绿 | 禅意冥想、极简生活、深度随笔、艺术留白（呼吸感最强；有原文引言时使用引言卡） | `references/theme-zen-whitespace.md` | `border-bottom:1.5px solid #B5C8BC;font-weight:500;` |
 | 摸鱼票据风 | `#059669` emerald | 测评、工具对比、创意评测（票据/门票视觉隐喻、编号+硬阴影卡片；评分只在原文或授权提供时展示） | `references/theme-moyu-ticket.md` | `border-bottom:2px solid #A7F3D0;font-weight:600;` |
 | 橄榄手记 | `#1e1f23` 墨黑（配橙 `#ed7b2f`） | 内刊手记、深度评测、案例复盘、系统性说明文档（编辑部内刊质感，分节形式多样，信息密度偏高） | `references/theme-olive-journal.md` | `border-bottom:2px solid #ed7b2f;font-weight:600;` |
-| 素笺 | `#756655` 暖灰 | 长文、生活随笔；居中章节、双细线引文、暖纸色代码区 | `references/theme-wedraft-plain-paper.md` | `border-bottom:1px solid #756655;` |
-| 墨刊 | `#272727` 墨黑 | 深度报道、人物文章；衬线标题与引文、同行章节号、刊物细线 | `references/theme-wedraft-ink-journal.md` | `border-bottom:1px solid #272727;` |
-| 青岚 | `#27675C` 松青 | 人文与知识长文；分行短线编号、浅青引文、较舒展正文 | `references/theme-wedraft-jade-notes.md` | `border-bottom:1px solid #27675C;` |
-| 蓝图 | `#2857B7` 理性蓝 | 技术、方法、数据解读；同行等宽章节号、蓝色细引线、紧凑表格 | `references/theme-wedraft-blueprint.md` | `border-bottom:1px solid #2857B7;` |
-| 朱砂 | `#A3453C` 砖红 | 观点、文化与品牌故事；衬线大编号、暖色引文、左侧短分割线 | `references/theme-wedraft-cinnabar.md` | `border-bottom:1px solid #A3453C;` |
+| 素笺 | `#7C634E` 陶土暖棕 | 随笔、复盘、深度叙事（温润纸感书信手账风；居中对称书卷章头、双细线金句卡、空心环暖米列表） | `references/theme-wedraft-plain-paper.md` | `border-bottom:2px solid #D5C3AA;font-weight:600;` |
+| 墨刊 | `#1A1A1A` 浓墨（配暗金 `#9A7B4F`） | 深度报道、人物特稿、商业评论（当代思想报刊风；双轨衬线栏头、暗金细线引文、方点列表与金融三线斑马表） | `references/theme-wedraft-ink-journal.md` | `border-bottom:2px solid #9A7B4F;font-weight:600;` |
+| 青岚 | `#1F6B5C` 松青 | 人文科普、认知思考、读书笔记（东方雅集书院札记风；青竹胶囊章头、玉青圆角金句卡与清雅条目卡） | `references/theme-wedraft-jade-notes.md` | `border-bottom:2px solid #96C7B9;font-weight:600;` |
+| 蓝图 | `#2356B8` 理性蓝 | AI 技术拆解、方法论、数据研报（精密工程研报架构风；蓝底序号章头、冰蓝胶囊小节、深色终端代码与蓝表头斑马表） | `references/theme-wedraft-blueprint.md` | `border-bottom:2px solid #93B4EB;font-weight:600;` |
+| 朱砂 | `#A63D33` 朱砂（配暖金 `#C88A3B`） | 商业锐评、文化叙事、品牌故事（东方朱印锐利观点风；大衬线朱砂章号配暖金竖杠、宣纸金句卡与朱点卡片） | `references/theme-wedraft-cinnabar.md` | `border-bottom:2px solid #E2ABA1;font-weight:600;` |
 
 ## 选择建议
 

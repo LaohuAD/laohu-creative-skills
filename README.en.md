@@ -64,29 +64,30 @@ When you know what you want to do, choose the matching command. When you only kn
 
 | Command | Use it for |
 | --- | --- |
-| /laohu | Clarifying a request and choosing a creative direction |
-| /laohu-audit | Confirm concrete issues in works, prompts, Skills, and workflows against their goals and evidence |
-| /laohu-analysis | Explain causes or turn confirmed goals into actionable plans |
-| /laohu-evolution | Capturing experience and improving creative methods |
-| /laohu-story | Finding and developing creative starting points for music, writing, images, and other media |
-| /laohu-writing | Writing, revision, spoken scripts, and expression |
-| /laohu-cover | Cover concepts and cover prompts |
-| /laohu-image | Image concepts and image-generation prompts |
-| /laohu-title | Titles, names, and entry points |
-| /laohu-htmlshow | Polished, readable HTML views for articles, reports, prompts, and scripts, plus on-demand WeChat article formatting |
-| /laohu-assets | Reusable visual assets (default seamless four-grid or single image) and authorized voice prompts |
-| /laohu-archive | Creating and reusing work folders to keep each project’s files together |
-| /laohu-update | Installing the repo, managing global entries, and updating through Git |
-| /laohu-video | Script splitting (default 15s, adjustable) and 4-track drama/martial-arts/VFX/animation video prompts |
-| /laohu-script | Develops story ideas into scripts, from pre-design and scenes to action, dialogue, and audiovisual expression |
+| /laohu | Clarify goals, dynamically discover entries, recommend single or composed skills, and guide installation/updates |
+| /laohu-audit | Evidence-based review of works, prompts, Skills, and workflows with minimal before/after diffs and change-scope gating |
+| /laohu-analysis | Find the earliest leverage bottleneck, weigh tradeoffs, dissect finished deliverables, and architect asset-preserving Skill upgrades |
+| /laohu-evolution | Evolve and refactor Skills/rules bottom-up with strict scope gating, positive framing, and optional two-way framework evolution |
+| /laohu-story | Expand raw sparks or life slices into rich creative angles, full story structures, or non-narrative inspiration briefs |
+| /laohu-writing | Write, restructure, or review WeChat articles, tutorials, spoken scripts, X/Moments short posts, and Feishu docs |
+| /laohu-cover | Design feed covers, infographics/diagrams, inline explainer visuals, posters, and animation/UI styleframes |
+| /laohu-image | Design single pure-visual frames (including textless covers) with lighting, composition, and Chinese positive prompts |
+| /laohu-title | Craft external cover titles, platform/search/GEO publish titles, song/work/series names, and creator bios |
+| /laohu-htmlshow | Turn Markdown, reports, prompts, and scripts into standalone offline HTML pages, plus on-demand WeChat article formatting |
+| /laohu-assets | Screen and build reusable visual assets (default seamless 4-grid or single image) and authorized voice prompts |
+| /laohu-archive | Create and reuse work folders across categories (`works/` or confirmed external paths) and reference library containers |
+| /laohu-update | Clone/update the full Git repo, manage global entries, pair member devices, and control update reminders |
+| /laohu-video | Auto-split scripts (default 15s, adjustable) into 4-track drama/martial-arts/VFX/animation three-part video prompts |
+| /laohu-script | Develop ideas or briefs into cinema, drama, short-drama, or animation scripts with pre-design, scenes, dialogue, and handoff |
 | /laohu-lyrics | Write or revise lyrics across 28 on-demand genre/language/purpose specializations with chorus hook alignment |
-| /laohu-arrangement | Arrange music from lyrics, melody, audio, or a brief (plans, AI control packs, notation, MIDI) and design animation/video sound |
-| /laohu-luna | Keep the current session model as Commander, flexibly delegate bounded tasks via the host's subagents or user-selected CLI/model, and review actual outputs |
-| /laohu-novel | Create, continue, adapt, and revise novels; turn story concepts or chapter briefs into prose |
-| /laohu-topic | Top-level cross-category strategic topic planning: core needs, audience value, trend potential, and handoff briefs |
-| /laohu-motion | Turn an idea, narration, or existing project into deterministic native-code Showreel animations, rendered and verified locally |
-| /laohu-asrcut | Create traceable virtual rough/fine cuts, a compiled timeline, and a review report from recordings, screen captures, ASR, or SRT; export edited audio only when authorized |
-| /laohu-benchmark | Closely analyze works, build evidence-bounded transferable methods, and search or save local method atoms when authorized |
+| /laohu-arrangement | Compose and arrange from lyrics, melody, audio, or briefs (AI music packs, blueprints, YuE2 ABC, notation/MIDI, style prompts) |
+| /laohu-luna | Cross-host dual-track Commander: route engineering to GPT/Codex and aesthetic/creative work & review to Antigravity/Gemini with real-artifact acceptance and isolated testing |
+| /laohu-novel | Create, continue, adapt, and revise novels from pre-design and chapter outlines to full prose |
+| /laohu-topic | Top-level cross-category strategic topic planning: core needs, audience value, trend windows, and clean handoff briefs |
+| /laohu-motion | Build, render, and inspect deterministic native-code `render(t)` Showreel animations and narration hybrids locally |
+| /laohu-asrcut | Traceable virtual rough/fine cuts, compiled timeline, and review page from recordings, screen captures, ASR, or SRT; authorized export |
+| /laohu-benchmark | Dissect works into evidence-bounded transferable methods, high-leverage variants, cross-media transfers, and local method libraries |
+| /laohu-audio | Direct voice pacing, synchronized physical Foley, and dynamic music from silent picture/SRT into three-section multimodal audio model prompts · [Skill definition](.agents/skills/laohu-audio/SKILL.md) |
 
 This table lists currently defined public entries in display order; the order is for browsing and does not set recommendation priority or a fixed workflow. The live scan can discover a newly added public entry before its table entry is updated; use the `/laohu` capability directory to check its current definition. Reserved folders are not formal capabilities. Project workspaces can discover the directly deployed entries in `.agents/skills/`. Global registration includes first- and second-level entries only; third-level internal specializations (including WeChat formatting inside `/laohu-htmlshow`) are read on demand by their owning second-level entry and are not registered separately.
 
@@ -100,7 +101,7 @@ These four pieces connect into one practical workflow—use just the piece you n
 
 | Piece | Role | What it solves | Link |
 | --- | --- | --- | --- |
-| **Laohu Creative Skills** (this repo) | **Brain & methods** | 23 modular Agent skills covering topics, writing, titles, covers, scripts, novels, lyrics, arrangements, video prompts, motion graphics, and review | [GitHub](https://github.com/LaohuAD/laohu-creative-skills) |
+| **Laohu Creative Skills** (this repo) | **Brain & methods** | 24 modular Agent skills covering topics, writing, titles, covers, scripts, novels, lyrics, arrangements, video prompts, motion graphics, audio direction, and review | [Agent guide](docs/agent-guide.txt) |
 | **Laohu Creative Studio** (local workbench) | **Hands & canvas** | Local infinite canvas, video cloning, native animation, and multimodal creation—keeping your assets, parameters, and reusable workflows on your own machine (with native Agent & `laohu-motion` support) | [GitHub](https://github.com/LaohuAD/laohu-creative-studio) |
 | **Laohu Model Hut** | **Affordable model API** | One account for hundreds of text, image, video, music, and voice models—natively integrated in Creative Studio with budget-friendly low-price routes and transparent pay-as-you-go billing | [Models & Live Pricing](https://api.lao-hu.com/pricing) |
 | **Laohu Website** | **Works, guides & community** | Finished AI works, step-by-step [tutorials & workflows](https://lao-hu.com/learn/), all open-source tools, and the [Dream Maker community](https://lao-hu.com/#community) | [lao-hu.com](https://lao-hu.com/) |

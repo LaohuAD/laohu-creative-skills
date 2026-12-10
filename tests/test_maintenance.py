@@ -403,6 +403,12 @@ class ProjectTests(unittest.TestCase):
 
     def test_checked_in_mixed_style_index_does_not_use_legacy_raw_source_link_exemption(self):
         index_path = ROOT / checker.STYLE_INDEX
+        if not index_path.exists():
+            self.assertEqual(checker.pinned_raw_style_entries(ROOT), {})
+            report = checker.check_project(ROOT)
+            self.assertTrue(report["ok"], report["errors"])
+            self.assertEqual(report["sourceLinkWarnings"], [])
+            return
         raw = index_path.read_bytes()
         index = json.loads(raw)
         self.assertNotEqual(hashlib.sha256(raw).hexdigest(), checker.STYLE_INDEX_SHA256,

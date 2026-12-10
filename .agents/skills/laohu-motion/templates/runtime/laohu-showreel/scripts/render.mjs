@@ -7,9 +7,10 @@
 // discrete copy/cuts on the output frame while motion uses sub-sample time t.
 //
 // Video
-//   node render.mjs <project> [--out out/video.mp4] [--size 1920x1080] [--fps 30] [--workers 3]
-//                   [--start 0] [--duration D] [--subframes 1] [--shutter 0.5] [--dpr 1]
-//                   [--audio audio/music.wav] [--grain 0] [--crf 16] [--png] [--q "k=v&k2=v2"]
+//   node render.mjs <project> [--out out/video.mp4] [--also-silent out/silent.mp4] [--hw] [--preset medium]
+//                   [--size 1920x1080] [--fps 30] [--workers 3] [--start 0] [--duration D]
+//                   [--subframes 1] [--shutter 0.5] [--dpr 1] [--audio audio/music.wav]
+//                   [--grain 0] [--crf 16] [--png] [--q "k=v&k2=v2"]
 // Stills (review frames, PNG) and contact sheet
 //   node render.mjs <project> --still 0.5,2,7.25 [--out qa/stills] [--sheet]
 //   node render.mjs <project> --range 0:15:1 [--out qa/stills] [--sheet]
@@ -64,6 +65,41 @@ async function shoot(page, t, type = fmt, frameTime = t) {
     ? window.render(t, { frameTime, fps })
     : window.render(t), { t, frameTime, fps: FPS });
   return await page.screenshot({ type, ...(type === 'jpeg' ? { quality: 95 } : {}), clip: { x: 0, y: 0, width: W, height: H } });
+}
+
+// Fast single-pass dual capture: supports both pure #stage canvas (toDataURL) and Hybrid Stage (#overlay DOM/SVG/CSS3D + #subtitles)
+async function shootDual(page, t, type = fmt) {
+  const mime = type === 'png' ? 'image/png' : 'image/jpeg';
+  const probe = await page.evaluate(async ({ t, mime }) => {
+    const c = document.querySelector('#stage');
+    const hasSceneApi = typeof window.renderScene === 'function' && typeof window.renderSubtitle === 'function';
+    if (!hasSceneApi) return { mode: 'fallback' };
+    await window.renderScene(t);
+    const overlay = document.querySelector('#overlay');
+    const hasOverlay = Boolean(overlay && (overlay.childElementCount > 0 || overlay.innerHTML.trim().length > 0));
+    const hasSubCanvas = Boolean(document.querySelector('#subtitles'));
+    if (!hasOverlay && !hasSubCanvas && c && typeof c.toDataURL === 'function') {
+      const silentUrl = c.toDataURL(mime, 0.92);
+      const hadSub = Boolean(await window.renderSubtitle(t));
+      const mainUrl = hadSub ? c.toDataURL(mime, 0.92) : null;
+      return { mode: 'canvas', silentUrl, mainUrl };
+    }
+    return { mode: 'hybrid' };
+  }, { t, mime });
+  if (probe.mode === 'canvas') {
+    const silentBuf = Buffer.from(probe.silentUrl.slice(probe.silentUrl.indexOf(',') + 1), 'base64');
+    const mainBuf = probe.mainUrl ? Buffer.from(probe.mainUrl.slice(probe.mainUrl.indexOf(',') + 1), 'base64') : silentBuf;
+    return { mainBuf, silentBuf };
+  }
+  if (probe.mode === 'hybrid') {
+    const shotOpts = { type, ...(type === 'jpeg' ? { quality: 95 } : {}), clip: { x: 0, y: 0, width: W, height: H } };
+    const silentBuf = await page.screenshot(shotOpts);
+    const hadSub = await page.evaluate(t => Boolean(window.renderSubtitle(t)), t);
+    const mainBuf = hadSub ? await page.screenshot(shotOpts) : silentBuf;
+    return { mainBuf, silentBuf };
+  }
+  const mainBuf = await shoot(page, t, type, t);
+  return { mainBuf, silentBuf: mainBuf };
 }
 
 if (opt.poster !== undefined) await poster();
@@ -302,11 +338,16 @@ async function video() {
   if (!(Number.isInteger(WK) && WK >= 1 && WK <= 16)) fail(`bad --workers ${opt.workers} (integer 1–16)`);
   const CRF = +(opt.crf ?? 16);
   if (!(CRF >= 0 && CRF <= 51)) fail(`bad --crf ${opt.crf} (0–51)`);
+  const USE_HW = Boolean(opt.hw) && process.platform === 'darwin';
+  const PRESET = typeof opt.preset === 'string' ? opt.preset : 'medium';
   const GRAIN = +(opt.grain || 0);
   const audio = typeof opt.audio === 'string' ? path.resolve(opt.audio) : null;
   if (audio && !fs.existsSync(audio)) die(`audio not found: ${audio}`);
   const out = path.resolve(typeof opt.out === 'string' ? opt.out : path.join(target.root, 'out', 'video.mp4'));
+  const alsoSilent = typeof opt['also-silent'] === 'string' ? path.resolve(opt['also-silent']) : null;
+  if (alsoSilent && SUB > 1) die('--also-silent requires --subframes 1');
   fs.mkdirSync(path.dirname(out), { recursive: true });
+  if (alsoSilent) fs.mkdirSync(path.dirname(alsoSilent), { recursive: true });
   // one writer per output file: a second render to the same --out is refused (stale locks from dead pids are taken over)
   const lock = out + '.lock';
   const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
@@ -332,50 +373,75 @@ async function video() {
   if (DPR !== 1) vf.push(`scale=${W}:${H}:flags=lanczos`);
   if (GRAIN > 0) vf.push(`noise=c0s=${GRAIN}:allf=t`);
   vf.push('scale=out_color_matrix=bt709:out_range=tv', 'format=yuv420p');
+  const codecArgs = USE_HW
+    ? ['-c:v', 'h264_videotoolbox', '-q:v', String(Math.max(45, Math.min(80, Math.round(88 - CRF * 1.1))))]
+    : ['-c:v', 'libx264', '-preset', PRESET, '-crf', String(CRF)];
   let done = 0;
-  console.log(`rendering ${TOTAL} frames × ${SUB} sample(s) @ ${W}x${H} ${FPS}fps with ${WK} worker(s)…`);
+  console.log(`rendering ${TOTAL} frames × ${SUB} sample(s) @ ${W}x${H} ${FPS}fps with ${WK} worker(s)${USE_HW ? ' [hw:videotoolbox]' : ''}${alsoSilent ? ' [dual-pass:1]' : ''}…`);
 
-  await Promise.all([...Array(WK)].map(async (_, k) => {
-    const a = k * per, b = Math.min(TOTAL, a + per);
-    if (a >= b) return;
-    const page = await open();
+  const spawnEncoder = segName => {
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', fmt === 'png' ? 'png' : 'mjpeg', '-framerate', String(FPS * SUB), '-i', '-',
-      '-vf', vf.join(','), '-r', String(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', String(CRF),
-      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', `seg_${k}.mp4`], { cwd: tmp, stdio: ['pipe', 'inherit', 'inherit'] });
+      '-vf', vf.join(','), '-r', String(FPS), ...codecArgs,
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', segName], { cwd: tmp, stdio: ['pipe', 'inherit', 'inherit'] });
     procs.add(ff);
     let failed = null, exited = false;
     const closed = new Promise(r => ff.on('close', code => { exited = true; procs.delete(ff); if (code !== 0) failed ??= `ffmpeg exited with code ${code}`; r(code); }));
     ff.on('error', e => { failed = e.code === 'ENOENT' ? 'ffmpeg not found on PATH' : e.message; });
     ff.stdin.on('error', () => { failed ??= 'ffmpeg closed its input early'; });
-    for (let f = a; f < b && !failed && !aborted; f++) {
-      for (let j = 0; j < SUB && !failed && !exited; j++) {
-        const buf = await shoot(page, sampleT(f, j), fmt, start + f / FPS);
-        if (!ff.stdin.write(buf)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), closed]);
+    return { ff, closed, get failed() { return failed; }, get exited() { return exited; }, setFailed(m) { failed ??= m; } };
+  };
+
+  await Promise.all([...Array(WK)].map(async (_, k) => {
+    const a = k * per, b = Math.min(TOTAL, a + per);
+    if (a >= b) return;
+    const page = await open();
+    const encMain = spawnEncoder(`seg_${k}.mp4`);
+    const encSilent = alsoSilent ? spawnEncoder(`sil_${k}.mp4`) : null;
+    for (let f = a; f < b && !encMain.failed && (!encSilent || !encSilent.failed) && !aborted; f++) {
+      if (encSilent) {
+        const { mainBuf, silentBuf } = await shootDual(page, sampleT(f, 0), fmt);
+        if (!encMain.ff.stdin.write(mainBuf)) await Promise.race([new Promise(r => encMain.ff.stdin.once('drain', r)), encMain.closed]);
+        if (!encSilent.ff.stdin.write(silentBuf)) await Promise.race([new Promise(r => encSilent.ff.stdin.once('drain', r)), encSilent.closed]);
+      } else {
+        for (let j = 0; j < SUB && !encMain.failed && !encMain.exited; j++) {
+          const buf = await shoot(page, sampleT(f, j), fmt, start + f / FPS);
+          if (!encMain.ff.stdin.write(buf)) await Promise.race([new Promise(r => encMain.ff.stdin.once('drain', r)), encMain.closed]);
+        }
       }
-      if (exited && f < b - 1) failed ??= 'ffmpeg stopped before all frames were written';
+      if (encMain.exited && f < b - 1) encMain.setFailed('ffmpeg stopped before all frames were written');
+      if (encSilent && encSilent.exited && f < b - 1) encSilent.setFailed('silent ffmpeg stopped before all frames were written');
       if (++done % Math.max(1, Math.round(TOTAL / 10)) === 0) console.log(`  ${done}/${TOTAL} frames  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }
-    ff.stdin.end();
-    const code = await closed;
+    encMain.ff.stdin.end();
+    if (encSilent) encSilent.ff.stdin.end();
+    const codeMain = await encMain.closed;
+    const codeSilent = encSilent ? await encSilent.closed : 0;
     await page.close().catch(() => {});
-    if (failed || code !== 0) aborted ??= `encoder failed in worker ${k}: ${failed || 'exit ' + code}`;   // stops the other workers too
+    if (encMain.failed || codeMain !== 0) aborted ??= `encoder failed in worker ${k}: ${encMain.failed || 'exit ' + codeMain}`;
+    if (encSilent && (encSilent.failed || codeSilent !== 0)) aborted ??= `silent encoder failed in worker ${k}: ${encSilent.failed || 'exit ' + codeSilent}`;
   }));
   if (aborted) fail(aborted + ' (nothing written)');
 
-  const segs = [...Array(WK).keys()].filter(k => k * per < TOTAL).map(k => `file 'seg_${k}.mp4'`).join('\n');
-  fs.writeFileSync(path.join(tmp, 'list.txt'), segs);
-  const cmd = ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'list.txt'];
-  if (audio) cmd.push('-ss', String(start), '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-af', 'apad', '-t', String(TOTAL / FPS));
-  else cmd.push('-c', 'copy');
-  cmd.push('-movflags', '+faststart', 'joined.mp4');
-  try { execFileSync('ffmpeg', cmd, { cwd: tmp, stdio: ['ignore', 'inherit', 'inherit'] }); }
-  catch { fail('ffmpeg could not join the segments'); }
-  // verify before publishing: frame count and duration must match what was asked for
-  const joined = path.join(tmp, 'joined.mp4');
-  let got = 0;
-  try { got = parseInt(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', joined]).toString(), 10); } catch {}
-  if (!Number.isFinite(got) || Math.abs(got - TOTAL) > 1) fail(`output has ${got} frames, expected ${TOTAL}; not published`);
-  fs.renameSync(joined, out);
+  const activeWorkers = [...Array(WK).keys()].filter(k => k * per < TOTAL);
+  const concatAndPublish = (prefix, targetOut, withAudio) => {
+    const listName = `${prefix}list.txt`;
+    const joinedName = `${prefix}joined.mp4`;
+    fs.writeFileSync(path.join(tmp, listName), activeWorkers.map(k => `file '${prefix}${k}.mp4'`).join('\n'));
+    const cmd = ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', listName];
+    if (withAudio) cmd.push('-ss', String(start), '-i', withAudio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-af', 'apad', '-t', String(TOTAL / FPS));
+    else cmd.push('-c', 'copy');
+    cmd.push('-movflags', '+faststart', joinedName);
+    try { execFileSync('ffmpeg', cmd, { cwd: tmp, stdio: ['ignore', 'inherit', 'inherit'] }); }
+    catch { fail(`ffmpeg could not join segments for ${targetOut}`); }
+    const joined = path.join(tmp, joinedName);
+    let got = 0;
+    try { got = parseInt(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', joined]).toString(), 10); } catch {}
+    if (!Number.isFinite(got) || Math.abs(got - TOTAL) > 1) fail(`output has ${got} frames, expected ${TOTAL}; not published`);
+    fs.renameSync(joined, targetOut);
+  };
+
+  concatAndPublish('seg_', out, audio);
+  if (alsoSilent) concatAndPublish('sil_', alsoSilent, null);
   const secs = (Date.now() - t0) / 1000;
-  console.log(`done ${out}\n  ${TOTAL} frames, ${(TOTAL / FPS).toFixed(2)}s, ${secs.toFixed(1)}s wall (${(secs * 1000 / TOTAL / SUB).toFixed(0)} ms/sample)${audio ? ', audio muxed' : ''}`);
+  console.log(`done ${out}${alsoSilent ? ' + ' + alsoSilent : ''}\n  ${TOTAL} frames, ${(TOTAL / FPS).toFixed(2)}s, ${secs.toFixed(1)}s wall (${(secs * 1000 / TOTAL / SUB).toFixed(0)} ms/sample)${audio ? ', audio muxed' : ''}`);
 }

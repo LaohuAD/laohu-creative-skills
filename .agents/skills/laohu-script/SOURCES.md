@@ -289,3 +289,40 @@ Brewer/Lichtenstein关于信息叙述顺序的阅读只支持悬念、惊奇、�
 - **造梦框架同步升维（2026-11-23）**：吸收新版《万能造梦框架》协同留白媒介定位（给演员表演、镜头停顿与剪辑留呼吸空位）、题材质地分流与立意海拔轻自检、爆点场与铺垫场两阶段解耦、核心母体以少总多、2–3 处黄金记忆锚点（与场尾锤自然合一）、高阶对标快校开关及放飞—扫疤物理分离，增量融合至 `SKILL.md`、`pre-design.md`、`scene-development.md`、`dialogue-and-audiovisual.md` 与 `review-and-revision.md`。
 
 - **造梦框架全维大重构与四大品类专项重组（2026-11-26）**：按最新版万能造梦框架做热路径大瘦身（从 26 文件/285 KB 精简为 9 文件/83.3 KB）：① 立起“默认共创升维态（大胆质疑平庸输入并块外坦诚说明）vs 锁定保真态”；② 对齐五大心理原力 × 蓄满直爆/阻滞内收平级双轨，根除隐性文艺克制偏置，正面破除 AI 伦理和稀泥与第一顺位烂梗；③ 合并仁义礼智信五维内骨执念与生活毛边外肉，将既有大师剧作理论与徐老师 101 篇逐字稿中被淡化的实战机制（AI 七死穴、正当自私、主动割肉、好人撞好人 50 度灰、动态博弈、大师台词四把刀、事与愿违换轨结局）按目标—判断—行动—结果实战化；④ 原生打通给 `laohu-video` 的六项纯剧本视听供血与新版制片附录；⑤ 抽干原五项小众大师/地域子技能的跨品类通用机制并清理冗余壳子，将 11 个旧子技能重组为四大互斥高频品类三级专项：`laohu-script-shortdrama`、`laohu-script-cinema`、`laohu-script-animation`、`laohu-script-series`。
+- **档二保核结构整理与独立台词工坊升维（2026-12-03）**：
+  - 依新版进化铁三角 v2.2（`laohu-audit` / `laohu-analysis` / `laohu-evolution`）完成保核结构整理，主文由四维平铺重构为「终端成品 6 板块顺序 × 单点轻锚应用型自然语言」，全包 96 处强负向禁令转纯正向立枝与正向定界，补齐显式选轨（含跨品类 1 主＋1 副双轨如 AI 漫剧爽剧），拆分 `review-and-genre.md` 为高内聚的 `genre-engines.md` 与 `review-and-revision.md`，精炼 `scene-and-dialogue.md` 为 `scene-craft.md`，并在 `format-and-handoff.md` 独立制作附录补入“剧情消费红线 vs 下游美术开放升维区”分界。
+  - 独立抽离内部三级父级方法模块 `skills/laohu-script-dialogue/SKILL.md`（台词声口与对白淬火工坊），引入经核实之社会语言学、语用学与剧作对白权威出处：
+    - Bernard Bloch, *"A Set of Postulates for Phonemic Analysis"*, *Language*, 1948（正式界定个人方言 *Idiolect*）；
+    - Robert McKee, *Dialogue: The Art of Verbal Action for Page, Stage, and Screen*（2016，对白即言语行动与六种对白模式）；
+    - H. P. Grice, *"Logic and Conversation"*（1975，会话合作原则与会话含义 *Conversational Implicature* 解释潜台词违背机制）；
+    - Harvey Sacks, Emanuel A. Schegloff & Gail Jefferson, *"A Simplest Systematics for the Organization of Turn-Taking for Conversation"*, *Language*, 1974（自然对话话轮、打断与沉默停顿机制）；
+    - John J. Gumperz, *Discourse Strategies*（1982，语码转换 *Code-Switching* 与语境化线索 *Contextualization Cues*）；
+    - Howard Giles, *Speech/Communication Accommodation Theory*（1973，沟通适应理论中的趋同 *Convergence* 与偏离 *Divergence*）；
+    - Penelope Brown & Stephen C. Levinson, *Politeness: Some Universals in Language Usage*（1987，面子威胁行为与礼貌策略切换解释客套防御与翻脸骤切）；
+    - David Mamet, *Three Uses of the Knife: On the Nature and Purpose of Drama*（1998，反说明台词原则与言语行动经济性，消除角色替编剧背设定与散文金句腔）；
+    - David Trottier, *The Screenwriter's Bible*（动作行精准动词原则 *Action-Line Economy*，配 Noam Chomsky / Charles Fillmore 选择限制 *Selectional Restrictions* 确立 `△` 感官同域白描实词底盘与目标时长容量预算）；
+    - Marie-Laure Ryan, *"Fiction, Non-Factuals, and the Principle of Minimal Departure"*（1980，可能世界最小偏离原则）与 Leonid Hurwicz 激励相容原理（1972），支撑板块六成稿物理/温度/声压/行业常识与反派专业复核智商硬核检视；
+    - 地域方言内在风格化（*Dialect Stylization*）：七分靠地域语序、节奏与处事脾气，三分靠极克制地域点缀（单场控频防词元贴片），替代难读视觉方言（*Eye Dialect*）。
+
+
+- **全情绪光谱一镜入魂开场 × `jtydhr88/screenwriting-skills` 最新版（`81110874`）深度转化吸收（2026-12-03）**：
+  - **来源仓库最新核读与许可边界**：于 `.cache/tmp/screenwriting-skills-latest/` 克隆核读 [jtydhr88/screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) 提交 `81110874ee98d4415f86efb8310e06b0e778e2d9`（2026-11-24，27 个包，含新增 `sw-character-bio`）。严格遵守其 `NOTICE` 许可边界，仅抽取公有剧作方法原理并全部以本仓“单点经典理论锚点 ＋ 应用级自然语言”原创重写，不复制第三方版权书目或出版剧本原引文，明确舍弃行业合同、投稿字数、广电旧规、英文排版及纯戏曲格律。
+  - **全情绪光谱高能开场权威学理锚点**：
+    - James A. Russell, *"A Circumplex Model of Affect"*, *Journal of Personality and Social Psychology*, 1980（效价 Valence × 唤醒度 Arousal 正交双轴，确立极致温热治愈、极致喜感、极致奇观与极致冲突在唤醒度上完全平级）；
+    - Ed S. Tan, *Emotion and the Structure of Narrative Film: Film as an Emotion Machine*（1996，阐明影视靠声画在瞬间直接触发情绪反应，区别于线性纯文字小说的媒介特性）；
+    - Noël Carroll, *"Film, Emotion, and Genre"*（1999）/ *The Philosophy of Motion Pictures*（2008，标准前聚焦 *Criterial Prefocusing*，确立顺时空首镜直锁高对比情绪触发动作并折叠环境与初见的开场方法，彻底取代中性监控巡检式报幕）。
+  - **8 项高杠杆转化落位**：
+    - `SKILL.md`（板块二/三/五/六）与 `references/scene-craft.md`：顺时空五种一镜入魂开场切口、先落手上活再落思想争、孔尚任《桃花扇》他者改义物件链、关汉卿〔换科〕当众偷换与可见倒计时计量器、《朝阳沟》同路反走回收、多样化五法收尾破单一背影离场模具；
+    - `references/pre-design.md`：John Truby *The Anatomy of Story*（2007，设计原则 *Designing Principle*、四角对立 *Four-Corner Opposition*、道德议题行动链 *Moral Argument*、假盟友对手）、魏明伦每级失败必获新知律、田汉动摇型人物上下限、人物小传工作稿与交付稿两层分离及三级分档、压缩改编与真实事件改编；
+    - `skills/laohu-script-dialogue/SKILL.md`：Robert McKee 三边对话（*Trialogue*）与动名词节拍及句尾焦点词、小津/契诃夫/Succession 暗涌对白五招（最小音节、移置争吵、单词反转、对手代说独白、极痛极简）、吴梅单字性情定首句、魏明伦去成套大话，以及 Evan S. Smith *Writing Television Sitcoms*（2009，两段式平常铺垫、笑眼词置句尾 *Last Things Last*、落笑即止、Topper 递进补刀上限两次、人物固定笑法指纹）；
+    - `skills/laohu-script-cinema/SKILL.md`：升级强对抗人性锋（含 McKee 负向四层深度与契诃夫正直迫害者）× 静观温热人情锋（善意错位、镜像未来人、反应排队、社交→空镜递减收尾）双锋并立，补顾仲彝三结构选型与魏明伦支点动作法；
+    - `skills/laohu-script-animation/SKILL.md`：轨 C 治愈绘本动画校准为第 1 镜高唤醒温暖定焦，轨 A 喜剧联动 `dialogue` 笑点力学；
+    - `skills/laohu-script-series/SKILL.md`：记账式单元、引擎失压测算（Jesse Armstrong）vs 多集产能检验二选一、同一本事第 N 种用法分季板块、潜台词地雷挂总悬念、主角最强项即最大软肋、流媒体隐形幕三重判据与仪式容器集/压力舱/羞辱向下传导链、国产 41.5 分钟与字数折算及三节点、情景喜剧共处装置（*Proximity*）与关键戏剧瞬间落大喜剧场及 Fleabag 打破第四面墙季弧装置；
+    - `references/review-and-revision.md`：五级不可颠倒改稿序、“一场至少干两件事”删并迁移法，以及剧本 × 人物小传四向对账表。
+
+- **三件套溯源 × `P-5` 刚柔三区定向解绑 × 活人大白话压舱石（2026-12-04）**：
+  - 依据第 3 轮隔离盲测复盘与 `laohu-audit` / `laohu-analysis` / `laohu-evolution` 溯源，清除沙盒 7 份文件中 17 处机械字数/行数/段数压缩限制（Beilock & Carr 外显监控理论 *Explicit Monitoring Theory*），对齐 `docs/governance/dream-branches/surface.md` `P-5` 刚柔三区与 `laohu-writing` 现代汉语自然惯用语底盘（John Sinclair *Idiom Principle*），将刚性压舱石焊死在“首镜 0 秒两股力量正面撞出情绪电压、有感官温度的可拍 `△`、活人当代大白话与性格声口分化、物理常识与纯净格式契约”，把单段感官丰度、句长呼吸与自然篇幅定向解绑给模型自由发挥（靠控回合数防注水而非压扁活戏）。经第 4 轮 4 组无污染盲测（含 3 组同题 A/B 复测与 1 组全新留出题）并获维护者审定后正式并入本目录。
+- **商业分集跨集原生断崖原理 × 五维人格联动生发 × 完整商业剧本书双块成品体例（2026-12-04）**：
+  - **跨集反转与商业快节奏第一性原理**：依据预期违背理论（Judee Burgoon）、蔡格尼克效应（*Zeigarnik Effect*）、已知–未知线性推进（Haviland & Clark *Given → New*）与 Gérard Genette 叙事时距解耦（*Duration*, 1980），在 `laohu-script-shortdrama`、`laohu-script-series` 与 `SKILL.md` 建立“先坐实预期 → 从本集因果与人物缺陷原创长出认知翻面 → 切在后果悬停半空的断崖半秒 → 下集第 0–5 秒承接同一刀的后半截物理落势”跨集咬合原理，同时明确快节奏靠跳过不改写格局的废拍而非压扁活人台词。
+  - **仁义礼智信五维联动生发坐标系**：在 `references/pre-design.md` 与 `SKILL.md` 将传统五维从单维择一裂缝升维为全五维水位组合透视（守正/过载/缺失/异化互相碰撞生发核心欲望、盲区、声口与全剧弧光），明确“后台五维析因、前台自然语言血肉呈现”双层分离原则。
+  - **完整商业剧本书双块分轨体例**：参考国产剧制片文档链（姚扣根/张巍/张明智）、行业微短剧与影视立项规范，在 `references/format-and-handoff.md` 新增第五节与显式双轨交付边界（常规创作默认维持单块纯净正文不变；明确要求完整商业剧本书成品时，按双块分轨交付“块一：基本信息＋分级自然语言人物小传＋三幕与分集大纲”＋“块二：纯净分集剧本正文”，并设长多集防截断分批护栏）。

@@ -12,13 +12,13 @@
 
 官方项目与教程
 
-完整项目仓库：
+官方公开仓库：
 https://github.com/LaohuAD/laohu-creative-skills
 
 正式介绍与使用教程：
 https://lao-hu.com/learn/laohu-creative-skills/
 
-各项能力的公开定义见下方对应的 GitHub 链接。当前共有 23 个正式公开入口：1 个一级总入口（laohu）与 22 个二级公开入口，全局安装全部登记这 23 个入口。laohu-htmlshow 下的公众号排版专项（skills/laohu-htmlshow-gzh），以及 laohu-title、laohu-writing、laohu-story、laohu-novel、laohu-script、laohu-cover、laohu-image、laohu-assets、laohu-video、laohu-lyrics、laohu-arrangement 等宿主目录内的内部三级配置，均由各自父级按任务需要加载，不是独立的公开或全局入口。
+下方的定义路径均相对于已安装的技能仓库根目录。本版共有 24 个正式入口，包括 1 个总入口（laohu）和 23 个二级入口。选择全量全局安装时登记这 24 个入口。以下 15 个宿主目录内的内部三级配置——laohu-htmlshow（公众号排版专项 skills/laohu-htmlshow-gzh）、laohu-title、laohu-writing、laohu-story、laohu-novel、laohu-script、laohu-cover、laohu-image、laohu-assets、laohu-video、laohu-lyrics、laohu-arrangement、laohu-topic、laohu-motion、laohu-asrcut——均由各自父级按任务需要加载，不是独立的公开或全局入口。
 
 能力目录
 
@@ -28,31 +28,31 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：当前目标、已有材料或卡点，以及已确定的用途和限制；不确定的部分可直接说明。
 交付：推荐单项或必要的组合能力、说明理由，并给出可直接发送的调用提示词；用户只想看目录时按实际扫描结果列出能力。
 边界：负责选择与引导，不代替专业能力产出作品，不擅自创建 Skill、安装或更新项目。用户已明确选择匹配入口时直接进入该入口。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu/SKILL.md
 
 2. 严格审查：laohu-audit
 
-适合：检查作品、文章、剧本、提示词、Skill、规则或流程中的缺点、矛盾、过度限制或效果未达之处，或直觉觉得不对劲却说不清时使用。
+适合：检查作品、文章、剧本、提示词、Skill、规则或流程中的缺点、矛盾、过度限制或效果未达之处，或直觉觉得不对劲却说不清时使用；维护仓库 Skill 或触发双向进化时作为前置侦察哨先锁定改动尺度再找真伤。
 请提供：要审查的实际材料或可访问文件、预期用途、接收者、已确认要求与必须保留的优点。
-交付：按严重度分层的有据问题诊断；确认存在具体差距后，默认在报告内给出同材料的最小改后对照（用户明确只诊断或禁止试改时跳过）。
-边界：不修改原件、不代做完整修复、不越权写回规则；无证据的问题不写成结论，不拿写实新闻标尺误杀合法创作手法。跨环节追查系统根因或比较方案时交 laohu-analysis。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-audit/SKILL.md
+交付：按严重度分层的有据问题诊断与改动尺度建议；确认存在具体差距后，默认在报告内给出同材料的最小改后对照（用户明确只诊断或禁止试改时跳过）。
+边界：不修改原件、不代做完整修复、不越权写回规则、不借局部微调擅自放大为整包重构；无证据的问题不写成结论，确定性工程与功能类 Skill 豁免文艺理论。跨环节追查系统根因或做保核结构整理设计时交 laohu-analysis。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-audit/SKILL.md
 
 3. 问题分析与方案设计：laohu-analysis
 
-适合：现象模糊、根因未明、多方案存在关键取舍，或需要从第一性原理设计、重构长期能力时使用；也承接复杂写作、剧本、小说或动画的前置内容拆解协助。
+适合：现象模糊、根因未明、多方案存在关键取舍，或需要从第一性原理设计、保核整理长期能力时使用；也承接复杂选题、写作、剧本、小说或动画的前置内容拆解协助。
 请提供：实际材料、问题或目标、相关记录与约束、必须保留的资产，以及本次要拍板的决定。
-交付：最早杠杆断点解释、带代价与切换条件的方案比较、决策级变更规格或能力设计方案；确认具体材料差距时可附报告内局部对照。
+交付：最早杠杆断点解释、带代价与切换条件的方案比较、终端成品解剖（工程类对口状态机闭环解剖）、旧资产无损归位表、拟增删待审表与决策级三层重组规格；确认具体材料差距时可附报告内局部对照。
 边界：不直接编辑正式能力文件，不代替完成最终作品；报告内局部对照不冒充完整创作或独立验证。方案拍板后需写回长期规则时交 laohu-evolution。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-analysis/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-analysis/SKILL.md
 
 4. 长期能力进化与重构：laohu-evolution
 
-适合：创建、更新、精简或重构 Skill、Reference 与工作流规则，或将已确认的经验教训沉淀为可复用长期规则。
-请提供：要改进的能力或行为、已选定的方法与取舍、目标文件或仓库、必须保留的有效资产与授权范围。
-交付：按先除限、再归位、后增补精准写回唯一真源，同步引用与配置，并通过结构检查与自适应独立对比验证确认净提升后交付。
-边界：不替用户私下裁决未决核心方法，不代改单次作品，不自动提交或对外发布版本。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-evolution/SKILL.md
+适合：创建、更新、精简或保核重构 Skill、Reference 与工作流规则，将已确认的经验教训沉淀为可复用长期规则，或在获单独授权时同步开展双向进化。
+请提供：要改进的能力或行为、锁定改动尺度（局部精准微创 / 保核结构整理 / 新建重做）、已审批的取舍与归位清单、目标文件或仓库及授权范围。
+交付：严守改动尺度闸门与纯正向表达自底向上编译写回唯一真源，同步引用与评测，默认先在隔离沙箱完成对比实证（明确指示直写时先备份至 .cache/restore/ 并跑全仓校验）后交付。
+边界：不替用户私下裁决未决核心方法、不擅自升档或删丢旧资产、不代改单次作品、不自动提交或对外发布版本；业务 Skill 授权与造梦框架授权严格分立。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-evolution/SKILL.md
 
 5. 故事与创意构思：laohu-story
 
@@ -60,7 +60,7 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：念头、感受、生活切片、触动作品、目标媒介或方向偏好；无灵感时也可直接开始探索。
 交付：先用一句利落前提定清方向，再以客观作者视角与高信息标题拆透多维发散点子、候选取舍或逐层叙事骨架（幕 → 序列 → 关键场景 → 核心节拍点），并按需整理纯净白描简报交接给下游专业创作入口。
 边界：负责构思与架子，不代替写完整剧本分场、小说正文、定稿歌词、编曲或正式视觉资产。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-story/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-story/SKILL.md
 
 6. 通用内容写作：laohu-writing
 
@@ -68,7 +68,7 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：原始材料、目标媒介与读者、核心用途、已确认观点或事实，以及必须保留的原句与范围。
 交付：匹配媒介规律的完整成品（原创深写或忠实保真双轨）；教程按读者任务（入门/实操/原理/查阅）组织并支持实操截图核验；飞书草稿原生排版，远端读写另按授权加载。
 边界：严守写实事实红线，不编造数据或未发生经历；作品保存、飞书远端写入与平台发布另须授权；公众号 HTML 排版交由 laohu-htmlshow 内部专项执行。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-writing/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-writing/SKILL.md
 
 7. 封面与传播视觉设计：laohu-cover
 
@@ -76,7 +76,7 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：标题、主题或材料、观者要看懂或感受到的重点、目标平台或比例、锁定文字及已有参考图。
 交付：按用途匹配对应内部专项（社媒封面/信息图/海报/关键帧），交付视觉说明与可直接复制的中文正向生图提示词、无字底图与贴字表或精排制作规格；当轮获授权且有工具时可实际出图并以原生图片交付。
 边界：无当轮实图工件时明示为设计稿；只需纯画面无字构思交 laohu-image，只拟标题文字交 laohu-title，跨图复用角色/道具/场景资产交 laohu-assets。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-cover/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-cover/SKILL.md
 
 8. 图片画面设计：laohu-image
 
@@ -84,15 +84,15 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：主体与主题、用途、期望情绪与观感、锁定元素，以及参考图或已有资产规格（若用于视频首帧，说明后续动作方向）。
 交付：自然直观的效果说明与单个可复制的中文正向提示词代码块；关键视觉方向存在实质分叉且未拍板时先给 2 选 1 方向与推荐。
 边界：默认交付文字方案，实图生成与保存由获授权宿主执行；需清晰排版文字交 laohu-cover，跨图复用资产建立交 laohu-assets。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-image/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-image/SKILL.md
 
-9. 标题与关键表达短句：laohu-title
+9. 对外传播标题、公开命名与主页简介：laohu-title
 
-适合：按所处位置与职责凝练高密度短句，涵盖门外入口（封面主标题、平台发布与搜索/GEO 标题）、门内导航与命名（文章主标题、小标题、栏目名、作品名、歌名）、文章篇内关键句及歌词副歌核心句的创作、改良与诊断。
-请提供：真实材料、具体位置与平台、所需数量、锁定原文及上下文（拟副歌或歌名时提供歌曲材料或旋律）。
-交付：按位置走对应内部专项，交付准确数量与格式的候选短句（封面同步字图分工四字段，副歌核与文章钉子句支持两阶段解耦先锁爆点）。
-边界：不编造正文接不住的数据或经历；正文整合交 laohu-writing，封面视觉交 laohu-cover，整首歌词成稿交 laohu-lyrics。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-title/SKILL.md
+适合：凝练面向外部观众、读者与听众的高转化标题与公开文字，涵盖封面主标题与可选副标题（视觉面积优先三档弹性，含短视频首屏大字）、各平台与搜索/GEO 发布标题（严守平台字数硬上限与前 20 字折叠生死线，含公众号外部主标题与转发摘要），以及抒情歌名、作品名、系列专栏合集名、自媒体账号名与个人简介 Bio 及 Slogan 的创作、三层改良与诊断。
+请提供：真实材料、工作模式、具体外部位置与目标平台、所需数量、锁定原文（写个人简介时提供真实经历与服务对象，不虚构背书）。
+交付：按位置走对应内部专项（封面 / 发布 / 命名与简介），交付准确数量与格式的候选文字、封面字图分工单及纯净一键复制块。
+边界：不编造正文接不住的数据、假履历或点击保证；文章内部章节小标题与篇内金句交 laohu-writing，歌词副歌核心句交 laohu-lyrics，封面视觉排版与出图交 laohu-cover。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-title/SKILL.md
 
 10. HTML 展示页与公众号排版：laohu-htmlshow
 
@@ -100,7 +100,7 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：已有内容或文件、阅读或操作目的，以及公众号排版时的主题偏好与图片素材。
 交付：浏览器展示页交付单文件自足离线 HTML；公众号排版交付校验通过的便携正文与 375px/700px 复制预览页。
 边界：原稿保真优先，不替代专业创作，不自动发布网页或登录公众号；未经真实微信编辑器粘贴不宣称微信端通过。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-htmlshow/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-htmlshow/SKILL.md
 内部公众号专项：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-htmlshow/skills/laohu-htmlshow-gzh/SKILL.md
 
 11. 可复用视觉与声线资产：laohu-assets
@@ -109,23 +109,23 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：Video 制片资产筹备单或剧本/片段/制片附录（或单件需求）、已有参考图与本轮要盘点、设计还是修改的范围；需切换为单张静态图或做声线资产时请明示。
 交付：去重与轻重分级后的资产方案，默认编译一体化无缝四宫格多视角纯正向图片提示词（状态画幅随基础对象灵活变通，显式要求时切单张图，支持单图转四宫格），面向视频制作时末尾附极薄回交引用卡；获授权时另交付独立声线提示词与试音文本。
 边界：默认文字提示词交付，实图与音频生成另须授权；剧本含对白不自动扩出声线资产；单镜画面构思交 laohu-image，单镜表演与声场交 laohu-video。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-assets/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-assets/SKILL.md
 
 12. 作品收录与目录管理：laohu-archive
 
 适合：用户明确要求新建作品项目或目录、保存文件、归档收录作品，或准备已授权的长期参考库容器路径。
 请提供：作品名与类别、已有目录（如有）、本次要保存或收录的文件与目标位置。
-交付：按分类创建或复用的唯一作品目录实际路径并告知状态（新建或继续使用）；外部文件收录先核对干跑清单。
+交付：按固定分类（涵盖 music、writing、novel、script、cover、image、video〔含原生代码动画与音视频剪辑〕、story、assets、topic、title、benchmark）创建或复用的唯一作品目录实际路径并告知状态（新建或继续使用）；外部文件收录先核对干跑清单。
 边界：创作、讨论或命名本身不等于保存授权；项目内默认入 works/，项目外位置未定时先给建议路径并等确认，绝不从安装库反推业务目录。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-archive/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-archive/SKILL.md
 
 13. 完整项目安装与更新：laohu-update
 
-适合：首次克隆完整仓库、注册/检查/同步/卸载全局技能入口、检查可以使用的新版、通过 Git 隔离合并更新完整项目。
+适合：首次克隆完整仓库、注册/检查/同步/卸载全局技能入口、检查可用新版、会员设备首次配对与提醒偏好控制（略过本版/静音/重开提醒），以及通过 Git 隔离合并更新完整项目。
 请提供：目标宿主（如 Codex、Claude Code 或指定目录）、仓库位置、是否仅预览，以及需保护的本地修改。
-交付：完整仓库安装、冲突合并方案、结构与离线测试核验、全局入口同步和安装实际状态。
+交付：完整仓库安装、冲突合并方案、设备配对指令或提醒状态、结构与离线测试核验、全局入口同步和安装实际状态。
 边界：只查版本或用法时保持仓库现状。输入 `/laohu-update` 执行本机安装或更新。维护者需要发布时另行明确目标与范围。长期方法进化归 laohu-evolution。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-update/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-update/SKILL.md
 
 14. 视频分镜、分段与三段式提示词：laohu-video
 
@@ -133,15 +133,15 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：想法、草稿或剧本、情绪与保留项、已有 P 方案或出场参考资产/回交引用卡（图/音/视频）、目标单段上限与平台格式（如 Seedance / Kling / Higgsfield）。
 交付：默认直出逐 P 独立可复制中文三段式代码块，块外附导演升维简注、建议生成总时长区间、出场资产核对与跨段抽帧/排雷提示；分 P 筹备交付原格式零改动的裸标号逐字分段剧本、分段说明及按需伴生的极薄制片资产筹备单（纯分段/比较/估时则严守停点）。
 边界：普通完整剧本不自动分 P，剧本创作与锁定台词改写交 laohu-script；正式造型与生图提示词交 laohu-assets；不直接生成视频，提示词不冒充已验证成片。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-video/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-video/SKILL.md
 
 15. 剧本创作与统筹：laohu-script
 
-适合：将灵感、laohu-story 构想或原稿发展为影视、动画或其他媒介的故事纲、分场大纲、完整剧本正文、局部打磨或整稿审读；可按电影、剧集、短剧、动画四种媒介组织场景、人物行动和交付格式。
+适合：将灵感、laohu-story 构想或原稿发展为影视、动画或其他媒介的故事纲、分场大纲、分级人物小传、完整剧本正文、台词声口打磨或整稿审读；可按电影、剧集、短剧、动画四种媒介容器与跨品类台词声口模块组织场景、人物行动和交付格式。
 请提供：灵感、构想或原稿、目标阶段、媒介与画风、锁定事实与人物立场。
-交付：对应阶段的故事纲、分场或可复制标准剧本正文（完整新作与复杂口述默认先过前置拆解并按需协同 laohu-analysis）；需要时附独立制作附录交资产或视频环节。
+交付：默认交付对应阶段的故事纲、分场或单个纯净可复制标准剧本正文（完整新作与复杂口述默认先过前置拆解并按需协同 laohu-analysis）；明确要完整商业剧本书成品时按双块分轨交付总案（基本信息、分级自然语言人物小传、三幕与分集大纲）与纯净分集正文；需要时另附独立制作附录交资产或视频环节。
 边界：普通剧本不自动分 P、不自动编镜号或写生图/视频提示词；明确切分 P 段或写视频提示词交 laohu-video，资产设计交 laohu-assets。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-script/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-script/SKILL.md
 
 16. 歌词创作：laohu-lyrics
 
@@ -149,23 +149,23 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：创作灵感或已有歌词、听众与风格情绪、锁定原句；已有旋律时附上乐句或 Demo。
 交付：完整新歌默认先走换血定音与副歌核联动，交付单个含英文乐段标签与纯空格气口的代码块及不剧透歌名；探索或局部改词严守所求范围。
 边界：不代做编曲与录音；无旋律时只核纸面节律声韵并如实注明待配曲试唱核验；词曲回填交 laohu-arrangement，配封面另按授权交 laohu-cover。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-lyrics/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-lyrics/SKILL.md
 
-17. 音乐编曲与视听声音设计：laohu-arrangement
+17. 音乐编曲与 AI 音乐创作：laohu-arrangement
 
-适合：根据歌词、旋律、音频或简报谱曲、编曲与配器，交付制作蓝图、AI 音乐生成控制包、ABC/MusicXML/MIDI 乐谱；也承接动画与视频的音乐/SFX 选材、源 WAV 剪辑、声音结构与混音设计。
-请提供：歌词、旋律、音频或简报、用途与目标交付格式、锁定元素与允许发挥范围。
-交付：按目标交付编曲蓝图、平台无关 AI 音乐生成包（或 YuE2 外部谱）、多格式同源乐谱/MIDI 规格，或配合 Motion 的视听声音方案与派生源 WAV 回执。
-边界：区分方案、提示词、乐谱、导出文件与真实试听四级证据，未实听项如实标明；视听混音不擅改 ASRcut 冻结语音或另建全片时间线。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-arrangement/SKILL.md
+适合：根据歌词、旋律、音频或简报谱曲、编曲与配器，交付纯正向 AI 音乐生成控制包（含可选主流平台直贴版与 YuE2 外部 ABC）、制作人编曲蓝图及通用 ABC/MusicXML/MIDI 乐谱，并按需向外部能力提供纯音乐风格与情绪变化提示词。
+请提供：歌词、旋律、音频或简报、目标轨道与锁定元素（原词字符、空格气口、段标等）及允许发挥范围。
+交付：按目标交付常规 AI 音乐生成包（离线校验锁词与纯正向语法）、YuE2 三输入包、编曲蓝图、多格式同源乐谱/MIDI 规格，或剥离歌词与拟音的纯净纯音乐风格提示词块。
+边界：专注歌词与音乐本体创作（原视听混音与 SFX 资产已隔离暂存于 _audio-handoff/ 待后续音频技能迁出）；严格区分蓝图、离线校验、导出文件与真实试听四级证据，未实听项在块外如实标明。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-arrangement/SKILL.md
 
-18. Commander–Luna 跨环境协作执行：laohu-luna
+18. Commander–Luna 跨宿主双强协作执行：laohu-luna
 
-适合：用户希望由当前会话模型担任 Commander（统筹规划、读取所需专业 Skill、派发任务并亲自按实际成品验收），将有界执行委派给适配当前宿主环境与用户选定模型/CLI 的 Luna Worker。
-请提供：任务目标、输入材料、允许读写的范围、验收标准与约束；如已选定具体执行载体（宿主原生子 Agent / Swarm、本机 gemini / codex / claude CLI 或显式指定的外部 API）与模型，一并告知。
-交付：自包含任务包、实际 Worker 执行结果及 Commander 亲自审查实际成品后的验收结论。
-边界：不再写死单一 GPT/Codex 模型；若用户未指定执行载体或模型，先识别当前环境可用能力并向用户明确确认后再派发。绝不在失败或限额时静默降级模型或偷换路线，路由结论以当次实际运行记录为准；Worker 不得自行派发下级 Agent，业务文件不写入安装仓库。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-luna/SKILL.md
+适合：由当前会话模型担任 Commander（统筹规划、读取所需专业 Skill、构造自包含任务包并发或串行派发、亲自查验真实成品实物与按需打回返工），跨宿主适配 Antigravity / Codex / Claude Code，按“工程执行走 GPT/Codex、审美文艺与审美验收走 Antigravity/Gemini”的双强默认分工调度 Luna Worker，也承接规则与技能的两阶段隔离测试。
+请提供：任务目标、输入材料、允许读写的精确范围、验收标准与保护项；如已显式指定载体或模型，一并告知。
+交付：6 项前提自包含任务包、实际 Worker 交付物及 Commander 亲自查验实物后的验收或返工结论（隔离测试时交一字未改原始输出与白盒读取轨迹）。
+边界：先以实时工具与探针核实当前宿主可用载体，再按 2×2 显式选轨表路由；绝不在失败或限额时静默降级模型、偷换路线或由 Commander 秘密代改成品；路由结论仅以当次实际运行记录为准；Worker 不得自行派发下级 Agent，业务文件与缓存不写入安装仓库。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-luna/SKILL.md
 
 19. 小说创作与成文：laohu-novel
 
@@ -173,23 +173,23 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：写作或修改范围、已有构想或原稿、题材受众，以及锁定的核心设定、人物与结局。
 交付：复杂新作默认先过前置拆解并交可审章纲，确认后连续成文（明确要求直写或已有批准纲时直出正文）；完整正文默认卷章 Markdown 代码块交付。
 边界：剧本改小说彻底拆掉镜头标记以小说现场重写；小说转剧本交 laohu-script；单入口限制时留在 Novel 内完成前置设计。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-novel/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-novel/SKILL.md
 
 20. 全品类战略选题策划：laohu-topic
 
-适合：位于故事构思与一切具体创作入口之上的最上位战略选题层，从真实问题、赛道定位、热议事件、零散灵感或已有稿件中拆透根本需求、人性洞察、核心价值、热窗与趋势潜力，确定、比较并重构整条内容选题。
+适合：位于故事构思与一切具体创作入口之上的最上位战略选题层，承接「带爆款/现象深拆」与「只报赛道查当天最热」两大高频入口及原创艺术、旧稿重构需求，拆透根本需求、隐藏现象、宽口引流与核心价值，含公域观察/实操与原创艺术两份按需内部专项。
 请提供：赛道/问题/灵感/爆款素材或旧稿、内容目标与已有事实限制；不必先备成稿。
-交付：开篇结论、决策总览表、聚焦选题卡（带拉开梯度的多维推荐分与待核真料）、唯一首推拍板与纯净交接简报，按需转交故事构思或撰稿/歌词/剧本等专业入口。
-边界：只做战略定盘，绝不越界代写完整正文、歌词、分镜或成套标题；严守事实、价格口径与常识算术底线。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-topic/SKILL.md
+交付：面向作者的极简百分制评分目录（不堆新闻详情）、最高分候选一对一零间隔彻底拆解（含事实底盘、延伸方向、双视角价值情绪收获与发力思路）、单一首推纯净交接简报，以及回复编号随时切换深拆其余候选的多轮交互，按需转交故事构思或撰稿/歌词/剧本等专业入口。
+边界：只做战略定盘，绝不越界代写完整正文、歌词、分镜或成套标题；严守事实、岗位与价格口径零滑移底线。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-topic/SKILL.md
 
 21. 原生代码动画设计与制作：laohu-motion
 
-适合：构思、制作、修改或审查原生代码动画、动态图形、动态排版、UI 动效，或把代码动画与口播、ASRcut 时间轴、录屏、实拍混合制作，统一采用本地 Motion Showreel 原生代码与确定性 render(t) 流程。
-请提供：动画目标与观众、口播稿/原音/ASRcut 交接或既有工程、画幅时长、锁定内容及本轮要纯方案、完整制作还是审片。
-交付：纯构思交人话导演提案与自足 brief.md；完整制作经前期拆骨、两阶段盲构想、工作台代表帧与动态小样确认、确定性代码实渲与混音预览验收后导出成片。
-边界：方向确认与导出确认两步独立；静帧不冒充动态、技术检查不冒充真看真听；不编造未核数据与假词时码，一切缓存与成片留在已确认工作目录同卷。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-motion/SKILL.md
+适合：构思、制作、修改或审查原生代码动画、动态图形、动态排版、UI 动效、纯文章无字幕视觉演绎，或把代码动画与生图贴纸、口播时间轴、录屏、实拍混合制作，统一采用确定性 render(t) 原生代码流程；含口播讲解与文章视觉演绎、动态图形与UI卡点短片、实操录屏与分章长片三个按需内部三级专项。
+请提供：动画目标与观众、口播时间轴/SRT/文章资料或既有工程、画幅时长、锁定内容及本轮要完整制作、纯方案还是只审片。
+交付：纯方案交导演人话提案与自足 brief.md；完整制作按品类与时钟（有时间轴指挥棒或纯内容自主节拍）极速并发出 720p 审片版确认大方向，再精渲 1080p 母带（>2 分钟切分章长片车道）；声音支持导出纯净无声画片配《视听动作提示清单》供音频模型配声、直封外部成品音轨或过渡期内置配声。
+边界：静帧不冒充动态、技术检查不冒充真看真听；不编造未核数据、真 Logo 与假词时码，缺原件或工程路径即诚实暂停；一切缓存与成片留在已确认工作目录同卷。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-motion/SKILL.md
 
 22. 录音与录屏 ASR 智能剪辑：laohu-asrcut
 
@@ -197,15 +197,23 @@ https://lao-hu.com/learn/laohu-creative-skills/
 请提供：录音/录屏/转写文件、剪辑目标与允许导出范围（需新建云端语音识别时另须上传与费用授权）。
 交付：默认先交可审阅虚拟剪辑（原位删除线对照或 edit-plan、timeline 与 review.html）；获授权后导出新路径 WAV/MOV、逐缝切片、FCPXML/OTIO/EDL、SRT 或 animation-handoff.json。
 边界：严格隔离原始/口语/屏显三层文本，原件零覆盖；重排、重复与实体导出各需明确授权；区分虚拟方案、编译、导出、实听与批准五类状态。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-asrcut/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-asrcut/SKILL.md
 
 23. 作品拆解与方法原子：laohu-benchmark
 
-适合：深入拆解具体作品或创作素材、剥离表面元素提炼可迁移底层方法、做高杠杆差异化变招或跨媒介换轨，以及检索或按授权收录本地作品方法库。支持无当前项目的独立资料积累。
-请提供：作品、可读材料或出处，以及想看清的处理或目标消费环节；需要收录入库时明示。
-交付：按材料身份与接收者体验时序拆透核心机制、适用边界与下游落地动作；要求收录时同轮先交完整分析与可拍板入库方案，确认后写入。
+适合：从零筛选可比对标并排除流量与主体红利噪音、深入拆解具体作品或口述素材、做多样本横排对撞或翻车反例诊断、提炼高杠杆差异化变招与跨媒介换轨方案，以及只读检索或按授权收录本地作品方法库。支持无当前项目的独立资料积累。
+请提供：待找对标的选题方向，或具体作品、可读材料、出处及目标消费环节；需要收录入库时明示。
+交付：按材料身份与接收者体验时序拆透核心机制、适用与失效边界及下游落地动作；要求收录时同轮先交完整分析与 5 项可拍板入库方案，确认后写入。
 边界：默认只读不写盘，不从热度或名气推技法因果，不复制原作独特表达；新收录的专业研究归实际接收 Skill 同级 benchmark/（兼容根目录旧编号查询），与 works/benchmark/ 作品档案分开。
-公开定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-benchmark/SKILL.md
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-benchmark/SKILL.md
+
+24. 视听声音导演与全轨音频提示词：laohu-audio
+
+适合：根据无声视频、关键帧或《视听动作提示清单》与参考草稿 SRT，为支持看视频生音、多参考音频、0.1 秒级时间戳与分轨输出的新一代音频模型（如 SeedAudio 1.5）编写一体化中文三段式全轨音频提示词；也支持无词拟音动效、反僵硬 SRT 气口重构、跨拍《画面返调预警单》、听后定点返修与确定性音画封装测量（audio-qa.mjs）。
+请提供：无声成片、关键帧或动作提示清单、草稿 SRT 或台词原文、可用声音参考槽位及情绪反差诉求；已生成音频需返修时提供具体实听反馈。
+交付：单块可直接复制的纯正向中文三段式音频提示词（【基础设定】【整体情绪与音乐走向】【分时声音内容】），块外附参考挂载清单、SRT 调拍摘要／《画面返调预警单》及人声分轨回流 laohu-asrcut 编译双语字幕、laohu-motion 压制成片的闭环指引。
+边界：专注音频生成导演与按需技术测量；原始口播录音降噪、EQ 与响度修音唯一归属 laohu-asrcut，独立歌曲谱曲编曲与乐谱/MIDI 唯一归属 laohu-arrangement，无声画面渲染与字幕合体归属 laohu-motion；提示词与工具测量均不替代亲耳试听。
+官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-audio/SKILL.md
 
 怎样向 Agent 提需求
 
@@ -220,8 +228,8 @@ https://lao-hu.com/learn/laohu-creative-skills/
 写作：
 “/laohu-writing 请根据我提供的【口述、ASR、讨论、初稿或资料】，按【公众号文章 / 教程手册 / 口播讲解 / X 或朋友圈短帖 / 飞书文稿 / 录后复盘】这一目标，为【读者/听众和用途】整理、创作或检查；区分输入材料与期望成品，保留【已确认观点、事实、经历归属或原句】。”
 
-跨环境协作（Luna）：
-“/laohu-luna 请由当前会话模型担任 Commander，先确认本环境可用的子 Agent 或 CLI 与模型，再把【有界任务目标与文件范围】派发给 Luna Worker 执行，并亲自按【验收标准】核验实际成品。”
+跨宿主双强协作（Luna）：
+“/laohu-luna 请由当前会话模型担任 Commander，先实测当前宿主可用的子 Agent 与 CLI，按工程走 GPT/Codex、审美视觉与文艺创作/审核走 Antigravity/Gemini 的双强分工确认路线后，将【有界任务目标与文件范围】派发给 Luna Worker 执行，并亲自按【验收标准】核验真实成品。”
 
 小说 / 剧本 / 视频 / 动画 / 审查 / 选题 / 排版：
 直接输入对应入口（如 `/laohu-novel`、`/laohu-script`、`/laohu-video`、`/laohu-motion`、`/laohu-audit`、`/laohu-topic`、`/laohu-htmlshow`）并交代目标、已有材料、锁定项与交付范围即可。

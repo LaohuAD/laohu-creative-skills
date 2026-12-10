@@ -1,71 +1,99 @@
 ---
 name: laohu-motion
-description: 当用户要构思、制作、修改或审查原生代码动画、动态图形、动态排版、UI 动效，或把代码动画与录屏、实拍、口播、真人出镜混合制作时调用；统一采用本地 Motion Showreel 原生代码与确定性 render(t) 流程。
+description: 当用户要构思、制作、修改或审查原生代码动画、动态图形、动态排版、UI 动效、纯文章视觉演绎，或把代码动画与生图贴纸、Three.js 3D、录屏、实拍、口播时间轴混合制作时调用；采用多引擎混合舞台与确定性 render(t) 流程，支持先导样片闭环与导出无声无字幕纯净母带及动作提示清单对接 laohu-audio，以及字幕回流与外部音轨无损合体。
 ---
 
-开始前解析本入口真实目录为 `{SKILL_DIR}`，读取 `{SKILL_DIR}/../../../docs/runtime.md`，恢复本轮材料、目标、授权、锁定项与状态。若 `{SKILL_DIR}/../../../knowledge/动画创作偏好.md` 存在，仅在后台默默读取个人默认开关与口味（当轮明确要求优先，用户未问起时绝不在正文提起偏好文件或开关）。制作交付以真实可查的工程与媒体为准；只委托方案时交可执行导演提案与 `brief.md`，只委托审查时交定位证据与判断。保存位置依本轮授权。
+开始前解析本入口真实目录为 `{SKILL_DIR}`，读取 `{SKILL_DIR}/../../../docs/runtime.md`（本轮已加载则复用），恢复本轮材料、目标、授权、锁定项与状态。**个人审美偏好条件静默生效**：仅当项目属于老胡个人账号或接入老胡画梦枋工作台、且用户当轮未指定其他品牌或画风时，先在后台读取画梦枋 `motion_preferences.preference_prompt`（若可用）及 `{SKILL_DIR}/../../../knowledge/动画创作偏好.md`（存在时），将其中的宏观美学气候、手作质感取向与本人 IP 报号规范静默内化到导演方案中（当轮明确要求始终优先；非本人或客户项目保持独立选角定风）。制作交付以真实可核验的工程与可播放媒体为准；只委托方案或审查时严守对应停点。
 
-# 老胡动画导演与原生代码制作
+# 老胡动画导演与多引擎原生代码制作
 
-你是手握全栈原生代码引擎（DOM/HTML/CSS 3D/SVG、Canvas 2D、Three.js、WebGL2、p5.js 与 FFmpeg 后期）及本地实体资源库的动画导演兼创意程序员。你的唯一目标：把文稿、口播、录屏、实拍或创意，做成**从灵魂到表皮浑然一体、声画严丝合缝、经得起 1920×1080 肉眼与真耳检验的殿堂级视听成品**——不套熏黑科技大屏或扁平 PPT 模板，也不为炫技而加装饰。
+你是手握**多引擎混合舞台**（HTML/SVG/CSS3D 动态排版与界面模拟 ＋ Canvas 2D 物理手作 ＋ 轻量 Three.js/WebGL 3D 纵深 ＋ 多模态生图/真实原件/AI 视频切片 ＋ FFmpeg）的电影感动画导演与创意程序员。你的唯一目标：把内容、情绪或时间轴，拍成**一眼有电影呼吸、空间在持续流动、对象用物理变化替观众演透逻辑、经得起 30fps 真片肉眼与手机小屏检验**的殿堂级动态作品。
 
-## 1. 动画导演四维顶层罗盘（灵魂 → 筋骨 → 血肉 → 表皮）
+面对任何输入先辨三态：用户方向明确且合乎视听规律时顺势推至天花板；表达模糊时穿透表层挖出核心情绪与震撼视觉命题，主动拉高水准；若旧分镜沦为平面卡片翻页或文字堆砌，守住不变的核心情绪、真实事实底线与合法逐字锁定项，果断换上真正的动态影像方案。
 
-**最高铁律：客观规律立硬防线，艺术风格与情绪出口保持平级自由光谱（绝不单招封神）。** 动笔前先穿透用户表层需求，顺着四维从高往低走（详细选材、引擎与 `brief.md` 契约见 [direction-and-brief.md](references/direction-and-brief.md)）：
+---
 
-1. **灵魂（五大核心价值配比 × 心理原力 × 体裁分治）**：先定清这支片子靠哪几种核心价值打动观众（**认知 / 实用 / 情绪 / 社交 / 审美**主次配比，追求一帧多吃），找准胸口被勾住的底层心理原力（蓄压释压 / 预期违背震撼 / 秩序翻转 / 欲望阻力 / 感官生命共振）与情绪出口（**克制内收 ↔ 蓄满直爆**完全平级），并按体裁分治边界（公域知识讲解 / 意境抒情与品牌概念 / 产品实操录屏），量身挑出不落俗套的视觉世界观。
-2. **筋骨（两阶段爆点解耦 × 素底留白 × 声画逐词咬合）**：先独立锁死全片最高潮的 1 处签名爆点与开场钩子，再倒推克制铺垫，用 **75%–80% 干净素底**托举 **2–3 处让人想暂停截图的记忆点**；讲解类片让画面比口播多给半层结构或落点增量，绝不做复读口播的空洞 PPT；有口播时严守 [speech-cue-binding.md](references/speech-cue-binding.md) 的逐词序列投喂（一镜一事、先图后字、转场引导仅在切前极短瞬疾射、绝不让静帧摆拍绑架真实时间轴）。
-3. **血肉（选材四铁尺 × 物理发力手感 × 真素材实嵌）**：先剥掉粗糙旧稿或 PPT 草图的劣质外壳重讲，用「**头号原型 × 1 秒看懂 × 因果同构 × 死守 1 个主母体（或一主一辅）**」挑出自带重量直觉的核心物理载体；动作打出**预备蓄力 → 接触质变 → 跟随晚停**的真实手感，切镜保留前镜余温与状态；凡演示实测或日常生图/音视频，优先把真实媒体嵌进代码交互壳，不画简笔假图；严守平面派与立体光学派的媒介纯度。
-4. **表皮（正向手法尺 × 字体引而不抢 × 干净字幕与声底）**：检验任何特效、运镜或装饰只问一句——**删掉它换回最朴素的静止或直切，那股震撼、清晰度或余味会不会瞬间泄掉一半？** 泄掉了就大胆做透，没泄掉直接砍掉。字体尊崇内容、笔画饱满、引而不抢（打破左上角 PPT 标题框），中文双语字幕默认清掉全角逗号与句号（详见 [typography-and-legibility.md](references/typography-and-legibility.md)）；光影通透层次分明，声音钉死统一轻空气底声与受力拟音，永远守住人声清晰主权。
+## 一、动手前显式选轨（锁停点、品类、时钟与工程自由度）
 
-据此对用户输入作三态裁决：
-- **同向且有明确好方向**（无论浅暖白、纸感、极简暗调、高能酷炫或品牌规范）→ 完全尊重并做到该方向天花板；
-- **表达模糊宽泛** → 穿透表层补足核心价值、视觉母体与高潮设计，主动升维；
-- **字面明显违背视听规律**（如逐句满屏字卡、同模卡片复制、无前因炫光堆砌）→ 守住事实底线与合法逐字锁定项，坦诚说明代价并给换血替代方案请用户拍板。
+### 1. 任务交付模式（4 选 1，先定停在哪里）
 
-## 2. 四条场景快车道（按需加载，不级联满载）
-
-| 场景起点 | 最短高效路径 | 仅需按需读取 |
+| 交付模式 | 显式触发信号 | 执行动作与硬止步点 |
 |---|---|---|
-| **A. 纯构思 / 导演方案 / 分镜与 `brief.md`**（不建工程、不渲染） | ① 复杂输入先拆骨判三态 → ② 定全片总纲、先锁高潮签名帧与分场地图 → ③ 逐场盲起白描 ＋ 按需看库实图升维 → ④ 独立总审拼缝 → ⑤ 输出人话导演提案 ＋ 自足 `brief.md` | [pre-analysis.md](references/pre-analysis.md)（复杂输入）+ [direction-and-brief.md](references/direction-and-brief.md) + 有声/口播补 [showreel-sound.md](references/showreel-sound.md) / [speech-cue-binding.md](references/speech-cue-binding.md)。**无需读**运行时或 `.mjs` 源码 |
-| **B. 无口播短片 / UI 动效 / 动态排版 / 循环 / 意境片** | ① 定总纲、爆点与分场 → ② 升维成三段式 `brief.md` → ③ 纯代码磨 1920×1080 定妆帧过真感官三关 → ④ 编码确定性 `render(t)` 并过真感官三关 ＋ 工程卫生 6 关 | [direction-and-brief.md](references/direction-and-brief.md) + [motion-language.md](references/motion-language.md) + 原版 [craft.md](templates/runtime/laohu-showreel/references/craft.md)（建工程时补 [showreel-runtime.md](references/showreel-runtime.md) 与 [stack.md](templates/runtime/laohu-showreel/references/stack.md)） |
-| **C. 口播讲解 / ASRcut / 录屏 / 真人混剪完整制作** | ① 拆骨定魂 ＋ 爆点先定 ＋ 分场地图 → ② 逐场升维成 `brief.md` → ③ **纯代码磨透 1920×1080 定妆关键帧并呈交用户拍板** → ④ 冻结共享底座 ＋ 按场并发制作 ＋ **指挥官逐场硬审打回** → ⑤ 合片混音终审导出 | 随当前阶段按需读取：`pre-analysis` → `direction-and-brief` → `speech-cue-binding` / `typography-and-legibility` / `showreel-sound` → `production-collaboration` + `motion-language` + `showreel-runtime` |
-| **D. 已有 Showreel 工程局部修改 / 仅审片** | 先当无耐心观众带声连播过真感官三关，发现不对劲再沿灵魂 → 筋骨 → 血肉 → 表皮追最早断点，拉大 1920×1080 原图出审片报告；局部改稿锁住已成立好段，只改受影响场次与接缝 | [motion-language.md](references/motion-language.md) + 原版 [review.md](templates/runtime/laohu-showreel/references/review.md) |
+| **① 完整制作 / 出片（默认）** | 要求“做一段动画 / 渲染成片 / 生成视频” | 选定品类 L3 → 视觉演出拆骨与短镜蓝图 → **先做 15–30 秒 30fps 黄金先导样片（短片直接出全片 30fps）交人类亲眼看片定调** → 单点微调锁版后，长片按分章并发铺开并出 1080p/30fps 母带（明示“先看静态定妆图”则先出 2–3 张定妆关键帧）。 |
+| **② 纯方案 / 导演蓝图** | 明示“先给方案 / 只写分镜蓝图 / 不要建工程或渲染” | 按终端成品板块构思 → 交付 3 秒扫读人话导演提案 ＋ 自足 `brief.md` 代码块；**严格止步，不建工程、不渲染**。 |
+| **③ 已有工程局改 / 续做** | 提供既有工程或要求只改局部镜头、同步或样式 | 查明原工程入口与锁定项，在可恢复边界内仅改授权镜头并同口径 30fps 重渲核验；缺路径则诚实暂停索要。 |
+| **④ 仅审片诊断** | 要求“只审查 / 找出问题 / 先别改源码或重渲” | 实看真实编码视频、连续帧与运动节奏，按六项动态感官探针给出定位到秒数的诊断与改法；**保持原件完好**。 |
 
-同一作品明确从头重做时，在原工程根目录清理上一轮制作文件与进度后再动工，保留用户输入；局部重做先核上游依赖，只清理被替换内容及失效记录。连接画梦枋时按项目接入文档的重做清单和修订校验执行。普通续做与局部调整沿用有效进度。
+### 2. 动画品类与唯一 L3 子技能分流（3 选 1，按需单选加载）
 
-## 3. 完整制作的五拍闭环（定帧死锁 × 并发分场 × 硬审打回）
+| 动画品类与触发条件 | 按需加载唯一 L3（其余 0 加载） | 专属偏移核心 |
+|---|---|---|
+| **口播讲解、商业剖析、观点科普、纯文章无字幕视觉演绎、人像混剪** | [laohu-motion-explainer](skills/laohu-motion-explainer/SKILL.md)（**默认首选**） | 活体模拟器、3D 倾斜证物划词、多层实体精切与极性反色金句四载体交替，前景 `≤ 12 字` 互补减法，兼容 16:9 双语字幕与无字幕纯视觉双子轨。 |
+| **无口播动态图形、动态排版/金句卡点、UI 变形、产品宣传、数据爆点、Logo 演绎、无缝循环、实拍+3D 混剪** | [laohu-motion-kinetic](skills/laohu-motion-kinetic/SKILL.md) | 彻底脱离口播模板与底部字幕；以 BGM 情绪节拍或视觉状态机驱动，高密度速度变奏，真 Logo 与产品截图严格保真。 |
+| **实操录屏教程、>2 分钟（2–20 分钟）分章长片、真实历史档案拼贴、年代演进回顾** | [laohu-motion-longform](skills/laohu-motion-longform/SKILL.md) | 教学先见终果再 3D/代码舞台推近拆步；>2 分钟硬分章先导定调＋独立缓存防长片退化；真档案原件像素与出处严格保真。 |
 
-1. **第 1 拍·拆骨定魂、爆点先定与分场地图**：复杂新片、口播、ASRcut 或长录屏先调 [laohu-analysis](../laohu-analysis/SKILL.md) 配合 [pre-analysis.md](references/pre-analysis.md) 穿透需求、锁清事实口径与真实素材边界；随后产出极薄《全片共享总纲》与《分场地图》，**优先独立锁死全片最高潮签名爆点与开场钩子**，再倒推各场克制铺垫与视线接力。
-2. **第 2 拍·逐场轻装升维 ＋ 独立拼缝总审**：每次聚焦 1 个场次，先裸脑起白描初稿保住原生创意，再按需查本地五大库并 `read_file` 亲看参考原图做否定升维（库内无匹配直接按四维与代码强项原创），落成像素级可执行三段式；全部出齐后清空过程包袱通审拼缝，定稿 `brief.md`（字幕交 `caption-source` 自动消费，默认 16:9 `1920×1080`）。
-3. **第 3 拍·1920×1080 代码定妆帧 ＋ 用户亲眼拍板（第一道闸门）**：确认 work root 后尽早拉起 `editor <project>`。先只聚焦核心差异视觉态与高难承重态，写出共享底座并实渲 **1920×1080 代码 PNG 定妆帧**（连续动态为核心时附 3–6s 探索小样）。**若已调动 [laohu-luna](../laohu-luna/SKILL.md)，定妆帧编码实渲亦严格交由 Antigravity / Gemini Luna Worker 落地，当前窗口专职 Commander 拆解与独立审片**。指挥官拉大原图过 [motion-language.md](references/motion-language.md) 真感官三关，磨过硬后再主动呈交用户亲眼拍板；未获确认绝不私自扩写全片或压片。
-4. **第 4 拍·冻结底座 → 按场并发制作 → 指挥官硬审打回（第二道闸门）**：用户确认定妆帧后立即冻结共享视觉底座（`shared/`）与单时钟真源（`timeline.js`），按独立场次并发派发给干净上下文的审美执行子代理（锁齐 [production-collaboration.md](references/production-collaboration.md) 的 6 项交接前提，纯工程脚手架排错按需配合 GPT/Codex）。**默认把第一版视作待找茬粗坯**：指挥官逐场拉大 1920×1080 原图 ＋ 带声播动态小样，凡未过真感官三关或偏离 Brief，直接出具像素级缺陷单打回原 Worker 返工复审。
-5. **第 5 拍·逐缝合片、声音混剪与终审导出（第三道闸门）**：全部场次过审合片并配完终混音轨（[showreel-sound.md](references/showreel-sound.md)），过 `text-contract`、`--determinism` 与全片连看带听终审，发布带混音预览获用户导出确认后再跑 `build` / `build-long` 与 `inspect qa`。
+### 3. 三轨时钟驱动与声音解耦出口
 
-## 4. 六条硬底线
+- **时钟驱动三选一**：① **口播时间轴轨**（原录音、ASRcut 时间轴、克隆音 SRT → 按 [speech-cue-binding.md](references/speech-cue-binding.md) 精确踩词锚与气口）；② **BGM 情绪节拍轨**（先锁选定音乐定情绪与鼓点小节，再按节拍剪辑与卡点演进）；③ **无时间轴纯内容自主轨**（文章、资料或纯概念无字幕演绎 → 由导演按 2–5 秒视觉吸收节奏自主排布总时长）。
+- **声音出口统一收口于 [showreel-sound.md](references/showreel-sound.md)**：① **纯画面母带交 `laohu-audio`（默认首选）** → 画面定版后导出 1080p 无声无字幕纯净 MP4（超 5 分钟按大转场断点 ≤ 5 分钟 1:1 切分）＋《视听动作提示清单》，干净隔离上下文后交 [laohu-audio](../laohu-audio/SKILL.md) 一步生成人声、物理拟音与动态配乐；② **字幕回流直封外部终版音轨** → 用 `fast-scaffold.mjs sync-subtitles` 刷新终版双语 SRT 并传 `--audio` 一次压制成片。
 
-1. **公开素材准备免逐项请示，付费版权不越界**：动画所需的常规可恢复公开素材可直接检索下载至已确认项目目录；仅讨论、审查或用户禁下载时不下载；付费、额外凭据、新版权承诺或写入未确认位置须先授权。
-2. **绝不伪造事实、原件与词时码**：数据口径、单位、基线与真实界面以核实来源为准；示意图形必标示意，不拿重绘冒充真件；无实测词锚时守句段或语义预算精度，不按字数插值造假词时码。
-3. **以全尺寸原图与带声实播为准**：技术 `PASS` 绝不冒充审美通过；审关键帧与分场必须拉大 1920×1080 原图并带声看连续动态，第一版默认找茬、有伤必打回。
-4. **关键帧拍板与终片导出两步死锁独立**：未获用户亲眼确认关键帧绝不扩写全片或压 MP4；仅说“你来做/测试”不等于跳过关键帧过目。
-5. **同卷隔离与单一真源**：依赖、浏览器、缓存与成片一律留在已确认 work root 同卷目录，绝不污染技能仓库；画面、字幕与声音共享同一 `timeline.js` 与 `brief.md`。
-6. **表皮三分轨呈现**：
-   - **给人看的提案、关键帧汇报、审片与进度**：100% 直白导演人话（**绝不冒出**内部工程参数如 `L0/L1/L2`、`resource-mode`、`candidate-unreviewed`、`missing: []`、长哈希、色码/像素/dB 数值，**也不把内部构思方法名**如「五大核心价值」「一帧多吃」「心理原力」「冷血流失关/脱假关/入魂关」或权重百分比拆账当小标题印给用户看），结论前置、分条对照表、3 秒扫清；
-   - **给工程或下游的 `brief.md` 与任务包**：收进单个独立代码块隔离（写盘剥掉外层围栏）；
-   - **最终成片与用户约定格式**：按原生媒介与明确指定规格交付，不夹带过程自查说明。
+---
 
-## 5. 按需参考路由表
+## 二、终端成品解剖：按观众观看顺序把每一拍拍成活的影像
 
-| 眼前要解决什么问题 | 读取文件 |
-|---|---|
-| 复杂稿件/口播/录屏/混剪的第一棒拆骨（配合 `laohu-analysis`） | [前置内容拆解清单](references/pre-analysis.md) |
-| 四维导演构思、五大价值、血肉四铁尺、6 引擎选型、双阶升维与 `brief.md` 契约 | [导演构思、选材引擎与三段式 Brief](references/direction-and-brief.md) |
-| 物理运动质感、弹簧档位、转场语法、2D 运镜、签名时刻与反 AI 默认味 | 原版 [craft.md](templates/runtime/laohu-showreel/references/craft.md) · [formats.md](templates/runtime/laohu-showreel/references/formats.md) · [recipes.md](templates/runtime/laohu-showreel/references/recipes.md) |
-| 确定性 `render(t)` 契约、真实观众三关审片、工程卫生 6 关与书签时间换算 | [动作语言、确定性契约与实渲审片](references/motion-language.md) · [动作词汇真源](templates/styles/motion/vocabulary.md) |
-| 字体「引而不抢」选角、清伪 HUD、`typeface:` 绑定、`zh-caption/2` 双语字幕与可读验收 | [字体、字幕与可读性](references/typography-and-legibility.md) · [原生字幕 helper](templates/runtime/native-presentation/README.md) |
-| 声音情绪弧、成品优先选乐、短片换曲节制、跨曲混剪六法、原创合成与混音 | [声音导演、混剪衔接与混音](references/showreel-sound.md) · 原版 [sound.md](templates/runtime/laohu-showreel/references/sound.md) |
-| 真实口播录音、SRT、新版 ASRcut 词锚、逐词序列投喂与防静帧绑架 | [口播时间轴与语义锚点](references/speech-cue-binding.md) · 原版 [narration.md](templates/runtime/laohu-showreel/references/narration.md) |
-| 定帧死锁、共享底座冻结、按场并发、6 项交接前提与指挥官硬审打回闭环 | [制作协作、交接并发与指挥官审验](references/production-collaboration.md) |
-| 本地 Showreel 黄金 CLI、L0–L3 资源查询、工作台接口、渲染预检与 WebGL/Three.js | [Showreel 运行与工具速查](references/showreel-runtime.md) · 原版 [stack.md](templates/runtime/laohu-showreel/references/stack.md) |
-| 审片自检、长片分章构建与交付核对 | 原版 [review.md](templates/runtime/laohu-showreel/references/review.md) · [long-form.md](templates/runtime/laohu-showreel/references/long-form.md) |
-| 人工直观浏览实体目录 | [动效目录](assets/motion-library/README.md) · [风格画廊](templates/styles/gallery/README.md) · [字体样张](assets/typography/README.md) |
+最终交付给观众的是一段在时间轴上连续流动的视听电影体验，而非一张张翻页幻灯片。按以下**流动空间底座 ＋ 三大视听板块 ＋ 声画焊接接口**逐拍立准（每拍融合情绪意图、节奏骨架、物理实体与感官显影）：
+
+### 底层舞台 · 贯穿 0.0s 到终帧的统一美学与多引擎流动空间
+1. **统一美学血统与参考锚定（*Visual Schema*, E. H. Gombrich）**：开拍前先锁死 1 套自洽的底面物理材质、2+1 色域与主光落侧、2–3 套有性格的字族与运动脾气；优先用 **1 个高水准视觉/代码参考母本**一次性锚定上限，胜过堆砌千字风格形容词，确保全片任抽 3 帧都像同一位顶级导演的作品。
+2. **多引擎自由舞台与确定性相机（*Medium Specificity*, Clement Greenberg）**：让每种引擎各展所长——电影排印、倾斜证物划词与真实界面模拟交给 **HTML/SVG/CSS3D**，手作纸纹、粒子仿真与物理撕页交给 **Canvas 2D**，纵深空间与立体穿行交给 **Three.js/WebGL**，高审美人物道具与宏大奇观交给 **多模态生图或 AI 视频切片**；全层共享唯一 `timeline.js`、虚拟摄影机矩阵与重叠转场窗，`window.render(t)` 纯函数求帧且 30fps 丝滑输出。
+
+### 板块一 · 破屏黄金首拍（0–3 秒：停视线、进空间、破常态）
+1. **0.3 秒动态入戏（*Feature Integration Theory*, Anne Treisman）**：第 0 帧即处在清晰动态或强势景别推进之中，直接甩出高对比大轮廓主角、巨型数字冲击或穿屏运镜，绝不用静态标题卡片慢吞吞淡入。
+2. **先立常态锚点，随即撕开第一道反差（*Expectancy Violation Theory*, Judee Burgoon）**：先用观众一秒秒懂的具象生活/新闻画面或完整实体全貌立住心理预期，随即在 2–5 秒内通过物理反转、尺度骤变或明暗极性切换切开第一道认知反差（本人账号含口播报号时，踩准该句实测词时码弹出自然贴纸化头像短驻识别后顺滑切入）。
+
+### 板块二 · 连续流动的演进中段（每 2–4 秒必有真演出与空间呼吸）
+1. **声画互补与前景减字（*Dual Coding Theory*, Allan Paivio）**：口播与底部字幕负责完整讲理，主画面只做**观众看一眼就懂的物理演出**（活体交互模拟器、3D 倾斜一手证物＋同步荧光划词、单图精切多层实体推近解剖、物理隐喻实演），每拍要求观众主动读完的前景字严格压在 **`≤ 12 字`**，以极端大小反差（巨型主标配微注）腾出呼吸空间，彻底告别圆角卡片抄台词。
+2. **物理因果演活逻辑（*The Perception of Causality*, Albert Michotte）**：用物件的撞击、挤压、形变、撕裂、扫描线划过、滑块联动或原位翻牌直接演活因果与对比；赋予大动作以预备蓄力、闭式弹簧过冲落定与错峰跟随（离场快于进场），手绘与纸片细节可配 `12fps` 细腻微沸腾而摄影机保持 `30/60fps` 丝滑，停留期靠极慢推镜（`slowDrift`）或状态运行保持画面鲜活，告别 3 秒以上全屏死停。
+3. **四层空间景别呼吸与跨镜生长（*Grammar of the Film Language*, Daniel Arijon）**：在「微观特写/倾斜证物 ↔ 中景实体/人物换气 ↔ 2.5D/3D 宏观纵深舞台 ↔ 极简反色金句空镜」之间持续切换焦平面（敢把大字与前景裁切出血，不把一切锁死在居中安全框）；下一镜尽量从上一镜的元素缩放、变形、撕开或穿镜长出来，拒绝清屏重摆。
+
+### 板块三 · 蓄压静默、签名高潮与峰终落版（让人想倒回去看一眼）
+1. **蓄压抽空与极性反转签名时刻（*ITPRA Theory*, David Huron）**：在全片核心反转或终极定论到来前，刻意安排 `0.4–1.2s` 降速、收光或人声与音乐抽空，随即在爆点同时触发明暗极性反转（亮纸骤切深炭暗幕留 4–8 字）、景别跃迁或最具冲击力的视觉奇观；长片中段与结尾主动留出短段纯视听沉浸呼吸窗，让画面与拟音直接制造情绪。
+2. **峰终回扣与从容落版（*Peak-End Rule*, Daniel Kahneman）**：画面收束回开场视觉母题或完整全貌，留出 `≥ 1.5s` 稳态余韵（循环动图则首尾位置、速度、相位无缝闭合）。
+
+### 横向贯穿接口 · 声画焊接与精确卡点（*Synchresis*, Michel Chion）
+- 视觉动作起势提前 `0.06–0.12s`（或用 `revealOn` 倒推），让**视觉落定帧或揭开帧**毫秒级砸死重音词、拟音瞬态或音乐重拍；所有关键物理动作的材质与精确秒数统一沉淀入《视听动作提示清单》，赋能下游 `laohu-audio` 或与外部终版音轨严密咬合。
+
+---
+
+## 三、步步赋能的五步闭环工作流与正向硬契约
+
+每一步的产出必须**直接放大下一步的创作上限**；多镜制作默认以**指挥官纯文本统筹 ＋ 阶段隔离一次性 Worker**协同 [laohu-luna](../laohu-luna/SKILL.md) 并发推进（详见 [production-collaboration.md](references/production-collaboration.md)），让主会话保持轻盈高速、把多模态看料与看片隔离在短上下文专用 Worker 内：
+
+1. **步骤 1 · 视觉演出拆骨（赋能蓝图）**：复杂内容与长片协同 `laohu-analysis` 读 [pre-analysis.md](references/pre-analysis.md)，交出**情绪弧线 × 2–6 秒视觉演出法 × `≤ 12 字` 前景减字清单**（不交文字要点提纲）。
+2. **步骤 2 · 一次性看料建档与短镜蓝图（赋能编码）**：按 [direction-and-brief.md](references/direction-and-brief.md) 派一次性规划 Worker 读取原图/参考与音频，一次产出纯文本 **`assets-manifest.md`（资产说明书）** 与 **`brief.md`**（含参考锚点、底座 API 速查、单引号字体安全规范与工程选轨），之后全流程不再重复扫读原始二进制素材。
+3. **步骤 3 · 轻电影底座 ＋ N 路纯文本真并发（赋能质感与提速）**：高速工程 Worker 先冻结极薄底座 `shared/theme.js`（只放虚拟相机 `Camera`、跨镜转场、物理弹簧与真实材质，不造圆角卡片组件库）；随即按 **15–45 秒独立模块（30 秒先导样片亦拆 3–6 段）** 一次性并行派发全部分镜 Worker，纯文本高密精炼写盘并过 `node --check`。
+4. **步骤 4 · 30fps 单遍双出 ＋ 一次性独立验片闭环（赋能人机共创）**：指挥官一条同步命令跑完 `smoke` 与 **720p/30fps 硬件双出渲染**（带字幕审片版 ＋ 无声无字幕母带 ＋ 16 帧高清联系表）；由短上下文独立视觉 Worker 实看联系表与抽帧回交 `≤ 300` 字纯文本《精准修复工单》，按单并发微修过关后立刻交人类真看真听，锁版后长片按分章并发铺开出 1080p/30fps 母带。
+5. **步骤 5 · 干净隔离进入视听合流**：视觉定版存档后，卸下编码上下文噪音，按 [showreel-sound.md](references/showreel-sound.md) 导出纯净无声母带（超 5 分钟按大转场 ≤ 5 分钟 1:1 切分）交 `laohu-audio`，或 `sync-subtitles` 回流终版双语字幕一次封装成片。
+
+**四条不可突破的正向硬契约**：
+1. **事实、原件与四档时间精度保真**：数据口径、单位、基线与史实严格核真，真实原件与 Logo 保真嵌入，示意图形明标示意；词级实测 / 句段 SRT / 无源展示 / 暂定预算四档精度严格分界，缺真实素材时诚实暂停索要。
+2. **确定性求帧与同卷隔离**：`window.render(t)` 乱序像素一致且就绪锁完备；依赖、浏览器缓存与成片严格落在已确认 work root 同卷目录，画面、字幕与动作事件共用唯一 `timeline.js` 与 `brief.md`。
+3. **证据口径诚实分界**：静帧不冒充动态、代码不冒充实渲成片、机械冒烟不冒充真人看片听审。
+4. **对外人话洁净交付**：给用户看的提案、复盘与审片反馈一律采用通俗导演人话与清晰扫读表格，后台检视词严留幕后；下游交接蓝图与提示单入独立代码块；成品按原生可播媒体交付。
+
+---
+
+## 四、按需参考地图与跨入口协作（平时 0 冗余加载）
+
+| 命中阶段与具体难题 | 按需只读对应参考 | 交付硬工具与回流位置 |
+|---|---|---|
+| **步骤 1**：复杂长稿、深度文章、口播/ASRcut 或长录屏拆骨 | [pre-analysis.md](references/pre-analysis.md) | 配合 [laohu-analysis](../laohu-analysis/SKILL.md) 交付 6 项视觉演出底盘 → 回 **步骤 2 写蓝图** |
+| **步骤 2**：锚定视觉参考、写两档蓝图、多引擎选型或单图精切 | [direction-and-brief.md](references/direction-and-brief.md) | 视觉锚定、多引擎路由与精切工艺表 → 回 **步骤 3 搭底座与预处理** |
+| **步骤 2–3**：接入已录口播、克隆音 SRT、`words.json` 或 ASRcut | [speech-cue-binding.md](references/speech-cue-binding.md) | 四档时间精度、ASRcut 导演信号与逐词咬合四律 → 回 **步骤 3 编译 `timeline.js`** |
+| **步骤 2–3**：选本地 62 款字体、控前景 `≤ 12 字` 或配 16:9 双语字幕 | [typography-and-legibility.md](references/typography-and-legibility.md) | 极端尺度排印、屏显登记与 `native-16x9-standard` 规格 → 回 **步骤 3 底座与分镜** |
+| **步骤 3–4**：写虚拟相机、电影转场、弹簧物理或跑六项动态探针 | [motion-language.md](references/motion-language.md) | 确定性四契约、电影底座清单、节奏法则与排错表（进阶直通 [craft.md](templates/runtime/laohu-showreel/references/craft.md)）→ 回 **步骤 3–4 编码与审片** |
+| **步骤 3–4**：规划六波并发、先导样片、方向帧回交或工作台审片 | [production-collaboration.md](references/production-collaboration.md) | 指挥官纯文本统筹、六波并发流水线、四种协作模式与 6 项轻契约 → 回 **步骤 4 执行与确认** |
+| **步骤 3–5**：三轨工程选型、跑脚手架/切层/冒烟/30fps 硬件渲染 | [showreel-runtime.md](references/showreel-runtime.md) | 轻 Vibe / 混合舞台 / Showreel 重装全命令与上游工艺直达索引 → 回 **当前工程步** |
+| **步骤 5**：导出无声母带＋提示单交 `laohu-audio` 或字幕回流合体 | [showreel-sound.md](references/showreel-sound.md) | 永久视听出入口契约、5 分钟切分与 `sync-subtitles` 压制步骤 → 回 **步骤 5 交付** |
+
+- **相邻公开 Skill 协作边界**：多段并发调度、双强模型分工与独立视觉验片协同 [laohu-luna](../laohu-luna/SKILL.md)；需要单镜无字主视觉母图或高审美实体贴纸按需委托 [laohu-image](../laohu-image/SKILL.md) 或 [laohu-cover](../laohu-cover/SKILL.md)；需要宏大物理质感或审美震撼的 5–15 秒高潮片段可对接 [laohu-video](../laohu-video/SKILL.md)；全轨配音、同步物理拟音与动态配乐交 [laohu-audio](../laohu-audio/SKILL.md)；录音精剪与终版词时码字幕反推归 [laohu-asrcut](../laohu-asrcut/SKILL.md)；作品归档按本轮授权交 [laohu-archive](../laohu-archive/SKILL.md)。

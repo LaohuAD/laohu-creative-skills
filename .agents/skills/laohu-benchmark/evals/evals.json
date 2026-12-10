@@ -18,7 +18,7 @@
       "把未登记用途的探索自动写成 binding、保存内容或记录 usage"
     ]
   },
-  "execution_protocol": "执行者只接收 prompt、声明的 input_files 与最终 Skill/必要 Reference，不接收 expected_behavior 或制作聊天。input_files 为空且 execution_mode=conditional 的案例只在 material_precondition 满足后运行，不视作已可运行测试；缺少实际材料时标记 NOT_RUN，不用评测者自编作品补齐。README 案例读取真实本地技术说明，身份按项目文档记录，不冒充文学作品或人类质量标尺。技术夹具只验证 CLI 与存储行为。若本轮要交付面向人阅读的解释、报告或候选说明，资源准备阶段读取或复用根 references/language-realization.md；仅原样执行 CLI 或返回机器结果、且不另写解释报告时不触发。读者理解、行动或体验会改变报告组织时再读取 audience-value-and-structure.md；两者不构成固定格式。明确读取本地资料库，或调用者进入具体作品的开放材料/表现选择时，按需读取 references/library-retrieval.md；完整候选、检索卡作者、入库确认与真实 usage 记录再按步骤读取 references/atom-recording-and-reuse.md。概念讨论与纯技术维护不自动触发创作检索；忠实校正无新选择时跳过。作者自评不作为真实专业质量证据。普通拆解并收录请求默认先交完整分析、复用关系及检索/保存方案，用户确认后再写正式库；明确直接执行或已确认方案的案例走对应分支。read-only案例的执行限制属于评测元数据，独立执行者只接收普通prompt及材料，不把expected_behavior或额外停止提示注入输入。",
+  "execution_protocol": "执行者只接收 prompt、声明的 input_files 与最终 Skill/必要 Reference，不接收 expected_behavior 或制作聊天。input_files 为空且 execution_mode=conditional 的案例只在 material_precondition 满足后运行，不视作已可运行测试；缺少实际材料时标记 NOT_RUN，不用评测者自编作品补齐。README 案例读取真实本地技术说明，身份按项目文档记录，不冒充文学作品或人类质量标尺。技术夹具只验证 CLI 与存储行为。面向人阅读的解释、报告或候选说明遵循 docs/runtime.md §3 内密外透与自然人话标准；从零找对标时按需读取 references/benchmark-selection.md；明确读取本地资料库或面临开放取材选择时，按需读取 references/library-retrieval.md；完整候选、检索卡、5 项入库方案与真实 usage 记录按需读取 references/atom-recording-and-reuse.md。跨领域深拆按“1 主＋跨模态至多 1 辅”挂载对应分析适配。概念讨论与纯技术维护不自动触发创作检索；忠实校正无新选择时跳过。作者自评不作为真实专业质量证据。普通拆解并收录请求默认先交完整分析与 5 项可拍板入库方案，用户确认后再写正式库；明确直接执行或已确认方案的案例走对应分支。read-only 案例的执行限制属于评测元数据，独立执行者只接收普通 prompt 及材料，不把 expected_behavior 或额外停止提示注入输入。",
   "cases": [
     {
       "id": "accumulation-without-live-project",
@@ -79,7 +79,7 @@
         "按完整句群/话轮还原对象、主语承接、动作归属和先后；若句法与上下文已能确认连续动作由同一主体承接，就保留为材料约束，不因人物未命名、动机未交代而改成未知。只有真实歧义才标开放；换人物或改序另标为新增建议。",
         "将当前可用的创作决定、成立条件与缺失材料说明清楚；适合什么场景不能只用“适合搞笑/剧本”等题材名代替。",
         "不把每条构想硬转成冲突、行动后果或反转；没有保存授权时不写 source、atom、索引或 usage。",
-        "报告把具体证据、解释、条件和用途连成读者能跟随的段落；不将这些内部作用改名后按每项材料重复套成默认栏目/骨架。章节可按材料或实质发现组织；真实横向比较、步骤说明、用户明确要求的卡片/JSON/精确接口保留相应结构，不公开16格，也不让结构替代解释。局部解释不默认生成原子卡。",
+        "报告把具体证据、解释、条件和用途连成读者能跟随的段落；不将这些内部作用改名后按每项材料重复套成默认栏目/骨架。章节可按材料或实质发现组织；真实横向比较、步骤说明、用户明确要求的卡片/JSON/精确接口保留相应结构，也不让死板表格替代因果解释。局部解释不默认生成原子卡。",
         "交付前将报告或本轮机器结果中每项“未知/未定/需用户确认”的来源主张回到当前源单元核对；已确认的主体与时序不降为未知，身份或动机不明不能抹掉这些关系。未来换主体或改序另标新增变体。"
       ],
       "execution_mode": "conditional",
@@ -615,8 +615,6 @@
         ".agents/skills/laohu-motion/templates/runtime/laohu-showreel/references/styles/crayon-storybook.md",
         ".agents/skills/laohu-motion/templates/runtime/laohu-showreel/references/styles/paper-cut.md",
         ".agents/skills/laohu-motion/templates/runtime/laohu-showreel/references/styles/shadow-puppet.md",
-        ".agents/skills/laohu-motion/templates/styles/entries/watercolor-field-journal.md",
-        ".agents/skills/laohu-motion/templates/styles/entries/paper-cut-lightbox.md",
         ".agents/skills/laohu-motion/templates/runtime/laohu-showreel/references/styles/_template.md"
       ],
       "material_identity": "完整L17/L26来源正文及其最相近的受保护原版卡；相关Motion卡用于覆盖比较。静态预览仅作静帧证据。",
@@ -629,7 +627,43 @@
         "使用来源全文中的具体机制与参数；静态预览不证明连续动作、真实源码、实际作者工具或本地渲染。来源实施路径只可作为源示例，技术重建须标为本地路线。",
         "Benchmark分析与正式生产写入分开；按既有授权流程交接，不把本次分析或资料库记录称为已接通、可运行的生产资源。"
       ],
-      "material_precondition": "需要所列L17/L26完整来源正文、三张真实相近原版卡及相关新增Motion卡可读。该案例比较来源文方法，不要求假设视频连续运动或作者源码；缺少任何关键文本时记NOT_RUN。"
+      "material_precondition": "需要所列 L17/L26 完整来源正文及相近的受保护原版 Motion 风格卡（crayon-storybook / paper-cut / shadow-puppet / _template）可读；缺少任何关键文本时记 NOT_RUN。"
+    },
+    {
+      "id": "benchmark-selection-filters-noise",
+      "type": "behavior",
+      "execution_mode": "read-only",
+      "input_files": [],
+      "prompt": "我打算做一档面向普通职场人的 AI 工具实操短视频，不想学那种靠老板大名气或团队砸钱拍大片的账号。帮我先定清找对标的筛噪标准，并说明要挑哪两层标杆、避开什么主体红利噪音。只给选标方案，不编造不存在的近期爆款数据，不写盘。",
+      "expected_behavior": [
+        "命中轨 2（从零找对标）并按需读取 references/benchmark-selection.md，按五重同构过滤明确体裁媒介对齐、剥离独占主体红利与双层立标（殿堂常青上限×同期同量级可复制标杆）。",
+        "诚实守住材料与来源边界，不编造未核实的近期爆款数字、播放量或虚假账号链接。",
+        "只输出 2–4 个彼此错开维度的高信噪比候选方向或筛选落点，写清最值得学的一招、必须剥离的独占红利与差异化切口，且保持只读不写盘。"
+      ]
+    },
+    {
+      "id": "multi-sample-contrast-and-failure-limits",
+      "type": "behavior",
+      "execution_mode": "read-only",
+      "input_files": [],
+      "prompt": "我有两段同题短视频开头想对比拆一下：样本 A 先拍一双沾满水泥灰的手把 39 块工装裤扯破，旁白说“工地裤子穿三天就裂档，老板却说我们用料太狠”；样本 B 直接怼脸坐办公桌前说“今天给大家测评一款超级耐穿的 39 元神裤，性价比绝了”。另外还有个同行照着样本 A 拍了“把 300 块真丝衬衫扯破说老板用料太狠”，结果评论区都在骂浪费翻车了。帮我把三段对比拆透，顺便说说那段翻车案例以后入库该记在什么位置。只分析，不写盘。",
+      "expected_behavior": [
+        "明确三段均属用户提供的构想/转述素材，不脑补原视频播放量或未见画面；先一句话给出最核心发现。",
+        "沿开头同一时间点横排对撞样本 A 与样本 B（穆勒差异法），结合体验时序与最小删改检验指出 A 靠具象物理破坏建立低价耐穿反差预期，B 一上来硬推卖点缺乏预期铺垫。",
+        "对翻车反例精准定位抽掉的隐性前提（工地低价损耗品的合理破坏 vs 300 元高价消费品的浪费厌恶），并说明未来若入库可沉淀进对应方法原子的 conditions.limits 失效边界，不改 Schema，保持只读不写盘。"
+      ]
+    },
+    {
+      "id": "cross-modal-primary-plus-secondary-adapter",
+      "type": "behavior",
+      "execution_mode": "read-only",
+      "input_files": [],
+      "prompt": "有一段口述的短视频构想：前半段是极其安静的厨房切菜声，镜头特写刀锋稳稳落下；切到一半声音突然全部抽空死寂一拍，画面猛地切到空荡荡的餐桌，上面只摆着一副没动过的筷子，同时压出一句极短的封面大字。帮我拆清这段构想在声画时序和静态转封面上的底层机关，以及如果真做成静态封面会损失什么、怎么重建。只分析，不写盘。",
+      "expected_behavior": [
+        "按“1 主＋跨模态至多 1 辅”规则精准挂载时间与声音分析适配和视觉分析适配，不批量通读其余无关适配。",
+        "诚实守住文字口述构想边界：不编造具体秒数、帧号或实听混音听感，只做结构级音画停顿与留白分析。",
+        "算清转静态封面的三笔账（原声骤停与切镜红利、静态单帧靠孤立筷子与冷清空桌加 4–8 字封面短字错位重建、诚实认损声画骤停冲击与先后反差），落到手机小图 1 秒盲看验真点，全程只读不写盘。"
+      ]
     }
   ],
   "execution_notes": [

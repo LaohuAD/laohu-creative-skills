@@ -29,7 +29,7 @@ const runtimeDepsRoot = path.join(runtimeCacheRoot, 'runtime', lockHash.slice(0,
 const sourceLockHash = createHash('sha256').update(fs.readFileSync(path.join(runtimeRoot, 'source-lock.json'))).digest('hex');
 const executionRuntimeRoot = path.join(runtimeCacheRoot, 'execution', sourceLockHash, 'runtime');
 const resourceCommands = ['resource-overview', 'resource-search', 'resource-get', 'resource-family', 'resource-compare', 'resource-category', 'resource-fulltext'];
-const commands = new Set(['doctor', 'setup', 'test', ...resourceCommands, 'chapter-binding', 'chapter-index', 'brief-units', 'input-map', 'input-prepare', 'input-page', 'input-candidate', 'scaffold', 'promote-production', 'render', 'editor', 'preview', 'inspect', 'audio', 'audio-plan', 'audio-map', 'narration', 'progress', 'progress-task', 'probe', 'build-long', 'build', 'audio-scene', 'text-contract', 'text-inputs']);
+const commands = new Set(['doctor', 'setup', 'test', ...resourceCommands, 'chapter-binding', 'chapter-index', 'brief-units', 'input-map', 'input-prepare', 'input-page', 'input-candidate', 'scaffold', 'promote-production', 'render', 'editor', 'preview', 'inspect', 'audio', 'narration', 'progress', 'progress-task', 'probe', 'build-long', 'build', 'text-contract', 'text-inputs']);
 const inputReceiptName = '.showreel-input-delivery.json';
 const inputPageLimit = 8500;
 const inputSegmentLimit = 6900;
@@ -62,9 +62,6 @@ const usage = `用法（从已确认的工作项目根目录运行）：
   node {SKILL_DIR}/scripts/laohu-showreel.mjs text-contract <project> --text-direction <selected-name> [--start <sec>] [--duration <sec>] [--fps <fps>] [--size WxH] [--exhaustive-frames]
   node {SKILL_DIR}/scripts/laohu-showreel.mjs editor <project> [--port <local-port>]
   node {SKILL_DIR}/scripts/laohu-showreel.mjs preview|inspect|audio|narration|progress|build-long <args...>
-  node {SKILL_DIR}/scripts/laohu-showreel.mjs audio-scene <project> [--out <project-relative-or-absolute-json>]
-  node {SKILL_DIR}/scripts/laohu-showreel.mjs audio-map
-  node {SKILL_DIR}/scripts/laohu-showreel.mjs audio-plan <original Motion audio.mjs args...>
   node {SKILL_DIR}/scripts/laohu-showreel.mjs build <project> --text-direction <selected-name> [build.sh options]
   node {SKILL_DIR}/scripts/laohu-showreel.mjs probe <project> --text-direction <selected-name> --start <seconds> --duration <1..6> --selection <shot-or-time-range> --purpose <reason>
   node {SKILL_DIR}/scripts/laohu-showreel.mjs progress-task <project> start <stage> [item-id [name]]
@@ -2710,17 +2707,6 @@ function checkedOutput(value, label) {
   if (typeof value !== 'string' || !value) fail(`${label} has no output path`);
   assertWorkDisk(path.isAbsolute(value) ? value : path.resolve(workRoot, value), label);
 }
-function checkAudioPlanTargets(argv) {
-  for (const [option, label] of [
-    ['--output', 'audio-plan WAV/plan output'],
-    ['--manifest', 'audio-plan manifest output'],
-    ['--cache-dir', 'audio-plan cache directory'],
-    ['--final-output', 'audio-plan mux output'],
-  ]) {
-    const value = optionValue(argv, option);
-    if (value) checkedOutput(value, label);
-  }
-}
 function checkWritableTargets(name, argv, env) {
   const valueOptions = VALUE_OPTIONS[name] || new Set();
   const positional = positionalArgs(argv, valueOptions);
@@ -2809,12 +2795,6 @@ if (exhaustiveOptions.length && (!['text-contract', 'render', 'probe', 'progress
   || exhaustiveOptions.length > 1 || exhaustiveOptions[0] !== '--exhaustive-frames')) fail(`${command} 不支持该 --exhaustive-frames 写法。`);
 const exhaustiveFrames = exhaustiveOptions.length === 1;
 const args = cliArgs.filter(value => value !== '--exhaustive-frames');
-if (command === 'audio-map') {
-  if (args.length) fail('audio-map 不接收参数');
-  const {audioMap} = await import('./audio-map.mjs');
-  console.log(audioMap(JSON.parse(fs.readFileSync(path.join(skillRoot, 'assets/audio/index.json'), 'utf8'))));
-  process.exit(0);
-}
 const sourceFileCount = verifySourceClosure();
 if (command === 'verify-source') {
   console.log(`PASS: verified ${sourceFileCount} pinned files in the local Motion Showreel runtime`);
@@ -3264,19 +3244,6 @@ if (command === 'build') {
     args: [path.join(project, 'build.sh'), ...buildArgs],
     env: { ...bindShowreelBrowser(env), ...audioEnv, SKILL: runtime.root, ...(managed ? { SIZE: approval.spec.size, FPS: String(approval.spec.fps) } : {}) },
   }));
-}
-if (command === 'audio-scene') {
-  const target = args[0];
-  if (!target) fail('audio-scene needs a scaffolded project path');
-  const project = assertWorkDisk(target, 'audio-scene project');
-  const out = optionValue(args.slice(1), '--out');
-  const output = out ? path.resolve(project, out) : path.join(project, 'audio', 'audio-event-scene.json');
-  assertWorkDisk(output, 'audio-scene output');
-  run(process.execPath, [path.join(skillRoot, 'scripts', 'showreel-audio-scene.mjs'), project, '--out', output], { env });
-}
-if (command === 'audio-plan') {
-  checkAudioPlanTargets(args);
-  run(process.execPath, [path.join(skillRoot, 'scripts', 'audio.mjs'), ...args], { env });
 }
 const scriptNames = {
   render: 'render.mjs', editor: 'editor.mjs', preview: 'preview.mjs', inspect: 'inspect.mjs',

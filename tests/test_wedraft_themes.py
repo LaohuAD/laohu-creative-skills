@@ -106,13 +106,23 @@ class WeDraftThemesTest(unittest.TestCase):
         from validate_gzh_html import analyze
         plan = [
             {'type': 'title', 'text': '结构测试'},
+            {'type': 'lead', 'text': '开篇导语提要。'},
             {'type': 'chapter', 'text': '原文章节'},
             {'type': 'subheading', 'text': '子标题'},
-            {'type': 'paragraph', 'text': [{'type': 'strong', 'text': '重点'}, {'type': 'text', 'text': '。'}]},
+            {'type': 'paragraph', 'text': [
+                {'type': 'strong', 'text': '重点'},
+                {'type': 'mark', 'text': '高亮'},
+                {'type': 'underline', 'text': '下划线'},
+                {'type': 'text', 'text': '。'},
+            ]},
+            {'type': 'callout', 'text': '独立核心金句。'},
             {'type': 'quote', 'text': '原有引文。'},
             {'type': 'note', 'text': '原有提示。'},
+            {'type': 'tip', 'title': '提醒标题', 'text': '具体提醒内容。'},
+            {'type': 'list', 'items': ['无序一', '无序二'], 'ordered': False},
             {'type': 'list', 'items': ['甲', '乙'], 'ordered': True},
-            {'type': 'table', 'headers': ['字段', '值'], 'rows': [['甲', '一\n二']]},
+            {'type': 'cards', 'items': [{'title': '维度一', 'text': '说明一。'}, {'title': '维度二', 'text': '说明二。'}]},
+            {'type': 'table', 'headers': ['字段', '值'], 'rows': [['甲', '一\n二'], ['乙', '三']]},
             {'type': 'code', 'text': 'x = 1\n'},
             {'type': 'references', 'items': ['https://example.com/a?b=1&c=2']},
             {'type': 'divider'},
@@ -122,6 +132,33 @@ class WeDraftThemesTest(unittest.TestCase):
                 errors, warnings, _ = analyze(m.render(theme, plan), article=True)
                 self.assertEqual(errors, [])
                 self.assertEqual(warnings, [])
+
+    def test_five_themes_differ_structurally_and_fix_regressions(self):
+        m = self.renderer()
+        catalog = m.themes()
+        # 1. 每套主题的 mark 高亮底色不能与白底相同（修复旧墨刊白底隐形缺陷）
+        for tid, cfg in catalog.items():
+            self.assertNotEqual(cfg['mark']['background-color'].upper(), '#FFFFFF', f'{tid} mark 不应与纯白底同色')
+            self.assertNotEqual(cfg['tableCell']['background-color'].upper(), cfg['tableAltCell']['background-color'].upper(), f'{tid} 斑马纹需区分隔行底色')
+        # 2. 五套章节几何变体互不重复
+        variants = {cfg['chapterVariant'] for cfg in catalog.values()}
+        self.assertEqual(len(variants), 5)
+        # 3. 无序列表、金句卡与卡片组不注入额外假文本
+        out = m.render('wedraft-blueprint', [
+            {'type': 'lead', 'text': '导语'},
+            {'type': 'callout', 'text': '金句'},
+            {'type': 'list', 'ordered': False, 'items': ['项一', '项二']},
+            {'type': 'cards', 'items': [{'title': '甲', 'text': '乙'}]},
+        ])
+        p = Texts()
+        p.feed(out)
+        self.assertEqual(''.join(p.text), '导语金句项一项二甲乙')
+        self.assertNotIn('tab-size:', out)
+        # 4. 表格隔行斑马纹生效
+        tbl = m.render('wedraft-ink-journal', {'type': 'table', 'headers': ['A'], 'rows': [['1'], ['2']]} if False else [
+            {'type': 'table', 'headers': ['A'], 'rows': [['1'], ['2']]}
+        ])
+        self.assertIn(catalog['wedraft-ink-journal']['tableAltCell']['background-color'], tbl)
 
 
 if __name__ == '__main__':

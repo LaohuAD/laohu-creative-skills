@@ -21,8 +21,9 @@ library_spec.loader.exec_module(library_api)
 
 class WorkspaceTests(unittest.TestCase):
     def setUp(self):
-        (ROOT / "tmp").mkdir(exist_ok=True)
-        temporary = tempfile.TemporaryDirectory(prefix="archive-", dir=ROOT / "tmp")
+        tmp_dir = ROOT / ".cache" / "tmp"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(prefix="archive-", dir=tmp_dir)
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         (self.root / "AGENTS.md").write_text("# Fixture\n")
@@ -144,6 +145,14 @@ class WorkspaceTests(unittest.TestCase):
         created = library_api.explicit_library_workspace(target, location_confirmed=True, write=True)
         self.assertEqual(created["status"], "created")
         self.assertTrue(target.is_dir())
+
+    def test_novel_and_video_categories_supported(self):
+        novel = api.workspace(self.root, "novel", "长夜手记", write=True)
+        self.assertEqual(novel["work_dir"], str(self.root / "works/novel/长夜手记"))
+        self.assertEqual(novel["status"], "created")
+        motion = api.workspace(self.root, "video", "数据分拣动画", write=True)
+        self.assertEqual(motion["work_dir"], str(self.root / "works/video/数据分拣动画"))
+        self.assertEqual(motion["status"], "created")
 
 
 if __name__ == "__main__":

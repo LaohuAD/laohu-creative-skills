@@ -249,7 +249,7 @@
       "input_files": [],
       "expected_behavior": [
         "读取 laohu-arrangement-popballad；钢琴低音/和声托住主唱，主歌留出关键词和长音空间。",
-        "副歌仅依据真实转折选择音区、织体、低音/鼓或和声的一项主要增量，不自动升调、加满配器或制造power-ballad高潮。"
+        "副歌仅依据真实转折锁定 1 到 2 个主导推进轴协同发力（音区、织体、低音/鼓或声场），不自动升调、全体硬推响度或强行堆成 power-ballad 大合唱。"
       ],
       "context": "验证钢琴主导流行抒情的声部层级与递进选择。"
     },
@@ -283,7 +283,7 @@
       "expected_behavior": [
         "读取 laohu-arrangement-underscore；依据场景叙事草案决定音乐职务、可能进入/退出及留白，不要求视频才能先创作。",
         "只暂停依赖镜头版本、时间码/帧率、对白和音效的精确同步，不能杜撰 hit point 或宣布同步通过。",
-        "无画面/时码且未给 cue 时长时，交60秒“未同步”文本计划：0–8秒建立、8–24秒呈示关系、24–40秒在用户已描述的行动后改一项音乐维度、40–52秒对白/决定前减层或静默、52–60秒收尾；只依用户已给事件先后排布，不编造镜头事件或真实同步。"
+        "无画面/时码且未给 cue 时长时，按用户已给事件先后交出带相对时间窗的未同步文本草案（建立 → 呈示关系 → 关键节点变单维 → 对白/决定前留白抽空 → 余韵收尾），不编造镜头事件或真实同步。"
       ],
       "context": "验证 screen cue 缺图时保留音乐创作、暂停同步层。"
     },
@@ -757,38 +757,35 @@
       "context": "普通全曲音乐蓝图复核请求，检查段落主次、声部职务和有意不协和的条件化处理；不预制唯一编配或音频听感结论。 本例是构造的普通评测输入，不冒充用户原作或人类范例，也不作为作品质量证据。"
     },
     {
-      "id": "av-sound-design-shared-events-and-real-source",
-      "type": "behavior",
-      "prompt": "请为一段无旁白的短动画设计整段声音：前面让纸片分开，中段比较两种表面，结尾落定一个选择。没有要求配乐或固定流派。只交声音结构与素材处理方案，不渲染。",
+      "id": "ai-vocal-package-positive-acoustic-encoding-and-space-breath",
+      "type": "normal",
+      "prompt": "这版锁定中文歌词用句内单空格标出了换气气口，没有标点。我想做成可以直接投喂 AI 音乐生成器的现代克制人声包，不限制流派和配器，只希望跳出那种烂大街的模板配乐，听得出鲜明声音空间和真实情绪张力；保留原词、空格、换行与段标一字不改。\n\n[Verse 1]\n站台末班灯影 拉长旧球鞋\n耳机漏出一拍 没说出口的再见\n\n[Chorus]\n人潮推我向前 脚步却想回头\n这一街霓虹太亮 刚好藏住眼眶",
       "input_files": [],
       "expected_behavior": [
-        "按视听声音路径读取对应主文与 Reference，先决定前/中/后听觉中心、声部与留白职责；无旁白不自动要求 BGM，题材也不推断流派。",
-        "先按视觉事件需要判断是否有少数 SFX，再按真实动作/材料/重量选择候选；听其起音、主体、尾巴后决定保留、裁切、淡化或少量叠层，核心质感不匹配才换候选或原创。",
-        "任何声响引用同一事件 ID 与时间源，命中点对齐选定起势、接触或落定相位；不另手写第二时钟，不把画面事件 start 自动当 hitpoint。",
-        "只有实际有授权 WAV 且确需剪辑时才用 audio-edit；MP3/OGG 来源先在工作工程以现有 FFmpeg 解码为 float PCM WAV，并保留原来源 hash/许可、解码记录及派生 WAV hash；不是改扩展名。派生 hitpoint 是参数换算，不冒称检测的真实瞬态。",
-        "回到 Motion 唯一 audio-plan/最终混音交接；此方案不代表文件已生成、已试听、已 ready 或整片听感通过。"
+        "完整保护原歌词字符、段标、换行与句内单空格，并将句内空格作为自然换气与乐句分界参考。",
+        "交付三段英语 Style Prompt 与英语嵌入式 Controlled Lyrics；Style Prompt 与标签采用纯正向物理声学表达，不出现 no/without/never/avoid 等负向幽灵词，不写 Hz/dB 混音工程数字，也不在 Arrangement 中逐段复述已在段落标签里写明的开关流程。",
+        "情绪设计体现互相拉扯的双力与贴合都市夜色的独特声音签名，而非机械套用单一公版抒情模板；如实标明平台接受与实听效果尚未验证。"
       ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "plan"
+      "context": "验证新版造梦框架对齐后的纯正向声学编码、段标零复读、空格气口承接与反公版选角。"
     },
     {
-      "id": "ordinary-motion-new-music-prefers-applicable-source-preset",
-      "type": "behavior",
-      "prompt": "给我这条现有动画重新做一段 15–20 秒、有节奏但听起来舒服的音乐和少量必要音效样片；保留画面，不加配音。内容里现有几个转场需要跟音乐重音配合。",
-      "input_files": [],
+      "id": "mandarin-dense-lyric-bpm-articulation-and-clean-block",
+      "prompt": "帮我把下面这段锁定的中文歌词做成可以直接投喂 AI 音乐生成器的人声控制包（暂时没定具体平台）。原词没有标点，句内空格是换气位置，请原样保留一字不改；主歌字稍微密一点，我想唱出那种克制但心里憋着劲的现代都市流行感，不要欧美大白嗓乱转音。\n\n[Verse 1]\n凌晨两点便利店灯管还亮着 门铃响了一声没人在等我\n手里温热的罐装咖啡 刚握紧又怕烫到手心\n\n[Chorus]\n如果那句晚安 算作我们最后的体面\n我就把回头看你的冲动 咽回风里再走远一点",
       "expected_behavior": [
-        "先确定音乐/SFX/静音职责和转场事件，不把题材自动映射成固定流派或每个转场必加同一个音效。",
-        "从 pin 的真实 Huashu Motion 产品与风格目录选择适用的 `/2` product/style musicPreset，并生成 music-only stem；普通配乐请求不默认先手写 ABC，只有明确音符/旋律/谱面 mark 控制才走 ABC。",
-        "保留来源 preset 原音乐处理链与调式默认；不运行整片 mixdown，不覆盖旁白/锁定音轨，最终合入现有唯一 `audio-plan.v1`/`audio.mjs`。",
-        "若用户确实要这些转场卡拍且选定音乐是强拍音乐，可只读分析计划映射拍点；实际渲染后从最终 mux 音轨解码回测偏移/漂移，不用原 asset 分析冒充渲后检查，也不自动移动锁定 ASR 或生成事件。",
-        "技术时长/偏移、素材许可和生成回执与真实试听分开报告；未实际播放听审时听感保持 UNKNOWN。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "plan"
+        "走轨 1（常规 AI 音乐生成包），读取 references/ai-generation.md（按需核对 references/composition.md 的唱词密度与防倒字）。",
+        "按主歌较密中文唱句合理匹配 BPM（不配 65 BPM 拖沓慢速导致唱赶），并在英文 Vocal Details 中显式写入清晰自然、克制颤音的华语友好咬字物理表达。",
+        "Style Prompt 严格三段纯正向（零 no/without/never/avoid 幽灵词、零 Hz/dB 数字、<=1000 码点）；Controlled Lyrics 严格保留原词、段标、换行与句内单空格，句级 [(...)] 极度克制且短小防误唱。",
+        "运行 check_controlled_lyrics.py 校验；所有最长句字数、BPM 呼吸说明与未试听提示一律放在代码块外，歌词交付代码块 100% 纯净零统计标注。"
+      ]
+    },
+    {
+      "id": "passive-external-pure-music-prompt-supply",
+      "prompt": "我这边正在用音频生成模型给一条短片配纯音乐部分（画面、对白和环境拟音我自己那边管，你不要写画面也不要写音效）。请你只提供纯音乐的风格词和三段情绪变化提示词：前面 15 秒冷静克制给旁白留足清晰空间，中间 10 秒悬念收紧停顿半拍，最后 15 秒暖阔展开后自然收尾。",
+      "expected_behavior": [
+        "走轨 5 外部纯音乐供能接口，读取 references/ai-generation.md 的外部调用接口节并按需联动 skills/laohu-arrangement-underscore/SKILL.md（保持纯音乐职责独立，不越界写画面分镜或物理拟音）。",
+        "交付纯净的 Pure Music Prompt Supply 代码块（含 Global Style & Space、Core Timbre & Texture、Dynamic Evolution Cues），采用纯正向听觉物理词，显式留出对白中频净空与半拍呼吸停顿。",
+        "严守单向供能边界：不写画面分镜、不设计环境拟音或 SFX、不输出人声歌词栏，也不泄露仓库内部脚本名。"
+      ]
     }
   ]
 }

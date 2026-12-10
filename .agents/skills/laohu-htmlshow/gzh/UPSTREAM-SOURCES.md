@@ -4,7 +4,7 @@
 
 固定来源：`pafa/WeDraft`，commit `9663ce505c25d48c10ec6426ee1d106b8421ae06`，2026-10-30 核验。原文件为 `templates/reading-editions.ts`，含五套阅读版；源代码与版本可在 https://github.com/pafa/WeDraft/tree/9663ce505c25d48c10ec6426ee1d106b8421ae06 核对。许可 MIT，完整声明保留于 `WEDRAFT-LICENSE`。
 
-保留：五套正文、章节／编号、引文、表格、代码与图注的样式及差别。改动：本地 ID 加 `wedraft-` 前缀；补 leaf；图片改 max-width 自适应而不强制放大；全局正文留白；编号宽度用 min-width 允许增长；链接目的地可见可复制；不默认生成引号、来源标题、脚注序号、署名或品牌文案。样式数据在 `assets/wedraft-reading.json`，装配实现为 Python 标准库本地编译器，不复制或冒充上游 Markdown 解析器、应用、MCP 或 CLI。
+保留：五套出版色系基因与 MIT 归属声明。本地深度演进（2026-12-03 v2）：本地 ID 保持 `wedraft-` 前缀不变；统一顶层 `max-width:677px` 居中容器与 15px 手机阅读舒适四级字号阶梯；为五套重塑各自独立的章节几何抬头、小节引导符、视觉化卡片列表、斑马纹表格与相框图片；新增 `lead`（开篇导语卡）、`callout`（核心金句卡）、`tip`（提示/避坑卡）与 `cards`（2–3 列要点对照卡）四个高频结构语义块；修复旧版引文无端左缩进与墨刊 `mark` 高亮白底隐形缺陷；严守零编造文案与接收软件安全白名单（移除 `tab-size` 等未列属性），保证口播同源逐字对齐不受干扰。样式真源在 `assets/wedraft-reading.json`，装配实现为 Python 标准库本地编译器，不复制或冒充上游 Markdown 解析器、应用、MCP 或 CLI。
 
 未单独迁入 `default-business.json` 和 `next-edition.json`：本轮先接入独立阅读方向的五套版本；两套品牌化基础模板保留在研究源快照，不新设相近常驻主题。以后若有明确需求，仍须比较实际结构和文字邻色对比，而非只登记名字。
 

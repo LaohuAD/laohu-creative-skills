@@ -1,4 +1,4 @@
 interface:
   display_name: "laohu-arrangement | 老胡编曲"
-  short_description: "按歌词、旋律、音频或简报设计编曲、AI 音乐输入、乐谱/MIDI，以及动画视频的声音结构与选材剪辑。"
-  default_prompt: "使用 $laohu-arrangement，先核对材料、用途与锁定项，定清声音世界观、唯一听觉重心与情绪呼吸弧，再按需加载对应参考或风格专项完成编曲蓝图、AI 生成包、谱面/MIDI 或视听声音设计，并如实报告已验与未试听范围。"
+  short_description: "按歌词、旋律、音频或简报编曲并交付蓝图、AI 音乐生成控制包、YuE2 外部谱及通用乐谱或 MIDI。"
+  default_prompt: "使用 $laohu-arrangement，先核清歌词、旋律、锁定项与目标轨道，按声音气候、情绪双力与 7 个音乐成品板块完成编曲蓝图、纯正向 AI 音乐生成包或乐谱/MIDI，离线校验锁词与语法，并在块外如实报告已验与未试听范围。"
