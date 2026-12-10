@@ -1,78 +1,40 @@
-# 声音导演、混剪衔接与混音指南
+# 视听出入口契约与 `laohu-audio` 闭环交接
 
-本参考面向 Motion Showreel 原生项目，解决**定声音情绪弧、成品优先选材、跨曲混剪无缝衔接、人声通透混音**四件事。所有声音事件与画面动作共享 `timeline.js` 的同一个具名事件 ID，绝不维护两套秒数。
+由 [laohu-motion 主文](../SKILL.md) 或各 L3 子技能在**决定动画声音流向、导出 1080p 无声无字幕纯净画面母带并产出《视听动作提示清单》交接 [laohu-audio](../../laohu-audio/SKILL.md)，或承接外部终版音频与回流双语字幕一次封装成片**时按需读取；完成后回到主文执行渲染与封装交付。纯静帧方案或仅改画面动效保持 0 加载。
 
----
-
-## 1. 选源优先级与真实听审分工（成品优先 → 无贴合成品再原创）
-
-先按 `brief.md` 明确旁白、配乐、物理拟音、环境声与刻意留白各自职责；用户锁定曲目、要求静音或禁止原创时严格遵从。
-1. **第一优先·找现成好素材直接用**：先扫本地库（`node {SKILL_DIR}/scripts/laohu-showreel.mjs audio-map`），缺口再用 `scripts/sfx-sources.py` 查许可明确的外部源（Mixkit / Freesound / Pixabay / Kenney）。情绪、质感、编配贴合的真录成品直接选用精剪（纸、木、玻璃、金属、脚步与真原声乐器质感远胜程序合成）。
-2. **第二顺位·找不到贴合成品再原创或混搭**：
-   - **具备真实音频听审能力的多模态执行者**：成品不贴合情绪或画面相位且未禁原创时，可用原版 `synth`/`tone`/`layer` 原创或用 `S.load()` 与真录成品混搭，并**亲自实听生成 WAV 与合片声画迭代过关**；
-   - **不具备真实听审能力的环境**：不盲写原创；列出检索状态，仅获用户明确授权原创范围后才启用程序合成，未听审素材始终标技术预览而非 `ready`。
+- **核心锚点**：**视听契合与无关声音效应（*Synchresis*, Michel Chion ＆ *Irrelevant Speech Effect*, Salamé & Baddeley）**——视觉动作落点与声音瞬态严格同源对齐，人声清晰度与视觉焦点始终协同让位。
 
 ---
 
-## 2. 段落情绪弧：希翁音画合流与张力—释放曲线
+## 1. Motion 永久视听出入口契约（两步闭环、双出口分流）
 
-以**希翁音画合流（Michel Chion Synchresis）**把声音当成赋予图形物理重量与真实材质的增值层，按**张力—释放曲线（Tension / Contrastive Valence）**设计起伏，绝不铺恒定音量电梯乐。每段核三点：观众此刻要**听清哪个词**、**听出哪种物理材质**、**感受哪种情绪走向**。
-- **超 2 分钟有声片**在 `<direction>` 写 `audio-arc`（3–5 个时间窗：情绪走向、前景声部、配乐进退与抽空点）。
-- **短片换曲节制（60 秒内慎碎切）**：60 秒以内短片不刚播 6–8 秒就急切第二首曲子致听感破碎；优先评估单曲靠织体、电平与抽空走完前半程，仅在真正情绪大反转或认知破局点切入反差第二曲（实听对比单段蓄势 vs 两段反差切定夺）。
-- **口播人声 C 位**：密集说理选无歌词、中频空灵底床（避开 1–4 kHz）；最重观点或反转前 **0.5–1.0 秒提前抽空底床**拉满屏息感。音效只给改变状态的接触、揭示与落点，近干起音给重量，不每个入场叮咚乱响。
+动画视觉本体与全轨声音导演彻底解耦：`laohu-motion` 专注把画面与锁定双语字幕做到殿堂水准，所有全轨配音、同步物理拟音与动态配乐提示词统一由 [laohu-audio](../../laohu-audio/SKILL.md) 导演生成，原始口播修音与终版字幕词时码反推由 [laohu-asrcut](../../laohu-asrcut/SKILL.md) 承接。
 
----
-
-## 3. 多段音乐与音效混剪衔接六大实战技法
-
-**严禁把两首节奏/调性不同的歌生硬叠在一起慢淡入淡出**。按现场选用六招，全部落到 `audio-edit.mjs` 与 `audio-plan.json`：
-
-| 场景 | 推荐技法 | 精确操作参数与落刀点 |
+| 声音出口模式 | 何时启用 | Motion 交付与执行动作 |
 |---|---|---|
-| **1. 同曲拉长循环或删中段** | **强拍对位 + 过零点微交叉淡化** | 核清 BPM 与 4/8 小节乐句，在同拍位（如第 1 拍）且波形过零点对齐裁剪，接缝加 **15–50ms 等功率交叉淡化**消咔哒声与中凹 |
-| **2. 异曲切换（BPM ±5% 且调性兼容）** | **拍点对齐交叉淡化** | 对齐强拍做 **1–2 拍（0.5–1.5s）等功率交叉淡化**；前曲同步降 3–6 dB（可轻挂低通收暗），新曲强拍接管 |
-| **3. 异曲切换（BPM/情绪反差大·最万能）** | **SFX / 吸气重击遮蔽切** | 前曲句尾/重拍 **0.3–0.8s 自然淡出**，切前叠 **0.4–0.8s 反向吸气（riser/whoosh）**，画面大转折帧砸干脆**落点音效**盖缝，新曲贴重击帧或后半拍起头 |
-| **4. 口播大转折或换章（讲解片最显高级）** | **人声/气口抽空断桥** | 关键观点或换章前 **0.5–1.0s** 提前淡出抽空前曲，只留干净人声与气口；金句落定或新章推入瞬切入新曲第 1 拍 |
-| **5. A-roll / B-roll 丝滑过桥** | **J-cut 预告 + L-cut 托送** | 切画前 **0.5–1.5s** 提前渗入下段脉冲/底声（J-cut）；切走后让前段尾音或拟音拖过切点 **0.3–1.0s** 收束（L-cut） |
-| **6. 无口播卡点短片 / 情绪骤收** | **Drop 前半拍静默吸气** | Drop 前半拍至 1 拍抽空低频鼓点（riser 在重击前 40–80ms 收干留瞬态台阶），重拍同帧声画炸开 |
+| **出口 A · 纯画面母带 ＋ 交接 `laohu-audio`（默认首选）** | 画面定稿后交由 `laohu-audio` 与多模态音频模型看无声画片一步生成「旁白人声 ＋ 同步物理拟音 ＋ 动态配乐」（兼容先用草稿 SRT 搭节拍架子、或纯文章无字幕视觉演绎两路） | 1. 导出 **1080p 无声、无字幕纯净画面母带**（`fast-scaffold.mjs render --mode final --no-audio --no-subtitles`），先不烧死字幕以防后期改停顿错位；<br>2. **超 5 分钟（300 秒）长片按大转场 1:1 切分**：当全片超过目标音频模型单次时长上限（默认 ≤300 秒）时，只在**章节大转场、视觉气候大幅变化且带 ≥0.4 秒自然气口断口**处无损切出 `part01..partNN-silent.mp4`，与 `laohu-audio` 同段提示词一对一配对交付，避免音乐在中途硬切或冲突；<br>3. 同目录或聊天交付**《视听动作提示清单》**（附草稿 SRT 路径，如有）交 [laohu-audio](../../laohu-audio/SKILL.md) |
+| **出口 B · 字幕回流 ＋ 外部终版音轨无损合体** | ① 已拿到 `laohu-audio` / 音频模型终版音轨，且已由 `laohu-asrcut` 拿终版人声分轨反推出最新精准双语 SRT；<br>② 或用户已有直接锁定的终版音轨 / `laohu-asrcut` 终版人声 WAV | 1. 如有更新后的终版双语 SRT / `words.json`，运行 `fast-scaffold.mjs sync-subtitles --project <dir> --srt <终版.srt>` 原子刷新 `timeline.js`；<br>2. 校验外部音频时长与 `DUR` 一致（误差 `< 0.02s`）后，执行 `fast-scaffold.mjs render --mode final --audio <终版音频>` 一次压制锁定字幕与无损音轨的 1080p 最终成片 |
 
-**两条混剪红线**：① 同一时间窗不让两首带明显主旋律或密集鼓点的配乐高音量叠放；② 切点做完必须**连同前后各 3 秒带人声与画面实听**，确认不抢首字、不绊拍、不突兀空洞。
+- **显式无声作品**（循环动图、待二次剪辑纯画面素材）：直接传 `--no-audio`（或 `--audio none`）输出纯净无音轨 MP4。
+- **封装后客观测量**：需对最终封装 MP4 做响度（LUFS）、真峰值（dBTP）与视频相对时钟同步测量时，调用 [laohu-audio 确定性技术测量手册](../../laohu-audio/references/deterministic-mix-and-qa.md) 的 `scripts/audio-qa.mjs`。
 
 ---
 
-## 4. 检索本地与外部成品源
+## 2. 标准《视听动作提示清单》格式（Motion → `laohu-audio` Handoff）
 
-1. **先查本地**：`node {SKILL_DIR}/scripts/laohu-showreel.mjs audio-map`，细查：`python3 {SKILL_DIR}/scripts/sfx-sources.py local-groups --query 木` / `local-search --asset-id <ID>`。
-2. **本地不足查外部合规源**（保留 search/get JSON 回执与许可证据）：
-   ```sh
-   SFX_TOOL="{SKILL_DIR}/scripts/sfx-sources.py"
-   python3 "$SFX_TOOL" source-search --query "<情绪、乐器或节奏>" --role music \
-     --use-case <narration-bed-light-advance|lively-explanation|rhythm-demonstration-collage|tense-reveal|no-voice-chapter-showcase|closing-resolution> \
-     --track-type <fulltrack|loop|cue> --voice-context <narration-present|dialog-present|no-voice|unknown> \
-     --providers mixkit,freesound,pixabay --visual-context "<视觉任务>" \
-     --work-root "$WORK_ROOT" --cache-dir "$WORK_ROOT/.cache/sound" --tmp-dir "$WORK_ROOT/.cache/tmp/sound" \
-     > "$WORK_ROOT/.cache/validation/source-search.json"
-   python3 "$SFX_TOOL" source-get --key '<候选key>' --out-dir .cache/sound/incoming \
-     --work-root "$WORK_ROOT" --cache-dir "$WORK_ROOT/.cache/sound" --tmp-dir "$WORK_ROOT/.cache/tmp/sound" \
-     > "$WORK_ROOT/.cache/validation/source-get.json"
-   ```
-   仅 CC0 / 可再分发 CC-BY 且证据齐全可 `source-register` 登记；Mixkit/Pixabay 单项目许可留当前项目 `.cache`。裁切循环或校源内 hitpoint 按 Arrangement [视听声音设计与源音频处理](../../laohu-arrangement/references/sound-editing-and-mixing.md) 用 `audio-edit.mjs` 生成带溯源派生 WAV——**画面事件 `start` 不自动等于音频 0 秒，按真实源内 hitpoint 对齐相位**。
+导出无声无字幕画面母带交由 `laohu-audio` 导演全轨声音时，随片附带以下极薄结构化提示单（全部使用直观物理材质与听感自然语言）：
 
----
-
-## 5. 原生 file 模式混音导出与四步实听
-
-常规有声选 `--audio file`，无声选 `--audio none`：
-1. 导出事件场景：`node {SKILL_DIR}/scripts/laohu-showreel.mjs audio-scene "$WORK_ROOT/project" --out audio/audio-event-scene.json`
-2. 组装 `audio-plan.json`（`audio-plan/1`：`tracks` 放人声与配乐，`events` 绑具名 `eventId` SFX 与 `pan`）并混音：
-   - **人声通透起手参数**：底床低人声 **16–22 dB** 起试听；音乐加 `highpassHz`（80–120 Hz）与 `vocalPocket: {"freqHz":2200,"widthQ":1,"gainDb":-2.5}`；短气口（≤0.6s）用 `ducking.holdSec` 稳住不抽搐，长停顿（≥1.2s）回升 4–8 dB；网络发布可选 `masterLoudnorm: {"targetLufs":-14,"truePeakDbtp":-1,"lra":11}`（广播 −23 LUFS；锁原电平则省略）。
-   ```sh
-   node {SKILL_DIR}/scripts/laohu-showreel.mjs audio-plan \
-     --plan "$WORK_ROOT/project/audio-plan.json" --scene "$WORK_ROOT/project/audio/audio-event-scene.json" \
-     --asset-index "$WORK_ROOT/project/assets/audio/index.json" --output "$WORK_ROOT/project/audio/final.wav" \
-     --manifest "$WORK_ROOT/project/audio/final-audio.manifest.json" --cache-dir "$WORK_ROOT/project/.cache/audio-mix" --ffmpeg "$FFMPEG"
-   ```
-3. 工作台调过音轨直接导出会话快照 `out/editor-<task-id>.mp4`，绝不旧计划覆盖；成品无法满足时按原版 [sound.md](../templates/runtime/laohu-showreel/references/sound.md) 写 `score.mjs`/`score.tone.js`/`score.layer.mjs`（可 `S.load()` 混真录 WAV）。
-
-### 四步实听验收（计量不替耳朵）
-① 单轨听循环/换曲接缝无咔哒音调打架、尾音收净；② 最密最轻口播 2–3 处人声首字与承重词绝不被盖；③ 接触、数据落点、转场与 A/B-roll 切点连看带听咬合受力帧；④ 长片抽听钩子、换曲转折、高潮抽空与片尾衰减。无实听能力如实标未听审区间与候选预览状态。
+```markdown
+## 视听动作提示清单（Motion → Audio Handoff）
+- **视频规格**：<文件名>.mp4 ｜ <宽>×<高> ｜ <fps>fps ｜ 总时长 <DUR>s（无声、无字幕纯净画面母带）
+- **已有时间轴/口播状态**：<无口播无字幕（纯文章视觉演绎） / 已有参考草稿 SRT 需精配人声与拟音（附 SRT 路径与可用声线参考） / 已有锁定原声仅补拟音或配乐>
+- **整体视觉材质与声音气质**：<如：桌上的折叠地图，声音以纸张和指尖的轻响为主，翻页后传来远处的汽笛>
+- **声音主权与留白建议**：<如：口播段落人声占绝对主权，拟音轻点动作帧，核心反转前留出清晰抽空静默>
+- **情绪与能量弧线**：`0.0–8.0s` 开场亮全貌（温和亲切） → `8.0–20.0s` 逐层拆解累加（节奏渐进） → `20.0–24.0s` 表层轻松假象与抽空屏息 → `24.0–30.0s` 翻页转入开阔港口，再收束
+- **精确动作声音事件表**：
+  | 时间点（秒） | 画面可见物理动作与材质 | 期望声响气质与轻重 |
+  |---|---|---|
+  | `0.00s` | 一张折叠地图在桌面摊开 | 纸页轻拍，接轻微的窸窣声 |
+  | `16.50s` | 手指沿图上的航线移动 | 轻而连续的擦纸声 |
+  | `24.00s` | 地图翻页，画面转入港口 | 清晰的翻页声接一声远处的汽笛 |
+```

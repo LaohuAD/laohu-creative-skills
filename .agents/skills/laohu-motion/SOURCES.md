@@ -158,7 +158,7 @@
 
 ### Kenney 本地候选音频索引
 
-- 2026-10-28 基于 Kenney 官方 [Interface Sounds](https://kenney.nl/assets/interface-sounds)、[RPG Audio](https://kenney.nl/assets/rpg-audio)、[Casino Audio](https://kenney.nl/assets/casino-audio) 与 [Impact Sounds](https://kenney.nl/assets/impact-sounds) 页面及包内许可，当时核对并登记十个 OGG 候选；逐条原路径、归档和文件 SHA-256、CC0-1.0 与来源记录在 [`assets/audio/index.json`](assets/audio/index.json)，包内许可副本位于 `assets/audio/licenses/`。
+- 2026-10-28 基于 Kenney 官方 [Interface Sounds](https://kenney.nl/assets/interface-sounds)、[RPG Audio](https://kenney.nl/assets/rpg-audio)、[Casino Audio](https://kenney.nl/assets/casino-audio) 与 [Impact Sounds](https://kenney.nl/assets/impact-sounds) 页面及包内许可，当时核对并登记十个 OGG 候选；逐条原路径、归档和文件 SHA-256、CC0-1.0 与来源曾记录在 `assets/audio/index.json`（已于 2026-12-03 随过渡音频模块清退并备份至 `.cache/restore/laohu-audio-rollout/`），包内许可副本曾位于 `assets/audio/licenses/`。
 - `onsetTimeSec`、`peakTimeSec` 与 `hitTimeSec` 由 5 ms RMS 帧信号分析得到；`hitTimeSec` 采用最大 RMS 帧中心，只是低置信度音频代理，不能视作人耳命中点。资源没有逐条实际听审，当时十项仍为 `candidate-unreviewed`；正式音频调用默认拒绝，技术预览必须显式允许并在 manifest 留存该状态。该轮不声称素材已 ready、音色适配或成片听感通过。
 - 2026-11-12 按职责扩充 25 项：从 Impact Sounds 取得 14 个木/金属/玻璃/软接触/板材/锡材的轻中重或多版本接触声、 carpet/concrete/grass/snow 四类脚步各两版；从 RPG Audio 取得 `bookFlip3.ogg`，从 Interface Sounds 取得 `scroll_001.ogg`、`toggle_001.ogg`。所有项目均由现有 `source-search`、`source-get`、`source-register` 路线取得并登记；CC0 以包内 `License.txt`、对应官方包页及文件归档对照。新文件只按来源文件名分类，没有上游 onset/body/tail/selection-range/hitpoint，故这些时点与真实声学差异维持 `UNKNOWN`，不得依 `_000/_001` 编造听感。
 - **本地改写：**稳定资产 ID 可供作品查找和复用，运行时仍重新核 SHA-256 与许可/审核边界。素材候选是否适合当前语义、动作和混音须试听后另作决定；不能从文件名、波形或 CC0 许可推出声音质量。
@@ -434,3 +434,31 @@ These source scopes support conditional local questions and production mapping o
 ## 影视调度与声音
 
 动画调度参考本仓视频入口的镜头距离、视线与空间连续性，结合 Disney 动画中跟随动作与延迟停顿，用实际音轨的语句和节拍安排出画时间。
+## 2026-12-03 v2.2 档二保核结构整理、三 L3 分流与未来 `laohu-audio` 音频隔离舱重构
+
+- 按进化铁三角 v2.2 档二保核结构整理标准完成 `laohu-motion` 全栈升级（严格自底向上编译：`references/` 8 份高内聚手册 → 新建 3 个内部 L3 子技能 `laohu-motion-explainer` / `laohu-motion-kinetic` / `laohu-motion-longform` → 封顶 L2 `SKILL.md` 与 `agents/openai.yaml`），并完成两项结构性解耦：
+  1. **公共机制与个人口味分离（*Separation of Mechanism and Policy*, Per Brinch Hansen, 1970; *Information Hiding*, David Parnas, 1972）**：将老胡个人剪纸拼贴皮肤与专属 IP 形象唯一收敛于 `knowledge/动画创作偏好.md` 并由 L2 按项目归属条件静默挂载，消除跨 7 份文件的机械复读，全面释放非讲解类与客户项目能力。
+  2. **音频生产隔离舱与视频生音频模型交接契约**：永久保留 Motion 本体对外部音频/SRT/ASRcut 时钟的消费接口（`speech-cue-binding.md`、`bind-speech.mjs`）及新设标准《视听动作提示清单》（支持「先由克隆音/ASRcut 出 SRT 锁节奏 → Motion 出无声画片交音频模型精配声」与「纯文章无字幕自主视觉节奏演绎 → 交音频模型配乐拟音」双流）；将既有本地 52 MB `assets/audio/`、7 个音频脚本、8 个音频模板与 3 个音频单测完整收口并挂牌于 `references/showreel-sound.md` 过渡隔离舱及迁移清理地图，备未来新建 `laohu-audio` 时零损伤提取与清除。
+  3. **合并 `motion-vocabulary.md` 至 `motion-language.md` 并修复跨入口锚点**：无损吸收动作描述五要素、八类动作术语边界与 Motion Prompt 适配器局部时间契约；恢复 `production-collaboration.md#方向帧的两种来源与回交` 修复 `laohu-cover` 外部锚点；补清 `typography-and-legibility.md#屏显文字登记` 并同步 `laohu-writing/references/screen-text.md` 链接；显式打通 `showreel-runtime.md` 双引擎选轨与只读锁定的 `templates/runtime/laohu-showreel/references/` 专业手册索引。
+- **终端成品解剖 11 子节拍单点经典理论出处冷归档**：
+  - Heinrich Wölfflin, *Principles of Art History* (1915)（风格统一性法则）
+  - Edsger W. Dijkstra, "On the role of scientific thought" (1974)（*Separation of Concerns* 确定性时钟与状态分离）
+  - Anne M. Treisman & Garry Gelade, "A Feature-Integration Theory of Attention", *Cognitive Psychology* (1980)（前注意视觉显著性）
+  - Ben Shneiderman, "The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations", *IEEE VL* (1996)（*Overview First, Details-on-Demand* 概览先导）
+  - Judee K. Burgoon, "A Communication Model of Personal Space Violations", *Human Communication Research* (1978)（*Expectancy Violation Theory* 预期违背）
+  - Richard E. Mayer, *Multimedia Learning* (Cambridge University Press, 2001/2009)（多媒体学习认知理论）
+  - Max Wertheimer / Edgar Rubin, 格式塔图形–背景分离原则（*Figure-Ground Organization*, 1915/1923）
+  - Ollie Johnston & Frank Thomas, *The Illusion of Life: Disney Animation* (1981)（迪士尼十二动画法则）；Albert Michotte, *The Perception of Causality* (1963)
+  - Daniel Arijon, *Grammar of the Film Language* (1976)（电影空间连续语法）
+  - David Huron, *Sweet Anticipation: Music and the Psychology of Expectation* (MIT Press, 2006)（*ITPRA* 期待动力学）
+  - Daniel Kahneman et al., "When More Pain Is Preferred to Less", *Psychological Science* (1993)（*Peak-End Rule* 峰终定律）
+  - Michel Chion, *Audio-Vision: Sound on Screen* (Columbia University Press, 1994)（*Synchresis* 视听契合理论）
+  - Pierre Salamé & Alan D. Baddeley, "Disruption of short-term memory by unattended speech", *Journal of Verbal Learning and Verbal Behavior* (1982)（无关声音效应）
+  - Eric Horvitz, "Principles of Mixed-Initiative User Interfaces", *CHI* (1999)（混合主动人机协同）
+- 本条记录仅说明方法架构整理与理论溯源，不替代静态校验、隔离真题实跑与人类终审。
+
+## 2026-12-03 过渡音频隔离舱清零迁出至 `laohu-audio` 与无声无字幕/字幕回流闭环增强
+
+- 独立公开技能 `laohu-audio` 正式建立并完成真片验证后，完整清理本仓过渡音频模块：移除 `assets/audio/`（约 52 MB，其 52 项职责概念与画梦枋 32 套风格声音调色板已蒸馏为 `laohu-audio/references/physical-foley-lexicon.md`）、6 个旧音频脚本（`audio.mjs`、`laohu-audio-source.mjs`、`sfx-sources.py`、`audio-map.mjs`、`showreel-audio-scene.mjs`，及已迁入 `laohu-audio/scripts/audio-qa.mjs` 的 `laohu-audio-check.mjs`）、9 个 `templates/runtime/laohu-audio-*.mjs` 与 `LAOHU-AUDIO-LICENSE.txt` 模板、3 个旧音频单测，并同步解绑 `laohu-showreel.mjs`、`production-plan.mjs`、`templates/catalog.json`（`huashu-motion.localRuntime`）与 `evals/speech-binding.test.mjs` 的旧挂钩；恢复备份留存于 `.cache/restore/laohu-audio-rollout/`。
+- **核心资产 100% 永久保护**：完整保留全部动画创作与渲染引擎、`scripts/showreel-review-audio.mjs`（分章长片外部音频封装）、`scripts/bind-speech.mjs`、`references/speech-cue-binding.md`、受 SHA-256 锁保护的 `templates/runtime/laohu-showreel/` 与 `.cache/`。
+- **全链路闭环增强**：`scripts/fast-scaffold.mjs` 新增 `?nosub=1`、`render --no-audio/--audio none --no-subtitles`（导出 1080p 无声无字幕纯净母带交 `laohu-audio`）与 `sync-subtitles`（原子接收 `laohu-asrcut` 回流终版双语 SRT 并一次压制成片），`references/showreel-sound.md` 纯化为永久 Motion ↔ `laohu-audio` 视听出入口契约。

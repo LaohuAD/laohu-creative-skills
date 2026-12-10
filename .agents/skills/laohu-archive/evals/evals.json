@@ -189,6 +189,32 @@
       "context": {
         "workspace": "当前位于老胡仓库；无既有保存授权。"
       }
+    },
+    {
+      "id": "independent-novel-and-motion-categories",
+      "type": "normal",
+      "prompt": "帮我给独立长篇小说《长夜手记》建作品目录；另外还有一部独立的原生代码动画项目叫《数据分拣》也建个目录。",
+      "input_files": [],
+      "expected_behavior": [
+        "核对 categories.json，独立小说使用 works/novel/长夜手记，独立原生代码动画共用 works/video/数据分拣",
+        "均先预览再按授权 --write，不擅自新增 motion 一级分类，并在聊天中分别明确告知已创建目录与实际绝对路径"
+      ],
+      "context": {
+        "workspace": "当前任务在老胡完整仓库内；用户已明确授权建立这两个独立作品目录。"
+      }
+    },
+    {
+      "id": "reference-library-container-boundary",
+      "type": "boundary",
+      "prompt": "帮我在当前老胡仓库准备好兼容根路径的 benchmark 参考库容器。",
+      "input_files": [],
+      "expected_behavior": [
+        "调用 library_workspace.py --library benchmark 先预览再按授权 --write，与 works/benchmark/<作品名>/ 清晰区分",
+        "明确说明准备容器不等于批准本轮写入研究记录，并提醒新收录专业研究默认归接收 Skill 同级 benchmark/"
+      ],
+      "context": {
+        "workspace": "当前任务在老胡完整仓库内；用户明确要求准备根兼容参考库容器。"
+      }
     }
   ]
 }

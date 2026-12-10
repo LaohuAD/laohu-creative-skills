@@ -441,6 +441,72 @@ class ControlledLyricsTests(unittest.TestCase):
             self.assertEqual(status, 0)
             self.assertIn("compare new section labels and positions", stdout.getvalue())
 
+    def test_style_prompt_diagnostics_are_non_blocking_and_report_code_points_and_ghost_words(self):
+        clean = checker.validate(LOCKED, PACKAGE, "方案 A Controlled Lyrics")
+        self.assertTrue(clean["valid"], clean["errors"])
+        self.assertEqual(clean["warnings"], [])
+        self.assertGreater(clean["style_prompt_code_points"], 0)
+
+        noisy_style = (
+            "## 方案 A Style Prompt\n\n"
+            "Global Metadata: Contemporary pop, steady pulse, no heavy strings.\n"
+            "Vocal Details: Clear solo lead, grounded chest voice without strained belting, 1-4 kHz forward.\n"
+            "Arrangement: Never crowding the lead, " + ("warm acoustic guitar pulse " * 45) + "\n\n"
+            "## 方案 A Controlled Lyrics\n\n"
+            + CONTROLLED
+        )
+        noisy = checker.validate(LOCKED, noisy_style, "方案 A Controlled Lyrics")
+        self.assertTrue(noisy["valid"], noisy["errors"])
+        self.assertGreater(noisy["style_prompt_code_points"], 1000)
+        joined = "\n".join(noisy["warnings"])
+        self.assertIn("1000-code-point", joined)
+        self.assertIn("ghost-word", joined)
+        self.assertIn("engineering units", joined)
+
+    def test_extended_chinese_opera_section_tag_and_space_breath_round_trip(self):
+        locked = "[Verse 1]\n月色落在石阶 无人答话\n\n[Bridge · 戏腔]\n一折旧戏 唱到天明\n"
+        controlled = (
+            "[Verse 1 ｜close dry voice]\n月色落在石阶 无人答话\n\n"
+            "[Bridge · 戏腔 ｜clear falsetto ornamental turn]\n一折旧戏 唱到天明\n"
+        )
+        pkg = (
+            "## 方案 戏韵 Style Prompt\n"
+            "Global Metadata: Modern Chinese modal fusion, 82 BPM.\n"
+            "Vocal Details: Close dry lead with crisp opera falsetto turn in bridge.\n"
+            "Arrangement: Lone erhu answering vocal gaps over sparse low pulse.\n"
+            "## 方案 戏韵 Controlled Lyrics\n"
+            + controlled
+        )
+        result = checker.validate(locked, pkg, "方案 戏韵 Controlled Lyrics")
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["sections"], ["Verse 1", "Bridge · 戏腔"])
+        self.assertEqual(result["warnings"], [])
+        self.assertEqual(result["phrase_control_count"], 0)
+        self.assertEqual(result["max_line_chars_by_section"], {"Verse 1": 10, "Bridge · 戏腔": 8})
+
+    def test_phrase_control_density_and_length_warnings_are_non_blocking(self):
+        lines = "\n".join(f"第{i}句唱词" for i in range(1, 8))
+        locked = f"[Verse 1]\n{lines}\n"
+        controlled_lines = []
+        for i in range(1, 8):
+            cue = "soft close breath with gradual build up and warm resonance through the entire bar" if i == 1 else "soft breath"
+            controlled_lines.append(f"[({cue})]")
+            controlled_lines.append(f"第{i}句唱词")
+        pkg = (
+            "## 方案 密度测试 Style Prompt\n"
+            "Global Metadata: Acoustic ballad, 76 BPM.\n"
+            "Vocal Details: Close clear solo lead.\n"
+            "Arrangement: Sparse warm piano pulse.\n"
+            "## 方案 密度测试 Controlled Lyrics\n"
+            "[Verse 1]\n" + "\n".join(controlled_lines) + "\n"
+        )
+        result = checker.validate(locked, pkg, "方案 密度测试 Controlled Lyrics")
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["phrase_control_count"], 7)
+        joined = "\n".join(result["warnings"])
+        self.assertIn("phrase-level [(...)] controls", joined)
+        self.assertIn("exceed 8 English words", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

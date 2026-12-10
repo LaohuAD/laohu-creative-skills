@@ -1,4 +1,4 @@
 interface:
   display_name: "laohu-analysis | 老胡问题分析与方案设计"
-  short_description: "定位最早根因与过度限制断点，比较方案取舍并设计超越原生基准的能力。"
-  default_prompt: "使用 $laohu-analysis，查明真实断点与取舍依据，给出可落地决策方案或第一性原理能力设计。"
+  short_description: "定位最早根因与束缚断点，权衡方案并设计超越原生基准的能力，支持双向进化联动。"
+  default_prompt: "使用 $laohu-analysis，查明真实断点与取舍依据，给出可落地决策方案、第一性原理能力设计或双向进化规格。"

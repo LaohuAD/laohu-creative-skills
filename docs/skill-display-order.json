@@ -25,7 +25,8 @@
         { "command": "/laohu-topic", "label": "选题策划" },
         { "command": "/laohu-motion", "label": "动画制作" },
         { "command": "/laohu-asrcut", "label": "录音与 ASR 剪辑" },
-        { "command": "/laohu-benchmark", "label": "作品拆解与方法原子" }
+        { "command": "/laohu-benchmark", "label": "作品拆解与方法原子" },
+        { "command": "/laohu-audio", "label": "视听声音导演与音频提示词" }
       ]
     }
   ]

@@ -59,7 +59,7 @@ def make_docx(path, body, images=None):
 
 class GzhToolsTests(unittest.TestCase):
     def setUp(self):
-        scratch = ROOT / "tmp"
+        scratch = ROOT / ".cache" / "tmp"
         scratch.mkdir(parents=True, exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(prefix="gzh-tools-", dir=scratch)
         self.addCleanup(self.temp.cleanup)
@@ -74,7 +74,7 @@ class GzhToolsTests(unittest.TestCase):
         return extractor.extract(str(doc), str(out), force=force)
 
     def test_temp_directory_is_project_relative_and_failure_is_explicit(self):
-        self.assertEqual(self.root.parent, ROOT / "tmp")
+        self.assertEqual(self.root.parent, ROOT / ".cache" / "tmp")
         with patch.object(tempfile, "TemporaryDirectory", side_effect=PermissionError("unwritable")):
             with self.assertRaises(PermissionError):
                 GzhToolsTests().setUp()

@@ -1640,7 +1640,7 @@ async function main() {
         status: resolved ? (resolved.phaseId === expected.phaseId ? "resolved-through-shared-phase" : "resolved-but-phase-mismatch") : "not-resolved-by-MotionOps",
         ...(resolved ? { timeSec: resolved.timeSec, timeBasis: resolved.timeBasis, owner: resolved.owner, resolvedPhaseId: resolved.phaseId } : {}),
         ...(sharedEventResolutionError ? { resolutionError: sharedEventResolutionError } : {}),
-        audioPlanOrPcmConsumption: "not-observed-by-render.mjs; use scripts/audio.mjs with an audio plan referring to this shared event ID to prove rendered sound timing",
+        audioPlanOrPcmConsumption: "not-observed-by-render.mjs; use laohu-audio for sound generation and --audio external mux (verified with laohu-audio/scripts/audio-qa.mjs) to prove rendered sound timing",
       };
     });
     const missingPhaseConsumers = phaseConsumers.filter((row) => row.status !== "tracked-motionops-phase-use-observed");

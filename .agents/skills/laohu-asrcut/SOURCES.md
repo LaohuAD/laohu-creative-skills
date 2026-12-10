@@ -19,7 +19,7 @@ Cap transcript 的字段兼容依据来自同一项目的现有记录 schema：l
 
 ## 粗剪、语义停顿与声画交接
 
-在这里追溯采用的办法。试做时直接按本地 [粗精剪](references/editing.md) 与 [停顿](references/pause-and-pacing.md) 执行。来源材料中的时长、比例和工具操作按各自语境理解。
+在这里追溯采用的办法。试做时直接按本地 [主流程](SKILL.md) 与 [停顿](references/pause-and-pacing.md) 执行。来源材料中的时长、比例和工具操作按各自语境理解。
 
 | 方案来源 | 读到的处理与本地采用范围 |
 |---|---|

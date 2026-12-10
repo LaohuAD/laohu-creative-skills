@@ -15,7 +15,7 @@ import {compilePlan as compileAsrcutPlan, hashPlan as hashAsrcutPlan, verifyAnim
 const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(skillDir, "../../..");
 const templatesCli = path.join(skillDir, "scripts", "templates.mjs");
-const audioCli = path.join(skillDir, "scripts", "audio.mjs");
+const retiredAudioCliNotice = "laohu-motion scripts/audio.mjs has been retired in favor of laohu-audio; generate final audio via laohu-audio and mux with --audio.";
 const catalogPath = path.join(skillDir, "templates", "catalog.json");
 const sourceLedgerPath = path.join(skillDir, "templates", "maintenance", "source-ledger.json");
 const PLAN_FORMAT_V1 = "laohu.motion.production-plan/1";
@@ -5425,57 +5425,8 @@ async function execute(args) {
         fail("audio-plan duration " + validated.audioPlan.durationSec + " does not equal the existing Film receipt duration " + receipt.artifacts.film.durationSec + "; preserve both clocks and revise the correct upstream input");
       }
       validationStage = "audio-render";
-      for (const key of ["audioWav", "audioManifest", "finalVideo"]) await assertFresh(ctx.outputs[key], "audio output " + key);
-      const assetIndex = inputsAssetIndex(validated, ctx.outputs);
-      const audioCache = path.join(ctx.tempRoot, "audio");
-      await fs.mkdir(audioCache, { recursive: true });
-      const commandArgs = [audioCli, "--plan", validated.audioInput.file, "--asset-index", assetIndex,
-        "--output", ctx.outputs.audioWav, "--manifest", ctx.outputs.audioManifest, "--cache-dir", audioCache,
-        "--video", ctx.outputs.picture, "--final-output", ctx.outputs.finalVideo];
-      if (args.allowUnreviewedPreview) commandArgs.push("--allow-candidate");
-      if (validated.inputsAudioScene) commandArgs.push("--scene", validated.inputsAudioScene);
-      if (args.ffmpeg) commandArgs.push("--ffmpeg", args.ffmpeg);
-      const stdout = run(process.execPath, commandArgs, "existing audio.mjs final mixer", ctx.env);
-      validationStage = "audio-receipt";
-      const { value: audioReceipt } = await readJson(ctx.outputs.audioManifest, "audio.mjs receipt");
-      if (audioReceipt.kind !== "audio-usage-manifest" || audioReceipt.schemaVersion !== 1) fail("audio.mjs did not return its audio-plan/1 usage receipt");
-      if (audioReceipt.planSha256 !== validated.audioInput.sha256) fail("audio.mjs receipt does not bind the exact audio-plan input hash");
-      if (audioReceipt.videoProbe == null) fail("audio.mjs receipt omitted the rendered Film video probe");
-      if (audioReceipt.mux?.output !== ctx.outputs.finalVideo) fail("audio.mjs receipt did not bind the declared finalVideo output");
-      const usedAudioAssets = array(audioReceipt.usedAssets || [], "audio.mjs receipt.usedAssets", { allowEmpty: true });
-      const candidateAudioAssetIds = usedAudioAssets.filter((asset) => asset.reviewStatus === "candidate-unreviewed").map((asset) => asset.id).sort();
-      const declaredCandidateAudioAssetIds = [...validated.audioPreview.candidateAssetIds].sort();
-      if (audioReceipt.generatedPreviewAllowed === true) fail("audio.mjs receipt unexpectedly enabled generated-audio preview");
-      if (candidateAudioAssetIds.length && !args.allowUnreviewedPreview) fail("audio.mjs used candidate-unreviewed assets without production-plan preview authorization");
-      if (args.allowUnreviewedPreview && audioReceipt.candidatePreviewAllowed !== true) fail("audio.mjs receipt does not preserve --allow-candidate authorization");
-      if (canonicalJson(candidateAudioAssetIds) !== canonicalJson(declaredCandidateAudioAssetIds)) {
-        fail("audio.mjs receipt candidate asset statuses differ from the exact production-plan audioPreview selection");
-      }
-      if (candidateAudioAssetIds.length && audioReceipt.technicalPreview !== true) fail("audio.mjs did not mark the candidate-unreviewed mix as a technical preview");
-      const finalHash = await hashFile(ctx.outputs.finalVideo);
-      const wavHash = await hashFile(ctx.outputs.audioWav);
-      if (audioReceipt.outputWavSha256 !== wavHash) fail("audio WAV bytes differ from the actual audio.mjs receipt hash");
-      receipt.artifacts.audio = {
-        consumer: "scripts/audio.mjs",
-        manifestPath: ctx.outputs.audioManifest,
-        manifestSha256: await hashFile(ctx.outputs.audioManifest),
-        wavPath: ctx.outputs.audioWav,
-        wavSha256: wavHash,
-        audioStream: audioReceipt.audioStream,
-        technicalPreview: audioReceipt.technicalPreview === true,
-        candidatePreviewAllowed: audioReceipt.candidatePreviewAllowed === true,
-        generatedPreviewAllowed: audioReceipt.generatedPreviewAllowed === true,
-        sourceStatuses: usedAudioAssets.map((asset) => ({
-          assetId: asset.id,
-          reviewStatus: asset.reviewStatus || null,
-          sha256: asset.actualSha256 || asset.sha256 || null,
-          sourcePage: asset.source?.page || asset.sourcePage || null,
-        })),
-        finalVideoPath: ctx.outputs.finalVideo,
-        finalVideoSha256: finalHash,
-        mux: audioReceipt.mux,
-      };
-      receipt.stages.push({ id: "audio", consumer: "scripts/audio.mjs --plan", commandOutput: stdout.trim(), receipt: receipt.artifacts.audio });
+      fail(retiredAudioCliNotice);
+      receipt.artifacts.audio = null;
     }
     receipt.completed = true;
     receipt.completedAt = new Date().toISOString();

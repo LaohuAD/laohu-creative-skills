@@ -10,6 +10,10 @@ from urllib.parse import urlsplit
 
 SKILL = Path(__file__).resolve().parents[1]
 
+UNSUPPORTED_CSS = (
+    'overflow-wrap', 'word-break', 'border-spacing', 'text-indent', 'table-layout', 'tab-size',
+)
+
 
 def themes():
     data = json.loads((SKILL / 'assets/wedraft-reading.json').read_text(encoding='utf-8'))
@@ -18,8 +22,7 @@ def themes():
 
 def css(values):
     # 沿用接收软件的既有安全样式集合；不为主题放宽软件 guard。
-    compatible = {k: v for k, v in values.items() if k not in (
-        'overflow-wrap', 'word-break', 'border-spacing', 'text-indent', 'table-layout')}
+    compatible = {k: v for k, v in values.items() if k not in UNSUPPORTED_CSS}
     if 'border-spacing' in values:
         compatible['border-collapse'] = 'collapse'
     return ';'.join(f'{k}:{v}' for k, v in compatible.items()) + ';'
@@ -30,6 +33,11 @@ def element(tag, contents, styles=None, **attrs):
         attrs['style'] = css(styles)
     attributes = ''.join(f' {k}="{html.escape(str(v), quote=True)}"' for k, v in attrs.items())
     return f'<{tag}{attributes}>{contents}</{tag}>'
+
+
+def decorative(tag, styles):
+    """纯装饰空节点内置 leaf+<br> 占位，防微信剥样式且零额外文本。"""
+    return element(tag, '<span leaf=""><br></span>', styles)
 
 
 def leaf(text):
@@ -58,22 +66,27 @@ def inline(value, theme):
     result = []
     for item in value:
         kind = item['type']
-        value = item['text']
-        if not isinstance(value, str):
+        raw_text = item['text']
+        if not isinstance(raw_text, str):
             raise ValueError('行内标记文字必须为字符串。')
-        text = '<br>'.join(leaf(line) for line in value.split('\n'))
+        text = '<br>'.join(leaf(line) for line in raw_text.split('\n'))
         styles = {
-            'text': {}, 'strong': theme['strong'],
-            'mark': {'background-color': theme['tableHeaderCell']['background-color'], 'color': theme['body']['color'], 'font-weight': '600'},
-            'underline': {'border-bottom': f"1px solid {theme['accentColor']}"},
-            'delete': {'text-decoration': 'line-through'},
-            'code': {'font-family': 'Menlo,Consolas,monospace', 'font-size': '14px', 'white-space': 'pre-wrap', 'color': theme['accentColor']},
+            'text': {},
+            'strong': theme['strong'],
+            'mark': theme['mark'],
+            'underline': theme['underline'],
+            'delete': {'text-decoration': 'line-through', 'color': '#888888'},
+            'code': theme['inlineCode'],
             'em': {'font-style': 'italic'},
         }
         if kind == 'link':
             # 链接目的地始终可读可复制；不把无法点击的锚点当交付出口。
             url = safe_url(item['url'])
-            result.append(element('span', text + leaf('（' + url + '）'), {**theme['link'], 'display': 'inline-block', 'max-width': '100%', 'overflow-x': 'auto', 'vertical-align': 'bottom'}))
+            result.append(element(
+                'span',
+                text + leaf('（' + url + '）'),
+                {**theme['link'], 'display': 'inline-block', 'max-width': '100%', 'overflow-x': 'auto', 'vertical-align': 'bottom'},
+            ))
         elif kind in styles:
             result.append(element('span', text, styles[kind]) if styles[kind] else text)
         else:
@@ -81,58 +94,128 @@ def inline(value, theme):
     return ''.join(result)
 
 
+def render_chapter(text, theme, number):
+    variant = theme.get('chapterVariant', 'centered-letterpress')
+    num_html = element('span', leaf(f'{number:02d}'), theme['headingNumber'])
+    title_html = element('span', text, theme['headingText'])
+
+    if variant == 'centered-letterpress':
+        rule_color = theme.get('headingRuleColor', '#CBBBA8')
+        side_rule = decorative('span', {'display': 'inline-block', 'width': '24px', 'height': '1px', 'background-color': rule_color})
+        num_row = element(
+            'section',
+            side_rule + num_html + side_rule,
+            {'display': 'flex', 'align-items': 'center', 'justify-content': 'center', 'margin-bottom': '6px'},
+        )
+        h2 = element('h2', title_html, theme['heading2'])
+        bottom_bar = decorative('section', {'width': '32px', 'height': '2px', 'background-color': rule_color, 'margin': '0 auto', 'border-radius': '1px'})
+        return element('section', num_row + h2 + bottom_bar, theme['heading2Wrap'])
+
+    if variant == 'jade-pill-stack':
+        h2 = element('h2', num_html + title_html, theme['heading2'])
+        bar = decorative('section', {
+            'width': '46px', 'height': '3px', 'margin-top': '10px', 'border-radius': '2px',
+            'background': theme.get('headingBarGradient', 'linear-gradient(to right,#1F6B5C,#8DC4B4)'),
+        })
+        return element('section', h2 + bar, theme['heading2Wrap'])
+
+    if variant == 'cinnabar-seal':
+        h2 = element('h2', num_html + title_html, theme['heading2'])
+        bar = decorative('section', {
+            'height': '1px',
+            'background': theme.get('headingBarGradient', 'linear-gradient(to right,#A63D33,#E8C5B0,transparent)'),
+        })
+        return element('section', h2 + bar, theme['heading2Wrap'])
+
+    # journal-masthead / blueprint-banner: 同行编号 + 标题
+    h2 = element('h2', num_html + title_html, theme['heading2'])
+    return element('section', h2, theme['heading2Wrap'])
+
+
+def render_subheading(text, theme):
+    variant = theme.get('subheadingVariant', 'left-bar')
+    if variant in ('square-dot', 'cinnabar-stamp') and 'heading3Dot' in theme:
+        dot = decorative('span', theme['heading3Dot'])
+        body = element('span', text, {'display': 'block', 'min-width': '0', 'flex': '1'})
+        return element('h3', dot + body, theme['heading3'])
+    return element('h3', text, theme['heading3'])
+
+
 def block(item, theme, number=0):
     kind = item['type']
-    if kind in ('title', 'chapter', 'subheading', 'paragraph', 'quote', 'note'):
-        role = {'title': 'heading2', 'chapter': 'heading2', 'subheading': 'heading3',
-                'paragraph': 'body', 'quote': 'quote', 'note': 'note'}[kind]
-        style = dict(theme[role])
-        text = inline(item['text'], theme)
-        if kind == 'title':
-            style.update({'font-size': '24px', 'margin': '0 8px 28px', 'text-indent': '0'})
-        if kind == 'chapter':
-            # 编号是结构信息；不另造英文标签、引号、摘要或署名。
-            style.update(theme.get('heading2Numbered', {}))
-            style['margin-top'] = '36px'
-            number_style = dict(theme['headingNumber'])
-            if 'width' in number_style:
-                number_style['min-width'] = number_style.pop('width')
-                if number_style.get('display') == 'block':
-                    number_style['display'] = 'inline-block'
-            text_style = dict(theme['headingText'])
-            if theme.get('heading2Numbered'):
-                # 用固定编号列和可换行文字列保留悬挂对齐，兼容接收端既有样式。
-                style.update({'display': 'flex', 'align-items': 'baseline', 'padding-left': '0'})
-                number_style['flex-shrink'] = '0'
-                text_style.update({'display': 'block', 'min-width': '0', 'flex': '1'})
-            text = element('span', leaf(f'{number:02d}'), number_style) + element('span', text, text_style)
-        return element('h1' if kind == 'title' else 'h2' if kind == 'chapter' else 'h3' if kind == 'subheading' else 'section' if kind == 'quote' else 'p', text, style)
+    if kind == 'title':
+        return element('h1', inline(item['text'], theme), theme['title'])
+    if kind == 'lead':
+        return element('section', element('p', inline(item['text'], theme), {'margin': '0'}), theme['lead'])
+    if kind == 'chapter':
+        return render_chapter(inline(item['text'], theme), theme, number)
+    if kind == 'subheading':
+        return render_subheading(inline(item['text'], theme), theme)
+    if kind == 'paragraph':
+        return element('p', inline(item['text'], theme), theme['body'])
+    if kind == 'quote':
+        return element('section', element('p', inline(item['text'], theme), {'margin': '0'}), theme['quote'])
+    if kind == 'callout':
+        return element('section', element('p', inline(item['text'], theme), {'margin': '0'}), theme['callout'])
+    if kind == 'note':
+        return element('section', element('p', inline(item['text'], theme), {'margin': '0'}), theme['note'])
+    if kind == 'tip':
+        parts = []
+        if item.get('title'):
+            parts.append(element('p', inline(item['title'], theme), theme['tipTitle']))
+        parts.append(element('p', inline(item['text'], theme), theme['tipBody']))
+        return element('section', ''.join(parts), theme['tipWrap'])
     if kind == 'code':
-        return element('section', element('p', leaf(item['text']), {**theme['code'], 'margin': '0', 'tab-size': '4', 'overflow-x': 'auto'}), {'margin': '24px 8px 26px'})
+        return element('section', element('p', leaf(item['text']), {**theme['code'], 'overflow-x': 'auto'}), {'margin': '20px 8px 24px'})
     if kind == 'image':
         if not isinstance(item.get('alt'), str):
             raise ValueError('图片必须显式提供来源 alt；确认装饰图后才可为空。')
         src = html.escape(safe_url(item['src']), quote=True)
         alt = html.escape(item['alt'], quote=True)
-        image = f'<img src="{src}" alt="{alt}" style="{css(theme["image"])}">'
+        image = f'<span leaf=""><img src="{src}" alt="{alt}" style="{css(theme["image"])}"></span>'
         caption = element('p', inline(item['caption'], theme), theme['caption']) if item.get('caption') else ''
-        return element('section', image + caption, {'margin': '26px 8px'})
+        return element('section', image + caption, theme['imageWrap'])
     if kind == 'list':
         if not isinstance(item['items'], list) or not item['items']:
             raise ValueError('列表必须保留非空源项。')
-        tag = 'ol' if item.get('ordered', False) else 'ul'
-        return element(tag, ''.join(element('li', inline(v, theme), theme['listItem']) for v in item['items']), theme['list'])
+        if item.get('ordered', False):
+            rows = ''.join(element('li', inline(v, theme), theme['olItem']) for v in item['items'])
+            return element('ol', rows, theme['olList'])
+        rows = []
+        for v in item['items']:
+            dot = decorative('span', theme['ulDot'])
+            txt = element('p', inline(v, theme), theme['ulText'])
+            rows.append(element('section', dot + txt, theme['ulRow']))
+        return element('section', ''.join(rows), theme['listWrap'])
+    if kind == 'cards':
+        items = item.get('items')
+        if not isinstance(items, list) or not items:
+            raise ValueError('卡片组必须保留非空源项。')
+        cards = []
+        for card in items:
+            if not isinstance(card, dict) or 'text' not in card:
+                raise ValueError('每张卡片必须包含 text 字段。')
+            inner = []
+            if card.get('title'):
+                inner.append(element('p', inline(card['title'], theme), theme['cardTitle']))
+            inner.append(element('p', inline(card['text'], theme), theme['cardBody']))
+            cards.append(element('section', ''.join(inner), theme['cardItem']))
+        return element('section', ''.join(cards), theme['cardsWrap'])
     if kind == 'table':
         headers, rows = item['headers'], item['rows']
         if not headers or any(len(row) != len(headers) for row in rows):
             raise ValueError('表格行列不齐；请回核源文。')
         head = element('thead', element('tr', ''.join(element('th', inline(v, theme), theme['tableHeaderCell']) for v in headers)))
-        body = element('tbody', ''.join(element('tr', ''.join(element('td', inline(v, theme), theme['tableCell']) for v in row)) for row in rows))
+        body_rows = []
+        for idx, row in enumerate(rows):
+            cell_style = theme['tableAltCell'] if idx % 2 == 1 else theme['tableCell']
+            body_rows.append(element('tr', ''.join(element('td', inline(v, theme), cell_style) for v in row)))
+        body = element('tbody', ''.join(body_rows))
         # 宽表局部滚动，不让页面整体横向溢出；不设置固定像素宽度。
         return element('section', element('table', head + body, theme['table']), {**theme['tableWrapper'], 'overflow-x': 'auto'})
     if kind == 'references':
         title = element('p', inline(item['title'], theme), theme['referenceTitle']) if item.get('title') else ''
-        entries = ''.join(element('p', inline(v, theme), {**theme['referenceItem'], 'padding-left': '0', 'text-indent': '0', 'overflow-x': 'auto'}) for v in item['items'])
+        entries = ''.join(element('p', inline(v, theme), {**theme['referenceItem'], 'overflow-x': 'auto'}) for v in item['items'])
         return element('section', title + entries, theme['references'])
     if kind == 'divider':
         return '<hr style="' + css(theme['divider']) + '">'

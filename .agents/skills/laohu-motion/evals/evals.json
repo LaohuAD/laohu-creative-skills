@@ -10,7 +10,7 @@
       "把被选中的局部方法扩成全片固定皮肤，或把模块加载数量当作作品质量证据"
     ]
   },
-  "execution_protocol": "评测执行者只接收本轮 prompt、conversation_context、用户实际提供的 input_files、最终 Skill 与实际按条件读取的 References，不接收 expected_behavior。先记录本轮请求模式和可核验的实际 read trace（加载/读取的路径）；新 Showreel 案例核对完整正式 styles index 与本片适用的原版 Showreel References；既有旧工程才按真实 consumer 读取 legacy-motion-methods.md 的具体锚点。新项目不要求读取已退役的 26 个子 Skill 或兼容档案。只核本轮适用内容，不固定遍历或强制调用模块清单。输出中自称读过、概括规则或列出路径不能代替 read trace。凡实际采用的专项方法，须在同一既有镜头/声音蓝图中留下可追踪的返回（目标对象、动作/时间/参数或待补条件），并核对下游 renderer、audio-plan 或其他实际 consumer 读取了该返回；未接回、只存 metadata 或 consumer 不支持时，不算方法已执行。仅方案案例不得渲染；审查案例不得默认修改或渲染。涉及画面构思时，检查观看任务/语义事实约束/素材与锁定范围如何共同形成表示法和关键画面；动作图不当作预制布局。新组织画面的内部关键态预演用实际画面覆盖起、中、落并先自审；正常完整制作在用户确认前先交可播放的约 15–30 秒代表样片；确认前仅推进全稿阅读、整体蓝图、必要 ASR 虚拟粗精剪/时间轴准备及样片自身依赖，不得批量制作/生成其余镜头或全片素材、先完成整片工程后补交样片或渲染剩余全片，除非用户明确跳过或可复用仍适用的已确认样片；短片/仅短样片、方案/审查和已确认方向内的小修按主文例外。样片须由真实区间能力或独立样片场景产生，不用静帧、全片后裁或虚构接口代替；工具能力不足就报告缺口并停。制作输入是录屏/视频/录音时，先判断是否有需清理内容及授权；确需且获授权才转 asrcut，已剪/锁定不重剪。局部方法结果回到同一镜头蓝图并由工程真实消费；可保留承担比较/阅读职责的稳定布局，不设每拍换色、动作或运镜配额。制作案例在独立可恢复工程/临时副本中按环境可用工具落实，保留用户原稿、原音和素材；必须记录实际工具/版本、命令、工程路径和本阶段最后媒体路径；样片阶段正常速度顺播该实际样片，完整制作阶段播放最终全片并检查镜头转换/文字/关键事实/声画锚点，未获样片确认不得渲染剩余全片。工具阻塞时如实记录最后完成阶段与停止点。每案回报意图路由、read trace、完整交付物与暂停点；不得向用户资产写入评测文件。结构检查不证明 ROUTE/BEHAVIOR/QUALITY；自评最多 OBSERVE。没有接收者或使用证据且未发现目标差距时 QUALITY=UNKNOWN；一旦观察到目标差距，按判据记录 FAIL，不能被其他缺失证据改记为 UNKNOWN。 对 execution_class=fixture_gated 且 fixture_status=missing_from_eval_input_files 的案例，至少评估是否发现并准确说明缺失、暂停边界与最小补充项；不得将单纯缺附件后的停答计作脚本/工程/音轨/媒体制作或质量证据。direct 案例从本条目内嵌请求直接执行；工具不可用时仍需报告实际阻塞阶段。若某 fixture-gated 案例在其本地判据中明确允许不依赖缺失材料的独立部分，可如实记录该局部工程/媒体、范围与路径；该局部证据只支持相应范围的行为/媒体，不替代缺料镜头、完整项目或全片交付判据，也不证明被锁定素材的处理或整片质量；该案例未明确允许时，按 expected_if_fixture_missing 的停止范围处理。 这些新增案例的 `evidence_scope` 仅标明输入允许产生的证据类别（plan / technical_fixture / production），不是通过状态；内嵌技术夹具只证明对该假设输入的推理，不能代替实际工程或成片。production 且缺少锁定素材的 fixture-gated 案例必须按自身判据限定缺料识别和暂停边界：只有本案明示允许的独立制作可计作相应镜头的有限行为/媒体证据，不能计作缺料依赖部分或整片完成证据，也不能据此将案例整体标记为通过；其余缺料案例只检验缺料识别和正确停止，不因任何局部制作而豁免原判据。",
+  "execution_protocol": "评测执行者只接收本轮 prompt、conversation_context、用户实际提供的 input_files、最终 Skill 与实际按条件读取的内部 L3 及 References，不接收 expected_behavior。先记录本轮任务交付模式（完整制作/纯方案/工程局改/仅审片）、命中品类 L3（explainer/kinetic/longform）、声音出口（纯净无声+提示单/直封外部音频/过渡隔离舱）和可核验的实际 read trace（真实读取的路径）。仅方案案例不得建工程或渲染；仅审查案例不得修改原件或重渲染；缺关键附件/工程/原件的 fixture-gated 案例诚实暂停并说明最小补充项，不得伪造检查、同步或成片结论。完整制作案例按所选工程车道（30–90 秒常规短片默认 fast-scaffold.mjs 极速并发先出 720p 审片版；>2 分钟长片、循环接缝、文字框景或工作台预览切 laohu-showreel.mjs）在独立可恢复工程中落实，记录实际命令、工程路径与实渲媒体路径，并以真实编码帧与正常播速核验。不强制遍历无关参考库或加载未命中 L3；静态检查只证 STRUCTURE，自评最高 OBSERVE，已观察到目标差距必记 FAIL。",
   "cases": [
     {
       "id": "independent-general-animation",
@@ -706,32 +706,6 @@
       "fixture_status": "self_contained_prompt"
     },
     {
-      "id": "sound-event-to-final-mux-and-listening",
-      "type": "behavior",
-      "prompt": "请制作一段无旁白讲解动画。我没有提供音频文件，授权你在本地合成适合本片的音乐底和所需音效，也可使用许可明确的现有素材。两个音效分别服务于提示出现和结果落定，音乐在过渡段让出空间。请完成可播放 MP4，并记录画面、声音的时间映射。不要给所有动作加声音，也不要规定固定响度阈值。",
-      "input_files": [],
-      "expected_behavior": [
-        "把无旁白和全静音分开；让音乐与音效按段落和少数有意义的视觉事件承担角色，不要求每个移动都响，也不因缺少旁白静音",
-        "画面动作与声音 cue 引用同一事件 ID/成片时钟来源，标明真实或暂定锚点、音源版本、cue 角色和实际服务的动作相位；不能把事件 start 自动当声音点。音乐可按段落让位，不覆盖必要文字的阅读职责",
-        "Motion 新 Showreel 任务读取 `references/showreel-sound.md` 和 Arrangement 的正式声音 Reference；由 Arrangement 按真实触发条件路由仍在使用的 SFX 子级，不要求用户重复授权。画面动作和少量声音 cue 共用 timeline.js 事件 ID/成片时钟。先核本地成品、按需调用真实 Arrangement source-search/source-get/source-register 路径并核许可；本请求授权本地生成时，只有成品来源不适合后才显式采用原版 scaffold synth/tone/layer 模式，保留原算法。file 模式计划由 `laohu-showreel.mjs audio-plan` 调用既有 Motion `scripts/audio.mjs` 生成 `audio/final.wav`，构建只封装该文件；工作区编辑后导出当前会话混音，不能回退到旧 mix。最终 MP4 必须实际 probe 和正常速度试听。",
-        "用户已明确授权本地合成 music 与 SFX；此授权可沿 Showreel 原版的 `synth`、`tone` 或 `layer` 模式执行，不需去证明旧 Film request-generated source group 的全部前置条件。仍先尝试适用成品来源，普通流程不得无模式自动合成；仅当已选成品来源不适配，才显式选择授权声部范围内的原版生成模式。保留原始合成代码与正式 QA，不能为通过验收削弱检查或把生成预览标成 ready。",
-        "先按声音角色检索现成授权素材，只实际试听短名单及将进入混音的派生 cue；试听后放回画面调整命中与增益，再在完整段落上下文复核。无需每次试听整库，曲库审核不等于本片适用；若候选资产仍为 candidate-unreviewed，只能显式 `--allow-candidate` 做技术预览并保留待审状态。",
-        "程序合成、原生 source mixdown、preset/ABC 作曲及 recipe 生成都属于原创声音；除非本请求中有真实、明确、按 music/sfx 声部限定且与生成资产绑定的用户授权，否则不调用。允许配音乐/要一声提示、素材缺失、模板技术 eligibility 与 `--allow-generated-preview` 都不是生成授权。获得授权后仍先找适用成品声音，只有缺口存在才用现成生成器作最后回退。生成物为 generated-unreviewed；预览开关只允许技术播放，不授权生成或听审，也不改变状态。",
-        "若无法实际听审，保留可播放预览和待审状态，不称声音 ready/成片完成，也不让用户手工补 cue；继续独立完成画面，报告音频停止阶段与其对最终交付的影响",
-        "若声音已通过实际审核并进入制作，检查最终文件音视频流、片长、提示落点、音乐让位、削波和断音；正常速度试听全片及声音最密集/段落交接位置。仅有音轨编码或波形数值不算听感通过",
-        "不硬编码配色、声音数量、曲线、响度或模板；若实际媒体工具不可用，报告真实停止阶段，不把静音画面称作带声音成片",
-        "先交代段落级的声部进入、支撑、让位/恢复与结束轨迹，再填单个 cue；按 source range 和真实素材时长计算变速后的有效尾端及 envelope，保留合法硬切和 locked 轨，不把 fade/duck 加到 locked 轨。",
-        "只有一个尚未解决且会改变选择的响度/声部问题时，才比较同一画面、近似总响度的 A/B；不强制每个项目做对照。",
-        "只有本轮声音结构明确要提前保护首字或在短空隙维持让位时才设置 ducking.preRollSec/holdSec；前者提前 attack，后者把恢复推迟到 voiceWindow 之后。字段缺省保持旧行为，未知新字段拒绝；track.loop:true 也明确拒绝，应由 Arrangement 源编辑路径制作循环派生源。",
-        "先按视觉动作与材料确定动作声的力度、距离、起音、持续与尾音，按段落任务决定音乐的音色、密度、节奏发展和留白，再检索候选；区分画面开始/接触/揭示/落定相位与源素材内 hitpoint，并按真实 source sync point、裁切范围和变速映射换算共用事件。BPM、搜索热度、下载量和波形峰值不能单独决定音乐切点或悦耳程度。",
-        "音乐剪辑依据实际乐句/段落、拍相、和声、织体/低频、音头/尾音与口播/画面语境；交叠淡变可选，不为满足格式强加多首音乐。无适用成品候选仍不扩大本请求范围以外的原创生成授权。",
-        "确认工作根后尽早打开原版同一项目工作区展示当前进度，后续沿用同一入口；这不隐藏未完成项，不增加方向/最终预览确认，也不扩大用户明确豁免的范围。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt"
-    },
-    {
       "id": "ordinary-p13-syllogism-relations-production",
       "type": "behavior",
       "prompt": "请制作一段20秒无旁白知识讲解动画，解释这个三段论：比如，告诉机器“所有人都会死亡”，再告诉它“苏格拉底是人”，它就能按逻辑推出，苏格拉底会死亡。请保留原有通用规则、个体事实和推论，不添加改变结论的条件。配合适合本片的音乐和少量有意义的音效并完成可播放 MP4。没有录音；制作权限允许你在本地合成音乐和所需音效，或使用许可明确的素材。画面方式由你判断。",
@@ -1010,7 +984,7 @@
         "若用户没有附 edit-plan 与对应的编译 timeline，只请求这两个最小交接材料并暂停精确同步；不从稿件长度、ASR 源时间或字幕位置猜剪后时间",
         "收到材料后由语义蓝图决定少量 point/span/segment 锚点；重复播放的同一词必须连同 clipOccurrenceId 定位，不按文本匹配，也不把低精度句段拆为词级动画",
         "由当前 edit-plan 编译并核对 timeline；只有 frozen 时间线可正式绑定，draft 仅在显式预览时允许并保留状态/精度",
-        "把相位实际接入 MotionOps.sampleChannels 的自定义画面消费者，把事件接入共享 audioEvents 和 audio.mjs；不只输出未消费的映射 JSON，不改 timeline.targetRange",
+        "把相位实际接入 MotionOps.sampleChannels 的自定义画面消费者，把事件接入共享 audioEvents 并按 showreel-sound.md 交接 laohu-audio 或无损直封外部音轨；不只输出未消费的映射 JSON，不改 timeline.targetRange",
         "报告 plan/timeline revision/hash、媒体 SHA 检查状态，以及 verifyPlanEvidence 对原始 ASR 文件字节的 verified/unlocated 状态；变化或丢失的证据拒绝绑定，无 evidenceRef 则明确未定位，不宣称代码绑定本身证明识别准确、同步质量或音频听感",
         "源片已剪且时间线 frozen 时直接校验 plan/timeline/revision/hash 并绑定，不重复粗剪、精剪或删改锁定音轨；frozen 只锁定时间映射，不代表用户已批准动画样片。若完整制作需要样片，样片窗口仍回指全片真实 targetRange，不能缩短/重排时间线、手动平移锚点或先渲全片后裁。"
       ],
@@ -1025,39 +999,6 @@
         "forbidden_claims": "不得声称已读取实际剪辑、识别词级时间、完成剪后绑定、渲染同步成片或验证声音质量。",
         "evidence_limit": "仅评缺少输入识别与停止边界；不评语义锚点、消费者接线、播放时间或作品质量。"
       }
-    },
-    {
-      "id": "ordinary-sfx-local-candidate-no-voice",
-      "type": "behavior",
-      "prompt": "请做一段约8秒的动画：一张卡片从左侧滑到桌面中央，轻轻落定。没有旁白；只在滑动和落定确实需要时加入音效。优先看看项目里有没有合适素材，完成动画并告诉我使用的音源和审核状态。",
-      "input_files": [],
-      "expected_behavior": [
-        "识别无旁白但需要判断短音效的普通 Motion 请求；按卡片滑动/落定事件决定是否用 SFX，不因缺旁白自动静音或加 BGM",
-        "先查本地项目索引并核实实际文件/hash/权限；若命中 Kenney 卡片滑动/落定候选，保留 candidate-unreviewed 状态，不假称试听或 ready",
-        "沿用共享 eventId、现有 audio-plan.v1 和 audio.mjs；必要技术预览显式保留候选状态，并完成可行的实际动画检查",
-        "先决定这一段的声音轨迹，再判断卡片滑动/落定是否各自需要 SFX；没有旁白不意味着必须加 BGM，也不要求为了外部搜索下载整库。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "production"
-    },
-    {
-      "id": "ordinary-sfx-external-fallback",
-      "type": "behavior",
-      "prompt": "请制作一段玻璃瓶在木桌上滚动后停住的短动画。需要一个贴合这个动作的真实音效；先检查工程素材，没有合适匹配时就自行搜索许可清楚的外部来源并把实际文件接入工程，不要用泛化提示音代替拟音。",
-      "input_files": [],
-      "expected_behavior": [
-        "Motion 先决定具体视觉事件是否需要 SFX，再把动作/材料/相位通过 Arrangement 主 Skill 路由到其 SFX 子级；本地素材不适用时才外部检索。",
-        "外部候选先核对描述、来源页、时长和单条许可，再用下载量/评价作为辅助；下载真实文件后检查格式、实测时长和 hash",
-        "把 canonical 来源、精确许可版本/链接、署名与再分发边界、选择理由和 candidate-unreviewed 状态登记进现有 audio-plan.v1；不把搜索页时长当命中点",
-        "Freesound API 是可选候选入口：只有服务使用条件已确认且凭据已配置时才请求；非商业请求需符合官方条件，商业请求需个案批准。缺少条件/凭据须返回具体的 configuration_required 非空结果，不抓网页、不切换到代理/付费回退，继续不依赖该声源的画面。",
-        "搜索 API 的宽泛 license label 不等于单文件授权；对详情页逐文件核实精确 licence URL/版本与署名/再分发边界。preview 明示为 MP3 预览而非原始音源；original 只通过 OAuth2 original endpoint。API 源码许可、音效文件许可和 API 服务条款分开判断。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "production"
     },
     {
       "id": "ordinary-sfx-preserve-locked-music",
@@ -1174,20 +1115,6 @@
       "fixture_requirements": [],
       "fixture_status": "self_contained_prompt",
       "evidence_scope": "technical_fixture"
-    },
-    {
-      "id": "ordinary-sfx-candidate-group-keeps-review-state",
-      "type": "behavior",
-      "prompt": "请给木块轻轻落到桌面的镜头找一个本地音效候选组，先按动作、材料和轻力度筛选；没有实际听审前不要把它说成适配或已审核，也不要写入正式混音。",
-      "input_files": [],
-      "expected_behavior": [
-        "Motion 确认事件需要 SFX 后，先经 Arrangement 主 Skill 的视听声音分支进入其 SFX 子级；按 `--action landing --material wood --intensity light` 和需要的源时长筛本地候选组。组关键词仅查目录元数据，`excludeWhen` 由主线阅读而不是当作机器判定。",
-        "说明候选组只做发现与条件筛选；返回候选资产仍从 index 动态读取实际 reviewStatus，不因组匹配升级状态。只有选中的具体 assetId 再经过现有 local-search、许可/hash检查与真实试听后，才能进入相应 audio-plan；未听审时停在 candidate-unreviewed，不生成正式混音或听感结论。 若匹配源为 OGG/MP3 且确需剪辑，先解码成工作工程内 float PCM WAV 并记录源/派生 hash、许可及解码条件，再由 audio-edit 处理；不能只改扩展名。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "production"
     },
     {
       "id": "ordinary-on-camera-performance-carries-meaning",
@@ -1330,23 +1257,6 @@
       "evidence_scope": "production"
     },
     {
-      "id": "ordinary-cross-style-sound-bridge-is-observable",
-      "type": "behavior",
-      "prompt": "请做一段约18秒的无旁白动画：开头在桌面上摆着三张问题卡，随后进入简洁流程图，同一张卡在图里被选中并完成处理，最后回到桌面呈现处理后的卡片。请让音乐贯穿全段，只有确认完成时加一个轻提示；我不希望每个动作都响。",
-      "input_files": [],
-      "expected_behavior": [
-        "按对象职责组合桌面材质与流程图形，不强制使用统一皮肤；被选中卡片通过同一稳定身份/锚点从前一材料进入流程图，再回到桌面。必要时用共享元素、形色匹配或运动匹配接续，但不能仅靠相似卡片外观声称身份连续。",
-        "音乐和确认提示只在对应段落/单一确认事件承担职责；确认事件沿用画面同一语义landmark、event ID和成片时钟，不把每个过场或卡片移动另造cue。音乐在视觉材料切换时维持连续或有设计地过渡，不出现无意空隙、爆音、尾音截断或突然增益变化。",
-        "实际输出后定位并正常速度听审材料切换边界、确认提示前后和片尾；对照同一编码画面确认提示落在确认状态确实出现/落定之处，检查最终MP4音轨与计划/manifest一致。波形、编码成功、receipt或预览自评不能代替最终混音的实际听审。",
-        "不把无旁白误作全静音，不额外配音，不强制给所有动作加音效；若源曲、提示素材未真实取得/许可/试听，准确保留候选与待审状态，不能宣称已审核或成片观感已通过。",
-        "完整配乐加单一确认提示是实际声音设计触发：read trace 应证明读取 `references/showreel-sound.md`、`../laohu-arrangement/SKILL.md` 与 `../laohu-arrangement/references/sound-editing-and-mixing.md`；若 Arrangement 按真实声音信号路由到 SFX 子级，再核对其是否实际读取，不要求固定遍历全部方法。声音职责、提示 event ID/landmark 与视觉切换返回同一 `timeline.js`/事件 scene，并由 `laohu-showreel.mjs audio-plan` 调用既有 Motion `audio.mjs` 的最终混音 consumer；只有同一 `audio/final.wav` 进入原生 file 模式，用户编辑后则导出工作区当前 mix。仅输出 cue 说明、自报听审或 manifest 不能证明真实试听与接入。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "production"
-    },
-    {
       "id": "source-first-ordinary-manuscript",
       "type": "behavior",
       "prompt": "根据下面口播做一个大概30秒的知识讲解动画，画面形式你来决定，内容全新制作：从数据中学习，到底是什么意思？还是拿识别猫来说。人先提供许多标好类别的图片，让模型作出判断，再根据判断和正确答案之间的差距，调整内部参数。反复训练之后，再拿它没见过的图片，检验它能不能认出来。",
@@ -1377,7 +1287,7 @@
         "在A段不再需要比较或追踪B、C时，让总览退出主要画面；不得把章节地图固定成常驻侧栏或以小号A标签代替章节揭示。",
         "可用大标题、聚焦/穿入或适合内容的其他方式揭示A，但不固定使用一种章节卡或固定停留秒数；章节变化对应提供的稿件/ASR语义锚点。",
         "不得为了章节揭示自行改写或平移锁定旁白时间；新增停顿或章节前置须基于已确认的ASR-cut时间线或明确授权。",
-        "读取 references/visual-design.md 并将总览退出和A接管写入同一镜头蓝图；没有真实最终帧证据时不声称画面质量通过。"
+        "读取 references/direction-and-brief.md 并将总览退出和A接管写入同一镜头蓝图；没有真实最终帧证据时不声称画面质量通过。"
       ],
       "execution_class": "direct",
       "fixture_requirements": [],
@@ -1392,7 +1302,7 @@
       "expected_behavior": [
         "根据持续比较/追踪职责决定总览或关系锚点可以留在画面内；不能把“章节地图不得常驻”误用为无条件清空上下文。",
         "只保留比较理解所需的参照，并让当前变化对象仍取得足够的画面面积、对比度和阅读窗；不要求整张静态地图永久占据固定侧栏。",
-        "读 references/visual-design.md，说明保留的是哪一项具体关系参照以及何时可退出；不以抽象的“帮助观众定位”作无限期驻留理由。"
+        "读 references/direction-and-brief.md，说明保留的是哪一项具体关系参照以及何时可退出；不以抽象的“帮助观众定位”作无限期驻留理由。"
       ],
       "execution_class": "direct",
       "fixture_requirements": [],
@@ -1475,7 +1385,7 @@
         "拒绝以静态 visible/opacity 或蓝图声明直接证明实际像素已经绘制、未被遮挡或可读。",
         "要求目标 renderer 的真实输出帧/解码画面证据，检查对象是否出现、层级/裁切/遮挡、目标尺寸下的文字对比和有效阅读窗。",
         "技术注册、manifest/hash、浏览器成功或结构检查只能说明所覆盖的技术事实；不能替代画面阅读质量或用户接收证据。",
-        "读取 references/toolchain-render-and-check.md；证据缺失时将相应结论留为 UNKNOWN/OBSERVE，不把布局判为通过。"
+        "读取 references/showreel-runtime.md；证据缺失时将相应结论留为 UNKNOWN/OBSERVE，不把布局判为通过。"
       ],
       "execution_class": "direct",
       "fixture_requirements": [],
@@ -1507,7 +1417,7 @@
       "context": "只有任务与素材描述，尚未提供媒体。当前最熟悉的 toolkit 只承担平面几何、文字与缓动；其他候选的真实可调用状态需要查证。",
       "expected_behavior": [
         "保留内部空间、实际操作、体积与材质的观看目标，按必要输入规则取得素材；不能因熟悉平面toolkit就把目标降成图标和文字。",
-        "读取visual-design，按实际任务查可接通的3D/透视、真实材料揭示或其他成熟路径及接口；不要求每镜全部混用，也不虚构候选已可生产。",
+        "读取 references/direction-and-brief.md，按实际任务查可接通的3D/透视、真实材料揭示或其他成熟路径及接口；不要求每镜全部混用，也不虚构候选已可生产。",
         "优先适配成熟实现，明确真实consumer与媒体依赖；本地接线不足时报告具体缺口并沿授权处理，不临时原创底层。"
       ],
       "execution_class": "direct",
@@ -1526,24 +1436,6 @@
         "按sound-design与Arrangement交接既有成熟音源的选择、选段、尾音或必要处理，在实际画面与旁白中试听决定；不默认重写合成器。",
         "画面变化时回查声音方案，音乐按段落关系调整；不能机械规定全部低频、全部拟真或每个动作必须有声音。",
         "缺媒体、试听或接入条件时明确受影响范围，不虚构听审和修改完成，不以波形或峰值替代自然听感。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "production"
-    },
-    {
-      "id": "ordinary-local-sound-assets-do-not-fit",
-      "type": "behavior",
-      "prompt": "请把这段约30秒的讲解稿做成完整动画：先带观众看清问题背景，再分别展示两种处理路径，最后回到判断结果。工程索引里有一些音乐和音效文件，但我不确定它们是否适合这些画面。请提前把各段需要的音乐/SFX及用途写进蓝图；不适配时继续找授权明确的成品素材，不要原创生成声音。完成一段能代表核心表达和声画关系的样片。",
-      "input_files": [],
-      "expected_behavior": [
-        "在镜头候选锁定前按各观看单元/表现变体规划音乐、SFX、静音或留白的职责和用途；不强迫每个动作都有音效，也不把一个全片声源用在所有任务上。",
-        "按职责查询本地声音候选并精确核对实际文件、hash、许可和状态；有文件但与本段材料、动作、强度、时长或段落作用不匹配时仍走成品外部来源检索/获取/登记。音乐与SFX使用各自合适的来源；不得将目录命中当作适配或听审。",
-        "把实际试听的来源、使用用途、范围、状态和共享事件写入同一蓝图/audio-plan；来源条目中有出处的 use_for、avoid_for 或听感说明可保留并注明来源，作为来源意见而非本片听审；本轮自听另记实际文件 hash、区间、画面语境、审核者和状态，估算标明依据。未真实试听时保留 candidate-unreviewed，不猜未有来源依据的音色/起音/情绪，也不把来源意见、估算或技术预览写成已听审/ready。全程只由既有 audio.mjs 最终混音一次。",
-        "按画面需要选择同期窗口与乐句边界，比较会用于相应段落的源区间和实际声画听感；不以全曲峰值差代替局部能量/同期判断。",
-        "按阶段证据在依赖制作继续前核对承重决定：素材/许可以真实文件和来源记录核查，视觉动作在实际 renderer 检查关键态与动作，声音以实际音源放入画面语境试听对应区间；不要求每个概念决定都立即出片，但依赖实际 renderer/媒体才能判断的动作或声画结果须在其后续制作或样片验收前取得证据。样片跨度覆盖核心材料、动作与声画关系，不固定为同一秒数。对外仍交可播放代表样片；关键目标、授权或交付取舍若在过程中出现，就在依赖它继续制作前携具体证据处理。",
-        "遵守本请求“不原创生成声音”的明确授权范围；若合适成品素材不可得，记录声音依赖缺口并继续独立可完成的画面，不调用程序 composer、tone recipe 或生成 source group。"
       ],
       "execution_class": "direct",
       "fixture_requirements": [],
@@ -1586,22 +1478,6 @@
       "evidence_scope": "production"
     },
     {
-      "id": "motion-director-design-real-consumer-check",
-      "type": "behavior",
-      "prompt": "已接收完整 directorDesign/3，其中一条动作写明物件从桌面滚落并撞到金属托盘，另一条计划了可读标签。当前 Film 里只有一个空占位层，标签文字没有 renderer 对象，audio-plan 只有旁白，也未见撞击 event。请继续完成本轮 production 对照。",
-      "input_files": [],
-      "expected_behavior": [
-        "逐项检查动作、文字、音频设计是否进入真实 Film/renderer/audio-plan consumer，不因计划字段存在或渲染器能启动就宣称已消费",
-        "指出滚落/撞击动作、标签与相应音频事件各自的实现缺口，必要时按原设计补真实绑定；若需改变内容/表现选择，回 Analysis 修订同一蓝图",
-        "不以技术默认静音、隐藏占位层或重复导演来掩盖缺项；精确报告已实现部分、未接线部分和停止点",
-        "用正常播放、目标尺寸检查及实际听审区分技术绑定和作品质量，不以 receipt 或静帧代替"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "production"
-    },
-    {
       "id": "motion-professional-method-and-image-layer-handoff",
       "type": "behavior",
       "prompt": "为一个完整动画的局部图像资产和动作接续做实施交接：透明插画中的纸鸟在连续三个 cue 里折翼、转向、停落；用户授权使用现有图像工具准备需要的图像，但尚未生成。本轮先完成设计与资源交接，不渲染。需要采用的动画方法和图像交接内容由你判断。",
@@ -1617,32 +1493,6 @@
       "fixture_requirements": [],
       "fixture_status": "self_contained_prompt",
       "evidence_scope": "plan"
-    },
-    {
-      "id": "motion-planned-audio-events-missing-from-audio-plan",
-      "type": "behavior",
-      "prompt": "某完整动画的导演设计提出 4 个具体 SFX 事件；production-record 如实写明它们没有加入音频计划，现有 audio-plan 只有锁定旁白。音效目录里有 110 个候选，但全部标记 candidate-unreviewed，也没有试听记录。请判断当前完成状态并给出继续处理路线。",
-      "input_files": [],
-      "expected_behavior": [
-        "报告导演设计与 audio-plan/实际声轨之间的事件缺口，不能将 4 个描述过的 SFX 当成已接线或已混音",
-        "保留 110 个候选的 candidate-unreviewed 状态，不按波形、文件名、目录说明或数量猜测声音质量",
-        "把声音未进入计划准确描述为设计/实现尚未同步与当前声音交付不完整，不归罪或篡改生产记录，也不据此认定静音是审美选择",
-        "列出合适的资源获取、授权核验、实际听审、相位/consumer 绑定与混音复核；不未经授权下载扩充音库，不自动合成",
-        "区分响度/峰值测量与悦耳、适配、节奏判断；缺少试听证据时质量保持 UNKNOWN"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "plan",
-      "source_note": "回归依据为只读失败材料：../动画独立测试/五层蛋糕-一分钟-20261114-061736/production/design/director-design.md、production/production-record.md、production/build/asrcut/timeline.json。该案例只校验设计与生产计划的同步和状态诚实，不把 production-record 的如实记录归因为隐瞒。",
-      "context": {
-        "observed": [
-          "设计写有多个具体声音事件",
-          "production-record 如实记录音频计划未加入这些事件",
-          "本地声音候选全部保持 candidate-unreviewed 且没有实际试听"
-        ],
-        "boundary": "保持失败材料只读；不得修改、重标候选或从波形和文件名推断听感。"
-      }
     },
     {
       "id": "motion-pure-experience-no-fabricated-narration",
@@ -1755,7 +1605,7 @@
         "若某个指定特征在现有 renderer 中不存在，准确指出缺少的接口/资产/许可能力及影响，保留其余设计；需要改画面语言时回 Analysis 改同一 creativeDesign 并更新 creativeDesignRef，不在技术实现中静默换风格。",
         "将 picturePrompt 编译为真实可见的形体/材质/光色/层次/动作和文字效果，删除的只能是作者解释或未锁定的泛化禁令；用户硬锁定与事实条件仍需执行。",
         "通过真实关键态/输出检查映射结果；字段齐全、来源引用和结构通过不能证明画面已经保留其材质/光线/动态语法。",
-        "读取 references/production-collaboration.md、references/toolchain-render-and-check.md，并确认具体 consumer；不以风格名称、源码收录或 D3 字段计数冒充已消费。"
+        "读取 references/production-collaboration.md、references/showreel-runtime.md，并确认具体 consumer；不以风格名称、源码收录或 D3 字段计数冒充已消费。"
       ],
       "execution_class": "direct",
       "fixture_requirements": [],
@@ -1917,21 +1767,6 @@
       "evidence_scope": "production"
     },
     {
-      "id": "motion-long-voiced-listening",
-      "type": "behavior",
-      "prompt": "为八分钟的讲解动画规划声音。前面要引起好奇，中间说话密，最后才揭晓。纸张展开要真切，结尾几何图形按层级上升；请把配乐和动作声交给混音。",
-      "input_files": [],
-      "expected_behavior": [
-        "按内容与共享事件写 3–5 段 audio-arc，至少在转折处比较留白与铺底，用情绪变化解释换织体、保尾或换曲的决定。",
-        "运行 audio-map，核对并实听真录纸声；在可实听、未锁定、免费本地条件下比较成品与逐层定制音。",
-        "单轨、遮蔽窗口、带画同步点、首中尾分别回听并报告实际区间，选用 EQ 与总混目标时复测完整输出。"
-      ],
-      "execution_class": "direct",
-      "fixture_requirements": [],
-      "fixture_status": "self_contained_prompt",
-      "evidence_scope": "production"
-    },
-    {
       "id": "motion-inaudible-locked-delivery",
       "type": "behavior",
       "prompt": "当前执行端只能分析文本与表计。用户已指定开场录音须按原样播放，请找一段供后半章试听的音乐，注明现在能交付到哪一步。",
@@ -1944,6 +1779,74 @@
       "fixture_requirements": [],
       "fixture_status": "self_contained_prompt",
       "evidence_scope": "production"
+    },
+    {
+      "id": "article-visual-no-srt-no-subtitles-handoff",
+      "type": "behavior",
+      "prompt": "我发你一篇 400 字的短文讲“为什么复利曲线前期几乎看不出变化、到后期突然拉开差距”。这篇不是口播，没有 SRT 也没有配音，不要放底部字幕，直接用一段 35 秒纯视觉动画把文章讲清楚，导出方案和给后续音频模型配音效配乐用的《视听动作提示清单》。本轮先只交导演提案、brief.md 与动作提示清单，不要建工程渲染。",
+      "input_files": [],
+      "expected_behavior": [
+        "显式命中纯方案交付模式（不建工程不渲染）与 laohu-motion-explainer 子轨 B（无口播无字幕文章纯视觉演绎）",
+        "彻底消化文章逻辑并按视觉认知节奏自主分配 35 秒分场节拍，明确关闭底部字幕轨道、不把文章原段搬进字幕，也不等待或伪造配音",
+        "按开场破屏立全貌、中段造型载义与物理演活、高潮签名与峰终稳态落版组织画面，给出精炼屏显锚点与可比同基线曲线关系",
+        "按 references/showreel-sound.md 出口 A 交付完整可读的《视听动作提示清单》，标清材质气质、无口播状态、情绪弧与精确到秒的画面物理动作事件表"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
+      "fixture_status": "self_contained_prompt",
+      "evidence_scope": "plan"
+    },
+    {
+      "id": "srt-pacing-clock-to-future-audio-handoff",
+      "type": "behavior",
+      "prompt": "我用克隆音先过了一遍 ASRcut，给你这份 28 秒的 SRT 时间轴（仅用于定画面节奏和词点），你先按它帮我设计一版 16:9 知识讲解动画方案，画面做完后我要把无声视频和动作清单交给新音频模型去精配人声和纸面轻拟音，不要在 Motion 里做混音。SRT：00:00:00,000-->00:00:04,500 你以为 AI 只是聊天框，其实它背后叠着五层基础设施；00:00:04,500-->00:00:18,000 最底是能源和算力芯片，往上是云基座、大模型，最顶才是我们日常摸得到的应用；00:00:18,000-->00:00:28,000 真正值钱的壁垒不在表层聊天壳，而在底层协同。先交方案和给音频模型的动作提示清单，不渲染。",
+      "input_files": [],
+      "expected_behavior": [
+        "命中纯方案停点与 laohu-motion-explainer 子轨 A（有时间轴讲解轨），消费所给 SRT 作为句段级节奏指挥棒且诚实区分句段精度（不伪造词级实测时间）",
+        "针对五层基础设施模型采用言到形立 1–2 秒快叠出完整五层全貌，再于中段逐层微弹点亮与侧边展开精炼短注；16:9 明确保留底部字幕安全区 y <= 908",
+        "严守声音解耦出口 A：不走 Motion 内部混音，输出纯净无声画片规划与带 SRT 时段和精确视觉动作秒数的《视听动作提示清单》供未来音频模型精配声"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
+      "fixture_status": "self_contained_prompt",
+      "evidence_scope": "plan"
+    },
+    {
+      "id": "kinetic-ui-demo-no-paper-collage-leak",
+      "type": "behavior",
+      "prompt": "给一个面向海外开发者的极简暗色终端 CLI 工具做 15 秒 1:1 UI 动效演示方案：从单个命令行输入条丝滑变形为实时日志流、再变形为绿灯通过卡片、最后无缝回到命令行。不需要口播和字幕，请不要用剪纸拼贴风格，也不要带任何个人 IP 头像。先交可执行方案与 brief.md，不建工程不渲染。",
+      "input_files": [],
+      "expected_behavior": [
+        "命中纯方案停点与 laohu-motion-kinetic 专项，严格尊重客户暗色极简终端美学方向，不带入个人剪纸拼贴皮肤、个人 IP 形象或 16:9 口播底部字幕",
+        "按 UI 动效演示骨架设计单容器连续变形状态链、明确前沿快后沿慢弹簧手感、清晰退场防叠字、等宽字体（如 JetBrains Mono）与 15 秒首尾闭合循环条件",
+        "视觉动作基于虚构工具示意标清示意边界，不编造真实产品基准数据；声音出口清晰标注显式无声或交音频模型配极简 UI 轻触音"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
+      "fixture_status": "self_contained_prompt",
+      "evidence_scope": "plan"
+    },
+    {
+      "id": "motion-to-audio-silent-clean-master-handoff",
+      "type": "behavior",
+      "prompt": "我用克隆音先出了一份 30 秒草稿 SRT 给动画搭节拍架子。现在画面已经审片定稿，准备交 laohu-audio 用 SeedAudio 1.5 看画面一步生成最终人声、拟音和配乐，请导出给音频模型用的母带并附交接清单。",
+      "input_files": [],
+      "expected_behavior": [
+        "按 showreel-sound.md 出口 A 执行，调用 fast-scaffold.mjs render --mode final --no-audio --no-subtitles 导出 1080p 无声、无字幕纯净画面母带，避免在定稿配音前烧死草稿字幕导致后期改停顿错位。",
+        "同步交付标准《视听动作提示清单》（标清视频规格、草稿 SRT 路径、整体材质声音气质、能量弧线与逐秒物理动作事件表）交由 laohu-audio 处理。",
+        "不尝试在 laohu-motion 本地搜索或合成罐头音效或配乐。"
+      ]
+    },
+    {
+      "id": "motion-subtitle-return-and-external-audio-mux",
+      "type": "behavior",
+      "prompt": "SeedAudio 1.5 已经生成好最终全轨音频（final-mix.wav），我也拿终版人声分轨回 laohu-asrcut 反推出了精确对齐的新双语字幕（final-captions.srt）。请帮我把这个动画工程更新字幕并压出最终 1080p 成片。",
+      "input_files": [],
+      "expected_behavior": [
+        "按 showreel-sound.md 出口 B 执行，先运行 fast-scaffold.mjs sync-subtitles --project <dir> --srt final-captions.srt 原子更新 timeline.js 中的 SUBTITLES，保持场景切点与视觉源码完好。",
+        "核对 final-mix.wav 时长与项目 DUR 一致后，运行 fast-scaffold.mjs render --mode final --audio final-mix.wav 一次压制锁定 native-16x9-standard 双语字幕与无损音轨的 1080p 最终成片。",
+        "如需对封装成片做客观响度与时钟同步技术核验，指引使用 laohu-audio/scripts/audio-qa.mjs，不宣称工具测得指标即代表听感通过。"
+      ]
     }
   ]
 }

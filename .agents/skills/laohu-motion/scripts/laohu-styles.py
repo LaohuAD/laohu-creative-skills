@@ -11,6 +11,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -23,13 +24,37 @@ if hasattr(sys.stdout, "reconfigure"):
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPT_DIR.parent
 REPO_ROOT = SKILL_ROOT.parents[2]
-STYLE_ROOT = SKILL_ROOT / "templates" / "styles"
+
+
+def _resolve_external_library_root() -> Path | None:
+    configured = os.environ.get("LAOHU_MOTION_LIBRARY_DIR")
+    if configured and (root := Path(configured).expanduser()).is_dir():
+        return root.resolve()
+    sibling = REPO_ROOT.parent / "老胡无限画布" / "data" / "motion-reference-library"
+    return sibling.resolve() if sibling.is_dir() else None
+
+
+def _library_path(local: Path, external: str) -> Path:
+    if local.exists() or EXTERNAL_LIBRARY_ROOT is None:
+        return local
+    return EXTERNAL_LIBRARY_ROOT / external
+
+
+def _catalog_path(path: Path) -> str:
+    return path.relative_to(REPO_ROOT).as_posix() if path.is_relative_to(REPO_ROOT) else path.as_posix()
+
+
+EXTERNAL_LIBRARY_ROOT = _resolve_external_library_root()
+LOCAL_STYLE_ROOT = SKILL_ROOT / "templates" / "styles"
+STYLE_ROOT = _library_path(LOCAL_STYLE_ROOT, "styles")
 DEFAULT_INDEX = STYLE_ROOT / "index.json"
 RESOURCE_CATALOG = STYLE_ROOT / "catalog.json"
 EFFECT_INDEX = STYLE_ROOT / "effects" / "index.json"
 MOTION_INDEX = STYLE_ROOT / "motion" / "index.json"
 OVERLAY_INDEX = STYLE_ROOT / "motion" / "presentation-patterns.json"
-OPENMOTION_CATALOG = SKILL_ROOT / "assets" / "motion-library" / "openmotion" / "catalog.json"
+OPENMOTION_CATALOG = _library_path(
+    SKILL_ROOT / "assets" / "motion-library" / "openmotion" / "catalog.json", "openmotion/catalog.json",
+)
 TYPOGRAPHY_ROOT = SKILL_ROOT / "assets" / "typography"
 LEGACY_MOTION_CATALOG = SKILL_ROOT / "templates" / "catalog.json"
 SHOWREEL_RECIPES = SKILL_ROOT / "templates" / "runtime" / "laohu-showreel" / "references" / "recipes.md"
@@ -52,7 +77,9 @@ EFFECT_CATEGORIES = {
     "coupled-network-explainer": "网络关系图解", "local-effect": "局部组件", "transition": "转场",
     "full-scene": "整段镜头", "source-adapted-full-scene": "来源改编镜头",
 }
-MOTION_RUNTIME = (SKILL_ROOT / "templates" / "runtime" / "motion-vocabulary").resolve()
+MOTION_RUNTIME = _library_path(
+    SKILL_ROOT / "templates" / "runtime" / "motion-vocabulary", "motion-vocabulary",
+).resolve()
 HAN_OR_WORD = re.compile(r"[\u3400-\u9fff]+|[A-Za-z0-9]+")
 STYLE_ID = re.compile(r"(?<![A-Za-z0-9])((?:original|new):[a-z0-9-]+|[A-Z]+\d+)(?![A-Za-z0-9])")
 OPENMOTION_ID = re.compile(r"openmotion-[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -93,6 +120,10 @@ def safe_local_file(relative: str) -> Path:
     base = STYLE_ROOT.resolve()
     candidate = (base / relative).resolve()
     protected_style_root = (SKILL_ROOT / "templates" / "runtime" / "laohu-showreel" / "references" / "styles").resolve()
+    if STYLE_ROOT != LOCAL_STYLE_ROOT and re.fullmatch(
+        r"\.\./runtime/laohu-showreel/references/styles/[a-z0-9-]+\.md", relative,
+    ):
+        candidate = (protected_style_root / Path(relative).name).resolve()
     if candidate == base or base in candidate.parents:
         pass
     elif candidate.parent == protected_style_root and candidate.suffix.lower() == ".md":
@@ -117,6 +148,8 @@ def read_content(row: dict) -> str:
 def safe_resource_file(relative: str) -> Path:
     """Resolve formal resource files without allowing paths into research cache."""
     candidate = (STYLE_ROOT / relative).resolve()
+    if re.fullmatch(r"\.\./runtime/motion-vocabulary/[a-z0-9-]+\.mjs", relative):
+        candidate = (MOTION_RUNTIME / Path(relative).name).resolve()
     if candidate == STYLE_ROOT.resolve() or STYLE_ROOT.resolve() in candidate.parents:
         pass
     elif candidate.parent == MOTION_RUNTIME and candidate.suffix == ".mjs":
@@ -346,8 +379,15 @@ def verified_style_text(row: dict) -> str:
     if not source_reused and row["contentPath"] != f"zh-CN/{Path(row['translationSourcePath']).stem}.md":
         fail("STYLE_CATALOG_CONTENT_PATH_NOT_CANONICAL: 中文译文路径与原卡名称不对应：" + style_id)
     text = read_content(row)
-    source_path = (REPO_ROOT / row["translationSourcePath"]).resolve()
-    if REPO_ROOT.resolve() not in source_path.parents or not source_path.is_file() or sha256(source_path.read_bytes()) != row["translationSourceSha256"]:
+    source_ref = Path(row["translationSourcePath"])
+    local_style_prefix = LOCAL_STYLE_ROOT.relative_to(REPO_ROOT)
+    if STYLE_ROOT != LOCAL_STYLE_ROOT and source_ref.is_relative_to(local_style_prefix):
+        source_root = STYLE_ROOT.resolve()
+        source_path = (source_root / source_ref.relative_to(local_style_prefix)).resolve()
+    else:
+        source_root = REPO_ROOT
+        source_path = (source_root / source_ref).resolve()
+    if source_root not in source_path.parents or not source_path.is_file() or sha256(source_path.read_bytes()) != row["translationSourceSha256"]:
         fail("STYLE_TRANSLATION_SOURCE_STALE: 本地原文文件或哈希与正式索引不一致：" + style_id)
     if source_reused and source_path != safe_local_file(row["contentPath"]).resolve():
         fail("STYLE_CATALOG_SOURCE_REUSE_BYTES_NOT_CANONICAL: 复用正文必须与受保护原卡为同一文件：" + style_id)
@@ -759,7 +799,8 @@ def overview(index: dict, category: str | None = None) -> dict:
 
 def _read_json_file(path: Path, label: str) -> dict:
     if not path.is_file():
-        fail(f"MISSING_{label.upper().replace('-', '_')}: {path.relative_to(SKILL_ROOT)}")
+        display = path.relative_to(SKILL_ROOT).as_posix() if path.is_relative_to(SKILL_ROOT) else _catalog_path(path)
+        fail(f"MISSING_{label.upper().replace('-', '_')}: {display}")
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         fail(f"INVALID_{label.upper().replace('-', '_')}")
@@ -773,7 +814,7 @@ def _appearance_values(appearance: dict) -> dict:
 def style_preview_path(row: dict) -> str | None:
     if row.get("previewPath"):
         preview = safe_local_file(row["previewPath"])
-        return preview.relative_to(REPO_ROOT).as_posix()
+        return _catalog_path(preview)
     return None
 
 
@@ -932,6 +973,12 @@ def build_resource_catalog(style_index: dict, style_index_path: Path) -> dict:
 
 
 def load_resource_catalog(style_index_path: Path = DEFAULT_INDEX) -> dict:
+    if not STYLE_ROOT.is_dir():
+        return {
+            **{key: [] for key in ("entries", "richStyles", "atlasFamilies", "atlasResources",
+                                   "motionPromptItems", "expressionCapabilities")},
+            "atlasProductionNoteZh": None, "motionVocabulary": None,
+        }
     data = _read_json_file(RESOURCE_CATALOG, "unified-resource-catalog")
     if data.get("schema") != "laohu.motion.unified-resource-catalog/1" or not isinstance(data.get("entries"), list):
         fail("INVALID_UNIFIED_RESOURCE_CATALOG")
@@ -944,6 +991,13 @@ def load_resource_catalog(style_index_path: Path = DEFAULT_INDEX) -> dict:
     }
     if expected != current:
         fail("UNIFIED_RESOURCE_CATALOG_STALE: run build-resource-catalog")
+    if STYLE_ROOT != LOCAL_STYLE_ROOT:
+        local_prefix = LOCAL_STYLE_ROOT.relative_to(REPO_ROOT)
+        for row in data["entries"]:
+            if preview := row.get("previewPath"):
+                path = Path(preview)
+                if path.is_relative_to(local_prefix):
+                    row["previewPath"] = _catalog_path(safe_local_file(path.relative_to(local_prefix).as_posix()))
     return data
 
 
@@ -1000,7 +1054,7 @@ def openmotion_summary(row: dict) -> dict:
 def find_openmotion_entry(resource_id: str) -> tuple[dict, str]:
     catalog = load_openmotion_catalog()
     if catalog is None:
-        fail("OPENMOTION_CATALOG_NOT_FOUND: " + OPENMOTION_CATALOG.relative_to(REPO_ROOT).as_posix())
+        fail("OPENMOTION_CATALOG_NOT_FOUND: " + _catalog_path(OPENMOTION_CATALOG))
     row = next((item for item in catalog["entries"] if item["id"] == resource_id.casefold()), None)
     if row is None:
         fail("RESOURCE_NOT_FOUND: " + resource_id)
@@ -1023,7 +1077,7 @@ def openmotion_metadata(row: dict, revision: str) -> dict:
         value = row.get(field)
         if value is None or value == "":
             continue
-        locations[key] = openmotion_relative_path(value, row["id"]).relative_to(REPO_ROOT).as_posix()
+        locations[key] = _catalog_path(openmotion_relative_path(value, row["id"]))
     if row.get("contactSheet"):
         locations["sampleTimesSeconds"] = row["sampleTimesSeconds"]
     if row.get("originalPreview"):
@@ -1047,9 +1101,9 @@ def openmotion_implementation(row: dict, revision: str, member: str = "index.htm
     content = candidate.read_bytes()
     if pinned != sha256(content):
         fail("OPENMOTION_IMPLEMENTATION_MEMBER_HASH_MISMATCH: " + relative)
-    return resource_body(resource_id, "L3", candidate.relative_to(REPO_ROOT).as_posix(), content.decode("utf-8"),
-                         sourceRevision=revision, implementationPath=project.relative_to(REPO_ROOT).as_posix(),
-                         rightsReference=(package / "SOURCES.md").relative_to(REPO_ROOT).as_posix())
+    return resource_body(resource_id, "L3", _catalog_path(candidate), content.decode("utf-8"),
+                         sourceRevision=revision, implementationPath=_catalog_path(project),
+                         rightsReference=_catalog_path(package / "SOURCES.md"))
 
 
 def legacy_motion_records() -> list[tuple[str, str, dict]]:
@@ -1320,10 +1374,13 @@ def resource_global_map(style_index: dict) -> dict:
             "id": resource_id, "name": name, "look": compact_prose(meta.get("lookZh") or meta["look"]),
             "fit": compact_prose(meta["fit"]), "renderBackend": backend,
         })
-    if not style_ids or len(style_ids) != style_index["coverage"]["styleCount"]:
+    if STYLE_ROOT.is_dir() and (not style_ids or len(style_ids) != style_index["coverage"]["styleCount"]):
         fail("GLOBAL_MAP_STYLE_COVERAGE_INVALID")
 
-    atlas = _read_json_file(EFFECT_INDEX, "atlas-effect-index")
+    installed = STYLE_ROOT.is_dir()
+    atlas = (_read_json_file(EFFECT_INDEX, "atlas-effect-index") if installed else {
+        "entries": [], "families": [], "coverage": {"families": 0, "total": 0}, "atlasProductionNoteZh": "",
+    })
     member_ids = {row["id"] for row in atlas["entries"]}
     families = []
     family_ids, covered_members = set(), set()
@@ -1341,8 +1398,12 @@ def resource_global_map(style_index: dict) -> dict:
             or len(atlas["entries"]) != len(member_ids) or covered_members != member_ids):
         fail("GLOBAL_MAP_ATLAS_COVERAGE_INVALID")
 
-    motion_index = _read_json_file(MOTION_INDEX, "motion-prompt-index")
-    overlay_index = _read_json_file(OVERLAY_INDEX, "presentation-pattern-index")
+    motion_index = (_read_json_file(MOTION_INDEX, "motion-prompt-index") if installed else {
+        "entries": [], "coverage": {"elements": 0},
+    })
+    overlay_index = (_read_json_file(OVERLAY_INDEX, "presentation-pattern-index") if installed else {
+        "entries": [], "count": 0,
+    })
     motion, overlay = motion_index["entries"], overlay_index["entries"]
     if len(motion) != motion_index["coverage"]["elements"] or len({row["id"] for row in motion}) != len(motion):
         fail("GLOBAL_MAP_MOTION_PROMPT_COVERAGE_INVALID")
@@ -1356,7 +1417,9 @@ def resource_global_map(style_index: dict) -> dict:
     open_rows = openmotion["entries"] if openmotion else []
     fonts, uses = typography_rows()
     legacy = [legacy_motion_summary(source, row) for source, _, row in legacy_motion_records()]
-    vocabulary = safe_resource_file("motion/vocabulary.md").read_text(encoding="utf-8")
+    vocabulary_path = (safe_resource_file("motion/vocabulary.md") if installed
+                       else SKILL_ROOT / "references" / "motion-vocabulary.md")
+    vocabulary = vocabulary_path.read_text(encoding="utf-8") if vocabulary_path.is_file() else ""
     return {
         "schema": "laohu.motion.global-map/1",
         "coverage": {"styles": len(style_ids), "atlasFamilies": len(families), "atlasMembers": len(member_ids),
@@ -1423,12 +1486,15 @@ def resource_overview(catalog: dict, scope: str = "all") -> dict:
     if scope not in {"all", "styles", "atlas", "motion", "overlay", "openmotion", "motion-library"}:
         fail("INVALID_RESOURCE_SCOPE: " + scope)
     openmotion = load_openmotion_catalog() if scope in {"all", "openmotion", "motion-library"} else None
+    library_status = {"externalLibraryAvailable": EXTERNAL_LIBRARY_ROOT is not None and (
+        STYLE_ROOT.is_dir() or OPENMOTION_CATALOG.is_file() or MOTION_RUNTIME.is_dir()
+    )}
     if scope == "motion-library":
-        return {"schema": "laohu.motion.motion-library-overview/1", "scope": scope,
+        return {"schema": "laohu.motion.motion-library-overview/1", "scope": scope, **library_status,
                 "sources": motion_source_groups(motion_search_rows(catalog, openmotion), catalog, openmotion)}
     if scope == "openmotion":
         entries = openmotion["entries"] if openmotion else []
-        return {"schema": "laohu.motion.resource-overview/1", "scope": scope, "coverage": {"openMotion": len(entries)},
+        return {"schema": "laohu.motion.resource-overview/1", "scope": scope, **library_status, "coverage": {"openMotion": len(entries)},
                 "openMotionCategories": openmotion_categories(entries, (openmotion or {}).get("categoryDescriptions", {}))}
     include = lambda name: scope == "all" or scope == name
     motion_l0_fields = (
@@ -1454,7 +1520,7 @@ def resource_overview(catalog: dict, scope: str = "all") -> dict:
             projected["localDisposition"] = {key: disposition[key] for key in ("status", "summary") if key in disposition}
         overlay_l0.append(projected)
     result = {
-        "schema": "laohu.motion.resource-overview/1", "scope": scope,
+        "schema": "laohu.motion.resource-overview/1", "scope": scope, **library_status,
         "richStyles": rich_l0 if include("styles") else [],
         "atlasFamilies": catalog["atlasFamilies"] if include("atlas") else [],
         "atlasProductionNoteZh": catalog["atlasProductionNoteZh"] if include("atlas") else None,
@@ -1469,10 +1535,10 @@ def resource_overview(catalog: dict, scope: str = "all") -> dict:
             "expressionCapabilities": len(catalog["expressionCapabilities"]),
         },
     }
-    if openmotion is not None:
-        entries = openmotion["entries"]
-        result["openMotionCategories"] = openmotion_categories(entries, openmotion.get("categoryDescriptions", {}))
     if scope == "all":
+        if openmotion is not None or not STYLE_ROOT.is_dir():
+            entries = openmotion["entries"] if openmotion else []
+            result["openMotionCategories"] = openmotion_categories(entries, (openmotion or {}).get("categoryDescriptions", {}))
         result["typography"] = typography_summary(typography_rows())
         legacy = [legacy_motion_summary(source, row) for source, _, row in legacy_motion_records()]
         if legacy:
@@ -1750,7 +1816,7 @@ def resource_fulltext(catalog: dict, resource_id: str, level: str, style_index: 
         content = body.decode("utf-8")
         if not content.strip():
             fail("OPENMOTION_GUIDE_EMPTY: " + row["id"])
-        return {"id": row["id"], "level": level, "path": guide.relative_to(REPO_ROOT).as_posix(),
+        return {"id": row["id"], "level": level, "path": _catalog_path(guide),
                 "sourceRevision": revision, "content": content, "sha256": sha256(body), "bytes": len(body)}
     row = next((item for item in catalog["entries"] if item["id"].casefold() == resource_id.casefold()), None)
     if not row:
@@ -1765,7 +1831,10 @@ def resource_fulltext(catalog: dict, resource_id: str, level: str, style_index: 
         if row["sourceType"] != "motion-prompt" or not row.get("implementationPath"):
             fail("RESOURCE_L3_UNAVAILABLE: " + resource_id)
         relative = row["implementationPath"]
-        content = safe_resource_file(relative).read_text(encoding="utf-8")
+        path = safe_resource_file(relative)
+        content = path.read_text(encoding="utf-8")
+        if STYLE_ROOT != LOCAL_STYLE_ROOT:
+            relative = _catalog_path(path)
     elif row["sourceType"] == "style":
         source_row = next(item for item in style_index["entries"] if item["id"] == row["id"])
         content = verified_style_text(source_row)
@@ -1948,7 +2017,8 @@ def main() -> int:
         if args.text is not None and args.command not in {"resource-search", "resource-get"}:
             fail("--text is supported by resource-search --source fonts and resource-get with a font ID")
         if args.command == "resource-overview" and args.scope == "global-map":
-            overview = resource_global_map(load_index(index_path))
+            index = load_index(index_path) if STYLE_ROOT.is_dir() else {"entries": []}
+            overview = resource_global_map(index)
             if args.json:
                 print(json.dumps(overview, ensure_ascii=False, separators=(",", ":")))
             else:
@@ -1961,7 +2031,7 @@ def main() -> int:
                 and (args.id or "").casefold().startswith(("font:", "type-use:")))
         )
         if args.command.startswith("resource-"):
-            index = {} if typography_only else load_index(index_path)
+            index = {"entries": []} if typography_only or not STYLE_ROOT.is_dir() else load_index(index_path)
             catalog = {} if typography_only else load_resource_catalog(index_path)
             if args.command == "resource-overview":
                 print(json.dumps(resource_overview(catalog, args.scope), ensure_ascii=False, separators=(",", ":")))

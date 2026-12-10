@@ -1,4 +1,4 @@
 interface:
-  display_name: "laohu-benchmark | 作品拆解与方法库"
-  short_description: "拆解作品与素材机制、跨媒介迁移方法，并分层检索或按方案收录本地资料库。"
-  default_prompt: "使用 $laohu-benchmark 拆解指定作品或创作素材、做跨媒介迁移与差异化变形，或分层检索本地方法库并交回当前创作决定；要求拆解并收录时先交完整分析与可确认入库方案，待我确认后写入。"
+  display_name: "laohu-benchmark | 作品选标、拆解与方法库"
+  short_description: "从零找对标并筛噪，拆透作品与反例机制、做变招与跨媒介换轨，按授权检索或收录本地方法库。"
+  default_prompt: "使用 $laohu-benchmark 从零筛选可比对标，深入拆解作品、口述灵感或翻车反例，做差异化变招与跨媒介换轨，或分层只读检索本地方法库；要求拆解并收录时先交完整分析与 5 项可拍板入库方案，待我确认后写入。"

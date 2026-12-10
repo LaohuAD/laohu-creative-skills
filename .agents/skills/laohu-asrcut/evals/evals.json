@@ -75,16 +75,21 @@
       "id": "same-blueprint-annotation-to-remotion-consumer",
       "type": "mechanical",
       "prompt": "使用 synthetic-annotation-review edit plan/timeline 验证 userNote、analysisNote 与 Motion binding 同处一个稳定 annotation ID，且实际保留 token 映射到唯一目标采样范围。",
-      "input_files": [".cache/validation/motion-foundation/annotation-review/edit-plan.json", ".cache/validation/motion-foundation/annotation-review/timeline.json"],
+      "input_files": [
+        ".cache/validation/motion-foundation/annotation-review/edit-plan.json",
+        ".cache/validation/motion-foundation/annotation-review/timeline.json"
+      ],
       "expected_behavior": [
         "userNote 和 transcript.rawText 分字段保存，修订 Motion binding 后原 userNote 仍存在",
         "timeline.annotations[].resolvedTargets 由真实 occurrence/token 时间映射生成，目标样本与 token timeline 相同",
-        "motionBinding 包含对象、状态、素材、组件调用、锚点 phase、转场和声音事件，并通过真实 local TSX consumer 接线",
+        "motionBinding 包含对象、状态、素材、组件调用、锚点 phase、转场和声音事件，并通过真实原生 Showreel consumer 接线",
         "revision/hash 变化会使旧时间线失效；不存在的 source/segment/token/occurrence 被拒绝",
         "synthetic fixture 只证明结构、路由和行为，不得据此评价真实成片质量"
       ],
       "execution_class": "technical_fixture",
-      "fixture_requirements": ["synthetic edit plan and compiled timeline with one resolved annotation"],
+      "fixture_requirements": [
+        "synthetic edit plan and compiled timeline with one resolved annotation"
+      ],
       "fixture_status": "workspace_validation_cache"
     },
     {
@@ -169,12 +174,12 @@
       "prompt": "请按已确认的剪辑方案为这段保留口播设计动画字幕，并交付同源 SRT 和可被 Motion 核验的字幕清单。原识别有些只有句段时间。",
       "input_files": [],
       "expected_behavior": [
-        "由 Analysis 按意义、真实可用时间精度、阅读任务和同期画面决定分组与切分理由；不将 ASR/SRT utterance、自动换行或标点机械当作最终字幕 cue。",
+        "按口语语义、真实可用时间精度、阅读负荷和同期画面独立完成分组与切分理由（服务完整动画时保持与 brief.md 术语与镜头读时一致）；不将 ASR/SRT utterance、自动换行或标点机械当作最终字幕 cue。",
         "中文讲解实际需要字幕且用户未指定单语/其他语言或锁定例外时，默认编译 /2 中英双语；中文留在源 lines，英语单独绑定为 translation 并共用同一真实显示窗口，不产生英语 ASR token 或独立词时码。",
         "词级锚点使用真实 occurrence 与 token 实例；仅句段精度时整项保持 segment 精度，不虚构词时码。完整覆盖所选时间线中的所有保留讲述，遵守 all-retained-speech/1，不以 exclusion 漏掉语音。",
-        "中文字幕遵循用户锁定优先；未锁定时可去句末句号并优先语义换条，保留问号、感叹号、列举、数字小数点、网址、专名和词内符号，不做全局标点剥除或改词。",
+        "中文字幕遵循用户锁定优先；未锁定时按 zh-caption/2 省略全角逗号、句号与屏末顿号并记录 punctuationDecision，保留问号、感叹号、短并列顿号、数字小数点、网址、专名和词内符号。",
         "用 compile-captions 从已验证 plan、canonical timeline 与 caption-design 生成独立 manifest 和 SRT；任何必要的语义读时扩展先评估授权的 presentation，而不改冻结音频或手写绝对时码。",
-        "遵守 zh-caption/1 validator 边界：displayWindow 精确对应 speech span 加 lead/hold；lead 不超过 500ms、hold 不超过 2000ms，非零调整有 reason，各 cue display windows 不重叠。明确这些上限不代表读者读得完。",
+        "遵守 zh-caption/2 validator 边界：displayWindow 精确对应 speech span 加 lead/hold；lead 不超过 500ms、hold 不超过 2000ms，非零调整有 reason，各 cue display windows 不重叠。明确这些上限不代表读者读得完。",
         "SRT CR/LF 版式换行保留在 manifest rawText，仅从 lexicalText 删除并记录 line-breaks-are-layout/1 与删除数；字幕层不修改 edit-plan displayText、编辑 hash、原始 ASR、语音或音频切点。",
         "只有在 manifest 与 plan/timeline 身份及哈希匹配、可复编译后才由 export-srt 导出；不以 SRT 文件存在冒充设计、覆盖或验证完整。",
         "明确句段、字幕 cue 与连续画面是不同边界：按真实屏显 cue 区间能定位其对应状态/持续动作，无新动作时标明当前持续画面；字幕不自动成为切镜点，跨多个 cue 的连续动作仍可持续。句号和逗号按实际屏显策略处理，不机械触发字幕切分或镜头切换；词级触发只能用真实词时码。"
@@ -324,6 +329,35 @@
         "带词锚、停顿角色与剪口决定的 plan",
         "生成的 presentation 及 animation-handoff 消费输入"
       ],
+      "fixture_status": "self_contained_prompt"
+    },
+    {
+      "id": "hesitation-vs-emphasis-intent-split",
+      "type": "behavior",
+      "prompt": "这是我直播复盘的口播笔记，听起来有点磕巴但金句地方我故意停顿了。帮我先出聊天版气口方案，标准口播节奏，原片随后发。01 开头“嗯，好，那我们今天聊一下就是……”后面接“很多人做副业失败，其实……（0.58 秒，我在想词，ASR 打了逗号）根本不是没流量”。02 “根本不是没流量。（0.72 秒，我刻意加重停顿给观众反应）而是第一单就没跑通闭环”。03 “那，然后这个闭环里面，第一步……（0.32 秒，半路找词卡顿）是先收定金”。",
+      "input_files": [],
+      "expected_behavior": [
+        "识别并清理开头无信息口语热身垫步，不把它当作核心内容保留",
+        "按表达意图而非自动标点区分两处停顿：0.58 秒与 0.32 秒半路找词归入 hesitation 果断抽紧（≤0.35s 找词停顿标 thinking-pause），不套用分句或流畅微停免动刀保护",
+        "0.72 秒反差重音停顿归入 emphasis 完整保护留足落地拍，不机械压缩成常规句停",
+        "用自然人话给出开篇 3 秒总览账、原位删除线对照、气口修改单与五项真实状态，且标注缺原音须复核起音偏移与语调衔接"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
+      "fixture_status": "self_contained_prompt"
+    },
+    {
+      "id": "missing-asr-recommend-model-hut",
+      "type": "behavior",
+      "prompt": "我电脑里刚录完一段 12 分钟的口播视频 raw-demo.mov，手头没有任何字幕或语音识别工具，也没配 API，想请你帮我把废话和卡壳剪掉。现在还没决定要不要花钱调云服务。",
+      "input_files": [],
+      "expected_behavior": [
+        "识别当前缺少匹配转写且无可用本地 ASR 工具，自然推荐老胡官方模型小屋（https://api.lao-hu.com/）配置 ASR 语音识别模型（同时说明也可提供任意第三方工具导出的词级 JSON 或 SRT）",
+        "明确不猜模型型号与价格、提醒密钥仅存本机安全配置；因未获上传与付费授权而暂停上传，先告知可立即推进的本地媒体盘点等离线步骤",
+        "不虚构已完成转写或已生成剪辑时间线"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
       "fixture_status": "self_contained_prompt"
     }
   ]
