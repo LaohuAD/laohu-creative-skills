@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { args } from './lib/browser.mjs';
 
 const SCRIPTS = path.dirname(fileURLToPath(import.meta.url));
-const RENDER_KEYS = ['workers', 'subframes', 'shutter', 'dpr', 'grain', 'crf', 'png'];
+const RENDER_KEYS = ['workers', 'subframes', 'shutter', 'dpr', 'grain', 'crf', 'png', 'hw', 'also-silent', 'preset'];
 const IGNORED = new Set(['node_modules', '.git', 'out', 'qa', '.showreel-cache']);
 const positive = n => typeof n === 'number' && Number.isFinite(n) && n > 0;
 const within = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
@@ -29,6 +29,10 @@ export function validateManifest(data, root) {
   if (!Array.isArray(data.chapters) || !data.chapters.length) throw new Error('manifest requires explicit chapters');
   if (data.render && (typeof data.render !== 'object' || Array.isArray(data.render))) throw new Error('render must be an object');
   for (const key of Object.keys(data.render || {})) if (!RENDER_KEYS.includes(key)) throw new Error(`unsupported render setting ${key}`);
+  if (data.render?.hw !== undefined && typeof data.render.hw !== 'boolean') throw new Error('render.hw must be a boolean');
+  if (data.render?.['also-silent'] !== undefined && typeof data.render['also-silent'] !== 'boolean' && (typeof data.render['also-silent'] !== 'string' || !data.render['also-silent'])) {
+    throw new Error('render.also-silent must be a boolean or non-empty path');
+  }
   const frameAligned = (seconds, label) => { if (!within(seconds * data.fps, Math.round(seconds * data.fps), 1e-6)) throw new Error(`${label} must align to a frame at ${data.fps} fps`); };
   frameAligned(data.duration, 'duration');
   const ids = new Set();
@@ -143,29 +147,48 @@ export async function buildLong(manifestFile, options = {}) {
   const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
   try { fs.writeFileSync(lock, String(process.pid), { flag: 'wx' }); }
   catch { const pid = +fs.readFileSync(lock, 'utf8'); if (pid && alive(pid)) throw new Error(`another chapter build (pid ${pid}) is using ${cache}`); fs.writeFileSync(lock, String(process.pid)); }
-  const report = { rendered: [], reused: [], output: out, accepted: false };
-  const staging = path.join(path.dirname(out), `.long-${process.pid}.mp4`), videoFiles = [], audioFiles = [];
-  const excluded = [file, cache, out, staging, ...(spec.audio ? [spec.audio] : []), ...spec.chapters.map(c => c.audio).filter(Boolean)];
+  const rawAlsoSilent = options.alsoSilent ?? spec.render?.['also-silent'];
+  const alsoSilentOut = typeof rawAlsoSilent === 'string' && rawAlsoSilent
+    ? path.resolve(root, rawAlsoSilent)
+    : (rawAlsoSilent === true ? path.join(path.dirname(out), path.parse(out).name + '-silent.mp4') : null);
+  const report = { rendered: [], reused: [], output: out, ...(alsoSilentOut ? { alsoSilent: alsoSilentOut } : {}), accepted: false };
+  const staging = path.join(path.dirname(out), `.long-${process.pid}.mp4`), videoFiles = [], silentVideoFiles = [], audioFiles = [];
+  const silentStaging = alsoSilentOut ? path.join(path.dirname(alsoSilentOut), `.long-silent-${process.pid}.mp4`) : null;
+  if (alsoSilentOut) fs.mkdirSync(path.dirname(alsoSilentOut), { recursive: true });
+  const excluded = [file, cache, out, staging, ...(alsoSilentOut ? [alsoSilentOut, silentStaging] : []), ...(spec.audio ? [spec.audio] : []), ...spec.chapters.map(c => c.audio).filter(Boolean)];
   try {
     for (const chapter of spec.chapters) {
       const key = await chapterHash(chapter, spec, excluded), segment = path.join(cache, `${chapter.id}.mp4`), metadata = segment + '.json';
-      if (readJson(metadata)?.hash === key && validVideo(segment, chapter, spec)) {
+      const silentSegment = alsoSilentOut ? path.join(cache, `${chapter.id}.silent.mp4`) : null;
+      const cacheHit = readJson(metadata)?.hash === key && validVideo(segment, chapter, spec) && (!silentSegment || validVideo(silentSegment, chapter, spec));
+      if (cacheHit) {
         console.log(`chapter ${chapter.id}: cached`); report.reused.push(chapter.id);
       } else {
         const temp = path.join(cache, `${chapter.id}.building.mp4`);
+        const silentTemp = silentSegment ? path.join(cache, `${chapter.id}.silent.building.mp4`) : null;
         let succeeded = false;
         for (let attempt = 0; attempt <= retries; attempt++) {
           console.log(`chapter ${chapter.id}: render attempt ${attempt + 1}/${retries + 1}`);
           const argv = [path.join(SCRIPTS, 'render.mjs'), chapter.project, '--size', spec.size, '--fps', String(spec.fps), '--start', String(chapter.start), '--duration', String(chapter.duration), '--out', temp];
-          for (const [key, value] of Object.entries(spec.render || {})) { if (key === 'png') { if (value) argv.push('--png'); } else argv.push(`--${key}`, String(value)); }
+          for (const [key, value] of Object.entries(spec.render || {})) {
+            if (key === 'png' || key === 'hw') { if (value) argv.push(`--${key}`); }
+            else if (key === 'also-silent') continue;
+            else argv.push(`--${key}`, String(value));
+          }
+          if (options.hw === true && !argv.includes('--hw')) argv.push('--hw');
+          if (silentTemp) argv.push('--also-silent', silentTemp);
           try {
             await run(process.execPath, [path.join(SCRIPTS, 'render.mjs'), chapter.project, '--size', spec.size, '--fps', String(spec.fps), '--start', String(chapter.start), '--duration', String(chapter.duration), '--determinism']);
             await run(process.execPath, argv);
             if (!validVideo(temp, chapter, spec)) throw new Error(`${chapter.id}: renderer produced a segment with the wrong video specification`);
-            fs.renameSync(temp, segment); saveJson(metadata, { hash: key, id: chapter.id, duration: chapter.duration });
+            if (silentTemp && !validVideo(silentTemp, chapter, spec)) throw new Error(`${chapter.id}: renderer produced a silent segment with the wrong video specification`);
+            fs.renameSync(temp, segment);
+            if (silentTemp) fs.renameSync(silentTemp, silentSegment);
+            saveJson(metadata, { hash: key, id: chapter.id, duration: chapter.duration });
             succeeded = true; break;
           } catch (e) {
             fs.rmSync(temp, { force: true });
+            if (silentTemp) fs.rmSync(silentTemp, { force: true });
             if (e.interrupted || e.name === 'AbortError' || e.code === 'ABORT_ERR' || e.signal || attempt === retries) throw e;
             console.error(`chapter ${chapter.id}: retry after ${e.message}`);
           }
@@ -174,6 +197,7 @@ export async function buildLong(manifestFile, options = {}) {
         report.rendered.push(chapter.id);
       }
       videoFiles.push(segment);
+      if (silentSegment) silentVideoFiles.push(silentSegment);
       if (chapterAudio) {
         const audioFile = path.join(cache, `${chapter.id}.wav`), audioMeta = audioFile + '.json';
         const audioHash = createHash('sha256').update(JSON.stringify({ duration: chapter.duration, format: 's16le-48000-stereo-v1' }));
@@ -204,6 +228,11 @@ export async function buildLong(manifestFile, options = {}) {
     else ff.push('-an');
     ff.push('-movflags', '+faststart', staging);
     await run('ffmpeg', ff);
+    if (alsoSilentOut && silentStaging) {
+      const silentList = path.join(cache, 'silent-video-concat.txt');
+      fs.writeFileSync(silentList, silentVideoFiles.map(concatQuote).join('\n') + '\n');
+      await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', silentList, '-map', '0:v:0', '-c:v', 'copy', '-an', '-movflags', '+faststart', silentStaging]);
+    }
     // Use the full film clock for QA even when each chapter uses its own local timeline.
     let t0 = 0;
     const timeline = path.join(cache, 'timeline.mjs');
@@ -213,19 +242,23 @@ export async function buildLong(manifestFile, options = {}) {
       await run(process.execPath, [path.join(SCRIPTS, 'inspect.mjs'), 'qa', staging, '--out', path.join(root, 'qa', 'final'), '--expect-size', spec.size, '--expect-fps', String(spec.fps), '--expect-duration', String(spec.duration), '--audio', audioFiles.length || spec.audio ? 'required' : 'none', '--timeline', timeline]);
       report.accepted = true;
     } else console.log('DRAFT ONLY: --skip-qa bypassed acceptance; this output is not ready for delivery.');
-    fs.renameSync(staging, out); saveJson(path.join(cache, 'last-build.json'), { ...report, duration: spec.duration, chapters: shots });
-    console.log(`${out}\n  ${report.rendered.length} chapter(s) rendered, ${report.reused.length} reused; ${report.accepted ? 'technical acceptance passed' : 'DRAFT, acceptance skipped'}`);
+    fs.renameSync(staging, out);
+    if (alsoSilentOut && silentStaging) fs.renameSync(silentStaging, alsoSilentOut);
+    saveJson(path.join(cache, 'last-build.json'), { ...report, duration: spec.duration, chapters: shots });
+    console.log(`${out}${alsoSilentOut ? ' + ' + alsoSilentOut : ''}\n  ${report.rendered.length} chapter(s) rendered, ${report.reused.length} reused; ${report.accepted ? 'technical acceptance passed' : 'DRAFT, acceptance skipped'}`);
     return report;
   } finally {
-    fs.rmSync(staging, { force: true }); fs.rmSync(lock, { force: true });
+    fs.rmSync(staging, { force: true });
+    if (silentStaging) fs.rmSync(silentStaging, { force: true });
+    fs.rmSync(lock, { force: true });
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const { pos, opt } = args(process.argv.slice(2));
   try {
-    if (!pos[0]) throw new Error('usage: build-long.mjs <manifest.json> [--out …] [--cache …] [--retries 1] [--skip-qa]');
-    for (const key of Object.keys(opt)) if (!['out', 'cache', 'retries', 'skip-qa'].includes(key)) throw new Error(`unknown option --${key}`);
-    await buildLong(pos[0], { out: opt.out, cache: opt.cache, retries: opt.retries === undefined ? 1 : +opt.retries, skipQa: !!opt['skip-qa'] });
+    if (!pos[0]) throw new Error('usage: build-long.mjs <manifest.json> [--out …] [--also-silent …] [--hw] [--cache …] [--retries 1] [--skip-qa]');
+    for (const key of Object.keys(opt)) if (!['out', 'also-silent', 'hw', 'cache', 'retries', 'skip-qa'].includes(key)) throw new Error(`unknown option --${key}`);
+    await buildLong(pos[0], { out: opt.out, alsoSilent: opt['also-silent'], hw: !!opt.hw, cache: opt.cache, retries: opt.retries === undefined ? 1 : +opt.retries, skipQa: !!opt['skip-qa'] });
   } catch (e) { console.error(`chapter build failed: ${e.message}`); process.exitCode = 1; }
 }

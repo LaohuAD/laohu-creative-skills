@@ -27,38 +27,112 @@
 //   (--safe: fractions of the frame (0.12) or pixels; auto = 12 % top and bottom on vertical frames, none on landscape)
 //
 // --subframes N blends N samples per frame (motion blur; render time × N). --shutter 0.5 = 180°.
+// --blur-windows A-B,C-D uses --blur-subframes K (default 4) inside those windows and center frames elsewhere.
 // --dpr 2 supersamples (renders 2× and downsizes with lanczos): crisper hairlines / 3D edges, ~3× slower.
 // --grain N adds temporal film grain in ffmpeg (keeps page frames compressible). 0 = none.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { spawn, execFileSync } from 'node:child_process';
 import { loadChromium, launch, serve, resolveTarget, openPage, warnSoftwareGL, parseSize, args, die } from './lib/browser.mjs';
 import { textHook } from './lib/text-hook.mjs';
+
+export function parseBlurWindows(raw) {
+  if (raw === undefined) return [];
+  return String(raw).split(',').map(range => {
+    const match = /^\s*(\d+(?:\.\d*)?|\.\d+)\s*-\s*(\d+(?:\.\d*)?|\.\d+)\s*$/.exec(range);
+    if (!match || !Number.isFinite(+match[2]) || +match[2] < +match[1]) throw new Error('Invalid blur window: ' + range);
+    return [+match[1], +match[2]];
+  });
+}
+
+// Self-contained because Playwright serializes this function into each worker page.
+export async function compositeShutter({frameTime, fps, k, shutter, width, height, mime, subtitles}) {
+  const stage = document.querySelector('#stage');
+  if (!stage || !window.renderScene || !window.renderSubtitle) return null;
+  const gl = document.querySelector('#webgl');
+  const sub = document.querySelector('#subtitles');
+  const stageCtx = sub ? null : stage.getContext('2d');
+  if (!sub && !stageCtx) return null;
+  const buffers = window.__localShutter ??= Array.from({length:2}, () => document.createElement('canvas').getContext('2d'));
+  const [sample, avg] = buffers;
+  for (const ctx of buffers) {
+    if (ctx.canvas.width !== width || ctx.canvas.height !== height) {
+      ctx.canvas.width = width;
+      ctx.canvas.height = height;
+    }
+  }
+  const bg = getComputedStyle(document.querySelector('#stage-root') ?? document.body).backgroundColor;
+  const bodyBg = getComputedStyle(document.body).backgroundColor;
+  for (let j = 0; j < k; j++) {
+    const t = frameTime + shutter * ((j + 0.5) / k - 0.5) / fps;
+    await (window.RENDER_CONTEXT === true ? window.renderScene(t, {frameTime, fps}) : window.renderScene(t));
+    const overlay = document.querySelector('#overlay');
+    if (overlay?.childElementCount || overlay?.textContent.trim()) return null;
+    // Flatten each sample before averaging so transparent stage pixels reveal WebGL.
+    sample.fillStyle = '#fff'; sample.fillRect(0,0,width,height);
+    sample.fillStyle = bodyBg; sample.fillRect(0,0,width,height);
+    sample.fillStyle = bg; sample.fillRect(0,0,width,height);
+    if (gl) sample.drawImage(gl,0,0,width,height);
+    sample.drawImage(stage,0,0,width,height);
+    avg.globalAlpha = 1 / (j + 1);
+    avg.drawImage(sample.canvas,0,0);
+  }
+  avg.globalAlpha = 1;
+  const silentUrl = avg.canvas.toDataURL(mime, 0.96);
+  if (!subtitles) return {silentUrl, mainUrl: null};
+  if (!sub) {
+    stageCtx.save();
+    stageCtx.setTransform(1,0,0,1,0,0);
+    stageCtx.globalAlpha = 1;
+    stageCtx.globalCompositeOperation = 'copy';
+    stageCtx.drawImage(avg.canvas,0,0,stage.width,stage.height);
+    stageCtx.restore();
+  }
+  const visible = await window.renderSubtitle(frameTime);
+  if (visible === false) return {silentUrl, mainUrl: null};
+  if (!sub) avg.clearRect(0,0,width,height);
+  avg.drawImage(sub ?? stage,0,0,width,height);
+  return {silentUrl, mainUrl: avg.canvas.toDataURL(mime, 0.96)};
+}
 
 // Anything that must be undone on failure or interruption (ffmpeg children, temp dirs, output lock).
 const cleanups = [];
 const runCleanups = () => { while (cleanups.length) { try { cleanups.pop()(); } catch {} } };
 const fail = msg => { console.error(msg); runCleanups(); process.exit(1); };
-process.on('exit', runCleanups);
-for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => fail(`interrupted (${sig}); partial output removed`));
-process.on('unhandledRejection', e => fail(`render failed: ${String(e?.message || e).split('\n')[0]}`));
+let opt, target, W, H, FPS, DPR, QUERY, fmt, open, browser, finish;
 
-const { pos, opt } = args(process.argv.slice(2));
-const target = resolveTarget(pos[0]);
-const { w: W, h: H } = parseSize(opt.size);
-const FPS = +(opt.fps || 30);
-const DPR = +(opt.dpr || 1);
-if (!(FPS > 0 && FPS <= 240)) die(`bad --fps ${opt.fps}`);
-if (!(DPR >= 1 && DPR <= 4)) die(`bad --dpr ${opt.dpr} (1–4)`);
-const QUERY = typeof opt.q === 'string' ? opt.q : '';
-const fmt = opt.png ? 'png' : 'jpeg';
+async function main() {
+  process.on('exit', runCleanups);
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => fail(`interrupted (${sig}); partial output removed`));
+  process.on('unhandledRejection', e => fail(`render failed: ${String(e?.message || e).split('\n')[0]}`));
 
-const chromium = await loadChromium(target.root);
-const { server, port } = await serve(target.root);
-const browser = await launch(chromium);
-const open = (query = QUERY, init = null) => openPage(browser, { port, rel: target.rel, w: W, h: H, dpr: DPR, query, init });
-const finish = async code => { await browser.close().catch(() => {}); server.close(); process.exit(code); };
-cleanups.push(() => server.close());
+  const parsed = args(process.argv.slice(2));
+  opt = parsed.opt;
+  target = resolveTarget(parsed.pos[0]);
+  ({ w: W, h: H } = parseSize(opt.size));
+  FPS = +(opt.fps || 30);
+  DPR = +(opt.dpr || 1);
+  if (!(FPS > 0 && FPS <= 240)) die(`bad --fps ${opt.fps}`);
+  if (!(DPR >= 1 && DPR <= 4)) die(`bad --dpr ${opt.dpr} (1–4)`);
+  QUERY = typeof opt.q === 'string' ? opt.q : '';
+  fmt = opt.png ? 'png' : 'jpeg';
+
+  const chromium = await loadChromium(target.root);
+  const { server, port } = await serve(target.root);
+  browser = await launch(chromium);
+  open = (query = QUERY, init = null) => openPage(browser, { port, rel: target.rel, w: W, h: H, dpr: DPR, query, init });
+  finish = async code => { await browser.close().catch(() => {}); server.close(); process.exit(code); };
+  cleanups.push(() => server.close());
+
+  if (opt.poster !== undefined) await poster();
+  else if (opt.directions !== undefined) await directions();
+  else if (opt.still || opt.range) await stills();
+  else if (opt.determinism) await determinism();
+  else if (opt['text-check']) await textCheck();
+  else await video();
+  await finish(0);
+}
 
 async function shoot(page, t, type = fmt, frameTime = t) {
   await page.evaluate(({ t, frameTime, fps }) => window.RENDER_CONTEXT === true
@@ -67,25 +141,27 @@ async function shoot(page, t, type = fmt, frameTime = t) {
   return await page.screenshot({ type, ...(type === 'jpeg' ? { quality: 95 } : {}), clip: { x: 0, y: 0, width: W, height: H } });
 }
 
-// Fast single-pass dual capture: supports both pure #stage canvas (toDataURL) and Hybrid Stage (#overlay DOM/SVG/CSS3D + #subtitles)
-async function shootDual(page, t, type = fmt) {
+// Fast single-pass dual capture: supports both pure #stage canvas (toDataURL) and Hybrid Stage (#webgl + #overlay DOM/SVG/CSS3D + #subtitles).
+// Supports --subframes > 1 by rendering scene motion at sub-sample `t` and locking subtitles/copy at `frameTime` (no subtitle ghosting under tmix).
+async function shootDual(page, t, type = fmt, frameTime = t) {
   const mime = type === 'png' ? 'image/png' : 'image/jpeg';
-  const probe = await page.evaluate(async ({ t, mime }) => {
+  const probe = await page.evaluate(async ({ t, frameTime, fps, dpr, mime }) => {
     const c = document.querySelector('#stage');
     const hasSceneApi = typeof window.renderScene === 'function' && typeof window.renderSubtitle === 'function';
     if (!hasSceneApi) return { mode: 'fallback' };
-    await window.renderScene(t);
+    await (window.RENDER_CONTEXT === true ? window.renderScene(t, { frameTime, fps }) : window.renderScene(t));
     const overlay = document.querySelector('#overlay');
     const hasOverlay = Boolean(overlay && (overlay.childElementCount > 0 || overlay.innerHTML.trim().length > 0));
     const hasSubCanvas = Boolean(document.querySelector('#subtitles'));
-    if (!hasOverlay && !hasSubCanvas && c && typeof c.toDataURL === 'function') {
-      const silentUrl = c.toDataURL(mime, 0.92);
-      const hadSub = Boolean(await window.renderSubtitle(t));
-      const mainUrl = hadSub ? c.toDataURL(mime, 0.92) : null;
+    const hasWebgl = Boolean(document.querySelector('#webgl'));
+    if (!hasOverlay && !hasSubCanvas && !hasWebgl && dpr === 1 && c && typeof c.toDataURL === 'function') {
+      const silentUrl = c.toDataURL(mime, 0.96);
+      const hadSub = Boolean(await window.renderSubtitle(frameTime));
+      const mainUrl = hadSub ? c.toDataURL(mime, 0.96) : null;
       return { mode: 'canvas', silentUrl, mainUrl };
     }
     return { mode: 'hybrid' };
-  }, { t, mime });
+  }, { t, frameTime, fps: FPS, dpr: DPR, mime });
   if (probe.mode === 'canvas') {
     const silentBuf = Buffer.from(probe.silentUrl.slice(probe.silentUrl.indexOf(',') + 1), 'base64');
     const mainBuf = probe.mainUrl ? Buffer.from(probe.mainUrl.slice(probe.mainUrl.indexOf(',') + 1), 'base64') : silentBuf;
@@ -94,21 +170,13 @@ async function shootDual(page, t, type = fmt) {
   if (probe.mode === 'hybrid') {
     const shotOpts = { type, ...(type === 'jpeg' ? { quality: 95 } : {}), clip: { x: 0, y: 0, width: W, height: H } };
     const silentBuf = await page.screenshot(shotOpts);
-    const hadSub = await page.evaluate(t => Boolean(window.renderSubtitle(t)), t);
+    const hadSub = await page.evaluate(ft => Boolean(window.renderSubtitle(ft)), frameTime);
     const mainBuf = hadSub ? await page.screenshot(shotOpts) : silentBuf;
     return { mainBuf, silentBuf };
   }
-  const mainBuf = await shoot(page, t, type, t);
+  const mainBuf = await shoot(page, t, type, frameTime);
   return { mainBuf, silentBuf: mainBuf };
 }
-
-if (opt.poster !== undefined) await poster();
-else if (opt.directions !== undefined) await directions();
-else if (opt.still || opt.range) await stills();
-else if (opt.determinism) await determinism();
-else if (opt['text-check']) await textCheck();
-else await video();
-await finish(0);
 
 // ───────────────────────────── text framing ─────────────────────────────
 function safeZone() {
@@ -332,7 +400,12 @@ async function video() {
   const dur = +(opt.duration || (pageDur ? pageDur - start : NaN));
   await probe.close();
   if (!(dur > 0)) die('window.DUR is missing; set it in the page or pass --duration');
-  const SUB = Math.max(1, +(opt.subframes || 1) | 0);
+  const windows = parseBlurWindows(opt['blur-windows']);
+  const requestedK = Number(opt['blur-subframes'] ?? 4);
+  if (windows.length && (!Number.isFinite(requestedK) || opt['blur-subframes'] === true)) fail('bad --blur-subframes');
+  const K = Math.max(1, Math.min(12, Math.trunc(requestedK)));
+  const inWindow = time => windows.some(([lo, hi]) => time >= lo - 1e-9 && time <= hi + 1e-9);
+  const SUB = windows.length ? 1 : Math.max(1, +(opt.subframes || 1) | 0);
   const SHUTTER = Math.min(1, Math.max(0, +(opt.shutter ?? 0.5)));
   const WK = +(opt.workers || 3);
   if (!(Number.isInteger(WK) && WK >= 1 && WK <= 16)) fail(`bad --workers ${opt.workers} (integer 1–16)`);
@@ -345,7 +418,6 @@ async function video() {
   if (audio && !fs.existsSync(audio)) die(`audio not found: ${audio}`);
   const out = path.resolve(typeof opt.out === 'string' ? opt.out : path.join(target.root, 'out', 'video.mp4'));
   const alsoSilent = typeof opt['also-silent'] === 'string' ? path.resolve(opt['also-silent']) : null;
-  if (alsoSilent && SUB > 1) die('--also-silent requires --subframes 1');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   if (alsoSilent) fs.mkdirSync(path.dirname(alsoSilent), { recursive: true });
   // one writer per output file: a second render to the same --out is refused (stale locks from dead pids are taken over)
@@ -376,7 +448,13 @@ async function video() {
   const codecArgs = USE_HW
     ? ['-c:v', 'h264_videotoolbox', '-q:v', String(Math.max(45, Math.min(80, Math.round(88 - CRF * 1.1))))]
     : ['-c:v', 'libx264', '-preset', PRESET, '-crf', String(CRF)];
-  let done = 0;
+  let done = 0, blurred = 0, fallback = 0;
+  const summary = n => `adaptive blur: ${n}/${TOTAL} frames @ ${K}x shutter=${SHUTTER}`;
+  if (windows.length) {
+    let planned = 0;
+    for (let f = 0; f < TOTAL; f++) if (inWindow(start + f/FPS)) planned++;
+    console.log(summary(planned) + ' (scheduled)');
+  }
   console.log(`rendering ${TOTAL} frames × ${SUB} sample(s) @ ${W}x${H} ${FPS}fps with ${WK} worker(s)${USE_HW ? ' [hw:videotoolbox]' : ''}${alsoSilent ? ' [dual-pass:1]' : ''}…`);
 
   const spawnEncoder = segName => {
@@ -398,13 +476,33 @@ async function video() {
     const encMain = spawnEncoder(`seg_${k}.mp4`);
     const encSilent = alsoSilent ? spawnEncoder(`sil_${k}.mp4`) : null;
     for (let f = a; f < b && !encMain.failed && (!encSilent || !encSilent.failed) && !aborted; f++) {
-      if (encSilent) {
-        const { mainBuf, silentBuf } = await shootDual(page, sampleT(f, 0), fmt);
+      const frameTime = start + f / FPS;
+      if (windows.length && inWindow(frameTime)) {
+        const subtitles = new URLSearchParams(QUERY).get('nosub') !== '1';
+        const result = await page.evaluate(compositeShutter, {frameTime, fps: FPS, k: K, shutter: SHUTTER,
+          width: Math.round(W*DPR), height: Math.round(H*DPR), mime: 'image/' + fmt, subtitles});
+        let mainBuf, silentBuf;
+        if (result) {
+          const decode = url => Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
+          silentBuf = decode(result.silentUrl);
+          mainBuf = result.mainUrl ? decode(result.mainUrl) : silentBuf;
+          blurred++;
+        } else {
+          fallback++;
+          if (encSilent && subtitles) ({mainBuf, silentBuf} = await shootDual(page, frameTime, fmt, frameTime));
+          else silentBuf = mainBuf = await shoot(page, frameTime, fmt, frameTime);
+        }
         if (!encMain.ff.stdin.write(mainBuf)) await Promise.race([new Promise(r => encMain.ff.stdin.once('drain', r)), encMain.closed]);
-        if (!encSilent.ff.stdin.write(silentBuf)) await Promise.race([new Promise(r => encSilent.ff.stdin.once('drain', r)), encSilent.closed]);
+        if (encSilent && !encSilent.ff.stdin.write(silentBuf)) await Promise.race([new Promise(r => encSilent.ff.stdin.once('drain', r)), encSilent.closed]);
+      } else if (encSilent) {
+        for (let j = 0; j < SUB && !encMain.failed && !encMain.exited && !encSilent.failed && !encSilent.exited; j++) {
+          const { mainBuf, silentBuf } = await shootDual(page, sampleT(f, j), fmt, frameTime);
+          if (!encMain.ff.stdin.write(mainBuf)) await Promise.race([new Promise(r => encMain.ff.stdin.once('drain', r)), encMain.closed]);
+          if (!encSilent.ff.stdin.write(silentBuf)) await Promise.race([new Promise(r => encSilent.ff.stdin.once('drain', r)), encSilent.closed]);
+        }
       } else {
         for (let j = 0; j < SUB && !encMain.failed && !encMain.exited; j++) {
-          const buf = await shoot(page, sampleT(f, j), fmt, start + f / FPS);
+          const buf = await shoot(page, sampleT(f, j), fmt, frameTime);
           if (!encMain.ff.stdin.write(buf)) await Promise.race([new Promise(r => encMain.ff.stdin.once('drain', r)), encMain.closed]);
         }
       }
@@ -442,6 +540,9 @@ async function video() {
 
   concatAndPublish('seg_', out, audio);
   if (alsoSilent) concatAndPublish('sil_', alsoSilent, null);
+  if (windows.length) console.log(summary(blurred) + (fallback ? ` (${fallback} center-frame fallbacks)` : ''));
   const secs = (Date.now() - t0) / 1000;
   console.log(`done ${out}${alsoSilent ? ' + ' + alsoSilent : ''}\n  ${TOTAL} frames, ${(TOTAL / FPS).toFixed(2)}s, ${secs.toFixed(1)}s wall (${(secs * 1000 / TOTAL / SUB).toFixed(0)} ms/sample)${audio ? ', audio muxed' : ''}`);
 }
+
+if (process.argv[1] && fs.existsSync(process.argv[1]) && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) await main();

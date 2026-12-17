@@ -1,4 +1,4 @@
 interface:
-  display_name: "laohu-evolution | 老胡能力进化与重构"
-  short_description: "以正向立枝推进能力与双向进化，默认隔离验证防负进化，获明确指示后写回正式文件。"
-  default_prompt: "使用 $laohu-evolution，遵循以正立枝、先除限再归位后增补推进能力与双向进化，默认先在隔离区完成对比实证再落盘。"
+  display_name: "laohu-evolution | 老胡技能开发与自进化"
+  short_description: "从上次进度继续，联动找茬、分析与隔离验证，保护已有能力，按证据决定下一步。"
+  default_prompt: "使用 $laohu-evolution，迭代指定技能。先恢复已知判断与开发进度，完成隔离验证后交付原稿和结论。"

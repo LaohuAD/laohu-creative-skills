@@ -1964,7 +1964,7 @@ def bind_literal_resource_args(argv: list[str]) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("build", "list", "browse", "overview", "search", "get", "describe", "selection", "fulltext", "hash", "catalog",
+    parser.add_argument("command", choices=("index-binding", "build", "list", "browse", "overview", "search", "get", "describe", "selection", "fulltext", "hash", "catalog",
                                               "build-resource-catalog", "resource-overview", "resource-family", "resource-compare",
                                               "resource-category", "resource-search", "resource-get", "resource-fulltext"))
     parser.add_argument("--query", default="")
@@ -2004,6 +2004,12 @@ def main() -> int:
             page = fulltext_page(index, index_path, scope=scope, query=args.query or None,
                                  page_characters=page_characters, cursor=args.cursor)
             print(json.dumps(page, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "index-binding":
+            raw = index_path.read_bytes()
+            source = ("templates/styles/index.json" if STYLE_ROOT == LOCAL_STYLE_ROOT
+                      else "motion-reference-library/styles/index.json")
+            print(json.dumps({"sourcePath": source, "bytes": len(raw), "sha256": sha256(raw)}))
             return 0
         if args.command == "build":
             fail("CURATED_STYLE_INDEX_IS_PINNED: rebuild from reviewed source dispositions; this command cannot regenerate or overwrite index.json")

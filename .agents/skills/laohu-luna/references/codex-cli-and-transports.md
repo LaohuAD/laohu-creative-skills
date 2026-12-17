@@ -38,6 +38,19 @@ bash "$SCRIPT" summary --id "$ID" --text-file "$PWD/.cache/laohu-luna/summary.md
 
 Windows 使用 `{SKILL_DIR}/scripts/laohu-luna.ps1` 及对应参数（`-SpecFile`、`-Id`、`-Transport`、`-ResultFile`、`-TextFile`）；显式启用外部纯文本 API 时传 `--transport diy-openai`（Windows 传 `-Transport diy-openai`）。
 
+- **多切片 CLI 滚动波次并发**：`laohu-luna.sh` 为每个任务包生成唯一 ID（时间戳＋8 位随机串）与独立原子锁 `lock-<id>.json`，原生支持多包并行。处理独立多切片（如 `v02..vNN` 或多模块）时，为每个切片准备独立 `spec-<slice>.json` 并按安全波宽（默认 `3–6`）后台并发 `dispatch`，回收后逐包 `ingest`：
+
+```bash
+# 示例：当前波次 3 个独立切片并发派发与等待回收（每片独立 spec 与 packet ID）
+PIDS=()
+for s in v02 v03 v04; do
+  ID="$(bash "$SCRIPT" new-packet --spec "$PWD/.cache/laohu-luna/spec-$s.json" | awk '/^created:/{print $2}')"
+  bash "$SCRIPT" dispatch --id "$ID" --transport local-worker &
+  PIDS+=("$ID:$!")
+done
+wait
+```
+
 ---
 
 ## 3. Codex 独立 TOML 角色部署（`role-setup.py`）

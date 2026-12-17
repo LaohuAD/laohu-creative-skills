@@ -5,11 +5,12 @@ Deterministic real-scale visual preview board for laohu-cover.
 Generates a 3-panel inspection board for a rendered cover/poster/infographic PNG/JPG:
   - Panel 1: Full image with platform safe-core / obstruction overlay guides
   - Panel 2: True-width 140px mobile feed thumbnail (simulating mobile card scale)
-  - Panel 3: Platform crop check (center 1:1 for 2.35:1 WeChat, 4:3 for 16:9,
-             unobstructed core for 9:16, or 160px luminance check for 3:4 / 4:5)
+  - Panel 3: Platform crop / luminance check (160px luminance for default full-bleed
+             wechat-full / 3:4 / 4:5, center 1:1 only for explicit wechat preset,
+             4:3 for 16:9, or unobstructed core for 9:16)
 
 Usage:
-  python3 preview_check.py --input cover.png --output board.png [--preset auto|wechat|bilibili|douyin|xiaohongshu]
+  python3 preview_check.py --input cover.png --output board.png [--preset auto|wechat-full|wechat|bilibili|douyin|xiaohongshu]
 """
 
 import argparse
@@ -21,7 +22,7 @@ import sys
 def detect_preset(width: int, height: int) -> str:
     ratio = width / float(height)
     if ratio >= 2.0:
-        return "wechat"
+        return "wechat-full"
     if ratio >= 1.4:
         return "bilibili"
     if ratio <= 0.65:
@@ -103,6 +104,10 @@ def build_board(input_path: str, output_path: str, preset: str) -> dict:
         od.rectangle([right_x, int(p1_h * 0.35), p1_w, bot_y], fill=(235, 64, 52, 95))
         draw_dashed_rect(od, (2, 2, right_x, bot_y), (80, 220, 140, 235), width=3)
         guide_note = "9:16 + Bottom 20% & Right Bar"
+    elif chosen == "wechat-full":
+        mx, my = int(p1_w * 0.05), int(p1_h * 0.05)
+        draw_dashed_rect(od, (mx, my, p1_w - mx, p1_h - my), (80, 220, 140, 220), width=2)
+        guide_note = "21:9 / 2.35:1 Full-Bleed + 5% Margin"
     else:
         # 5% breathing margin
         mx, my = int(p1_w * 0.05), int(p1_h * 0.05)
@@ -208,8 +213,8 @@ def main():
     parser.add_argument(
         "--preset",
         default="auto",
-        choices=["auto", "wechat", "bilibili", "douyin", "xiaohongshu"],
-        help="Platform safe-area guide preset (default: auto by aspect ratio)",
+        choices=["auto", "wechat-full", "wechat", "bilibili", "douyin", "xiaohongshu"],
+        help="Platform safe-area guide preset (default: auto; >=2.0 maps to full-bleed wechat-full, use wechat for explicit center 1:1 crop)",
     )
     args = parser.parse_args()
     result = build_board(args.input, args.output, args.preset)

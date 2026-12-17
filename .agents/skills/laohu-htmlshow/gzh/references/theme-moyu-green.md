@@ -746,7 +746,7 @@
     <span style="font-size:11px;color:#9CA3AF;"><span leaf="">{{视频描述}}</span></span>
   </section>
   <section style="border-radius:10px;overflow:hidden;">
-    <!-- 保留原始视频代码不修改 -->
+    <!-- 仅放视频关键帧 <img> 或纯文本占位提示（严禁塞入 <video>/<iframe> 等禁用标签；正式发布时在公众号后台原生插入） -->
   </section>
 </section>
 ```
@@ -903,5 +903,5 @@
 | 注意/警告 | 组件 10a warn-tip / 10c yellow-warning | |
 | 亮点提示 | 组件 10b green-tip / 10d green-info | |
 | `![](图片)` | 组件 12a image | 原图代码保留 |
-| 视频 | 组件 12b video-card | 原视频代码保留 |
+| 音频 / 长视频 | 组件 12b video-card（仅视频关键帧截图或占位）或通用库 2c | 禁 `<video>/<audio>/<iframe>`，交付提示微信后台原生插入 |
 | 文末 | 组件 13a footer-cta（可选）+ 13b brand-card（有素材时） | 署名与 CTA 分别按原文或明确要求保留；不存在时省略 |

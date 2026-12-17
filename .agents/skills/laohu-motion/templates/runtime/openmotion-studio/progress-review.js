@@ -1,3 +1,63 @@
+import {
+  copyText, formatRelativeTime, renderCodeDocument, renderJsonDocument,
+  renderMarkdownDocument, renderPlainTextDocument, renderSrtDocument,
+} from './rich-viewers.js';
+
+export const documentKinds = new Set(['markdown', 'srt', 'json', 'text', 'code']);
+
+function projectPath(value) {
+  if (typeof value !== 'string' || !/^\/(?:project|__scene)\//.test(value)) return null;
+  try {
+    const url = new URL(value, location.origin);
+    const pathname = decodeURIComponent(url.pathname);
+    if (url.origin === location.origin && /^\/(?:project|__scene)\//.test(pathname) &&
+        !pathname.includes('\\') && !pathname.split('/').slice(2).some(part => !part || part.startsWith('.'))) return value;
+  } catch {}
+  return null;
+}
+
+export function asFile(row) {
+  const url = projectPath(row.url || row.href || row.rawUrl);
+  const rawUrl = projectPath(row.rawUrl) || url;
+  const rel = row.rel || (rawUrl && decodeURIComponent(rawUrl.split(/[?#]/, 1)[0].split('/').slice(2).join('/')));
+  const extension = rel?.split('.').pop()?.toLowerCase() || '';
+  let kind = row.kind;
+  if (!['image', 'audio', 'video', 'html', ...documentKinds].includes(kind)) {
+    if (/^(png|jpe?g|webp|gif|avif|svg)$/.test(extension)) kind = 'image';
+    else if (/^(mp4|m4v|mov|webm)$/.test(extension)) kind = 'video';
+    else if (/^(mp3|wav|flac|m4a|aac|ogg|opus)$/.test(extension)) kind = 'audio';
+    else if (/^html?$/.test(extension)) kind = 'html';
+    else if (/^(srt|vtt)$/.test(extension)) kind = 'srt';
+    else if (/^(md|markdown|mdown)$/.test(extension)) kind = 'markdown';
+    else if (extension === 'json') kind = 'json';
+    else if (/^(js|mjs|cjs|css|ts|tsx|jsx|py|sh)$/.test(extension)) kind = 'code';
+    else kind = 'text';
+  }
+  return { ...row, url, rawUrl, rel, kind, extension, name: row.name || row.title || rel || '文件' };
+}
+
+export function reviewPage(url, chapters) {
+  if (!projectPath(url)) return null;
+  if (url.startsWith('/__scene/out/')) return url;
+  if (url === chapters) return url.replace(/^\/project\//, '/__scene/');
+  return null;
+}
+
+export async function readDocument(item, { signal, onJumpTime, getCurrentTime }) {
+  const response = await fetch(item.rawUrl || item.url, { signal, cache: 'no-store' });
+  if (!response.ok) throw Error('文件暂时无法读取');
+  const raw = await response.text();
+  signal.throwIfAborted();
+  const options = { rel: item.rel, title: item.name, baseUrl: item.url, onJumpTime, getCurrentTime };
+  switch (item.kind) {
+    case 'markdown': return renderMarkdownDocument(raw, { ...options, compact: true, showTocByDefault: false });
+    case 'srt': return renderSrtDocument(raw, options);
+    case 'json': return renderJsonDocument(raw, options);
+    case 'code': return renderCodeDocument(raw, options);
+    default: return renderPlainTextDocument(raw, options);
+  }
+}
+
 export async function waitForScene(win, signal) {
   // A module can still be waiting on project fonts after the iframe fires load.
   const deadline = performance.now() + 180_000;
@@ -26,10 +86,13 @@ export function renderScene(win, time, fps) {
 
 // Stage navigation and all evidence share this panel. Its preview owns a
 // separate clock so inspecting a shot never moves the editing playhead.
-export function productionReview({ $, el, action, stamp, sceneUrl, getModel, getCut, getTime, pauseMain }) {
+export function productionReview({ $, el, action, stamp, sceneUrl, getModel, getCut, getTime, pauseMain, seekMain, playExport, overlay }) {
   const panel = $('review'), stages = $('review-stages'), detail = $('review-detail');
   const names = { motion: '分段动画制作' };
-  const labels = {waiting:'待制作', running:'制作中', ready:'已生成', stopped:'待重试', partial:'部分已生成'};
+  const labels = {
+    waiting: '待制作', running: '制作中', ready: '已就绪', stopped: '待重试',
+    partial: '部分完成', review: '待评审', checking: '核验中', rework: '待返工',
+  };
   function directory(menu, label) {
     const box = el('section', undefined, 'review-directory');
     const heading = el('h3', label);
@@ -71,64 +134,85 @@ export function productionReview({ $, el, action, stamp, sceneUrl, getModel, get
     const label = node.querySelector('.work-label');
     if (label) label.textContent = labels[state];
   }
-  function progressView(m,cut) {
+  function progressView(m, cut) {
     const active = c => !cut.edits[c.id]?.hidden && !cut.edits[c.id]?.deleted;
-    const visuals = cut.clips.filter(c=>['animation','video'].includes(c.kind));
-    const unitClips = u => visuals.filter(c=>u.clipIds?.includes(c.id) || c.scene===u.id || c.id===u.clipId);
-    const units = (cut.units || m.units || m.shots).filter(u=>{
+    const visuals = cut.clips.filter(c => c.kind === 'animation' || c.kind === 'video');
+    const unitClips = u => visuals.filter(c => u.clipIds?.includes(c.id) || c.scene === u.id || c.id === u.clipId);
+    const assets = m.workspace?.stageAssets ?? {};
+    const motion = new Map((assets.motion || []).map(row => [row.id, row]));
+    const sourceUnits = cut.units?.length ? cut.units : m.units?.length ? m.units : m.shots || [];
+    const units = sourceUnits.filter(u => {
       const clips = unitClips(u);
       return !clips.length || clips.some(active);
+    }).map(u => {
+      const file = motion.get(u.id);
+      if (!file) return u;
+      const combined = { ...file, ...u };
+      for (const field of ['thumbnail', 'act', 'climate', 'companionUrls', 'rel', 'meta']) {
+        if (file[field] != null) combined[field] = file[field];
+      }
+      return combined;
     });
     const frames = [...m.materials.designFrames];
     for (const f of m.framePlan) {
-      if (!f.file && !frames.some(x=>x.id===f.id) && !['published','confirmed'].includes(f.state)) frames.push(f);
+      if (!frames.some(x => x.id === f.id)) frames.push(f);
     }
-    const rows = {motion:units, cover:frames, ...m.materials.sound, chapters:m.chapterAxis, srt:m.captions,
-      input:m.materials.inputs.filter(a=>a.uses.length).map(a=>({...a,id:a.file}))};
+    const rows = { ...m.materials.sound, motion: units, cover: frames, chapters: m.chapterAxis, srt: m.captions,
+      input: m.materials.inputs.filter(a => a.uses.length).map(a => ({ ...a, id: a.file })) };
     const tasks = [...(m.tasks || [])];
     if (m.editing) {
       const edit = m.editing;
-      const matching = edit.stage==='motion' && units.find(u=>unitClips(u).some(c=>c.id===edit.clip));
-      tasks.push({...edit,item:matching?.id || edit.item,status:'running'});
-      if (edit.mix) tasks.push({stage:'mix',item:'',status:'running'});
+      const matching = edit.stage === 'motion' && units.find(u => unitClips(u).some(c => c.id === edit.clip));
+      tasks.push({ ...edit, item: matching?.id || edit.item, status: 'running' });
+      if (edit.mix) tasks.push({ stage: 'mix', item: '', status: 'running' });
     }
     const work = new Map(), parents = new Map();
+    const failed = value => ['stop', 'stopped', 'failed', 'error'].includes(value);
     for (const stage of m.stages) {
-      const records = new Map(tasks.filter(t=>t.stage===stage.id).map(t=>[t.item,t.status]));
-      const entries = [...(rows[stage.id] || [])];
-      for (const t of tasks.filter(t=>t.stage===stage.id && t.item && t.status!=='finish')) {
-        if (!entries.some(r=>String(r.id)===t.item)) entries.push({id:t.item,title:t.title || t.item, upcoming:true});
+      const id = stage.id;
+      const records = new Map(tasks.filter(t => t.stage === id).map(t => [String(t.item ?? ''), t.status]));
+      const legacy = rows[id] || [];
+      const entries = [...(legacy.length || (id === 'motion' && sourceUnits.length) ? legacy : assets[id] || [])];
+      const extra = linkedItems.get(id);
+      if (extra && !entries.some(row => row.id === extra.id || row.url === extra.url)) entries.push(extra);
+      for (const t of tasks.filter(t => t.stage === id && t.item && (t.status === 'running' || failed(t.status)))) {
+        if (!entries.some(r => String(r.id) === String(t.item))) entries.push({ id: t.item, title: t.title || t.item, upcoming: true });
       }
-      rows[stage.id] = entries;
+      rows[id] = entries;
       const phases = new Map();
       for (const row of entries) {
-        const id = String(row.id);
+        const itemId = String(row.id ?? row.time);
         let generated = !row.upcoming;
-        if (stage.id === 'motion') generated = generated && (m.publishedShots?.includes(id) || Boolean(m.page && !m.draft &&
-          (!row.timeState || row.timeState==='bound') && !row.issues?.length &&
-          (unitClips(row).some(active) || m.shots.some(s=>s.id===id && s.t1>s.t0))));
-        if (stage.id === 'cover') generated = Boolean(row.file && (m.projectPhase === 'explore' || m.implementationFrames.some(f=>f.id===row.id && f.time===row.time)));
-        const task = records.get(id);
-        phases.set(id,task==='running' || !task && row.state==='running' ? 'running' : task==='stop' ? 'stopped' : generated ? 'ready' : 'waiting');
+        if (id === 'motion' && !row.url) generated = generated && (m.publishedShots?.includes(itemId) ||
+          Boolean(m.page && !m.draft && (!row.timeState || row.timeState === 'bound') && !row.issues?.length &&
+            (unitClips(row).some(active) || (m.shots || []).some(s => s.id === itemId && s.t1 > s.t0))));
+        if (id === 'cover' && frames.length) generated = Boolean(row.file && (m.projectPhase === 'explore' ||
+          m.implementationFrames.some(f => f.id === row.id && f.time === row.time)));
+        const task = records.get(itemId);
+        phases.set(itemId, task === 'running' || !task && row.state === 'running' ? 'running' :
+          failed(task) ? 'stopped' : generated ? 'ready' : 'waiting');
       }
-      work.set(stage.id,phases);
+      work.set(id, phases);
       const states = [...phases.values()], top = records.get('');
-      const native = m.executionStages?.[stage.id];
-      const generated = states.length ? states.every(v=>v==='ready') : Boolean(stage.href || stage.state==='ready');
-      let state = generated ? 'ready' : states.includes('ready') ? 'partial' : 'waiting';
-      if (top==='stop' || native==='failed' || states.includes('stopped')) state='stopped';
-      if (native==='running' || top==='running' || states.includes('running')) state='running';
-      parents.set(stage.id,state);
+      const native = m.executionStages?.[id];
+      let state = labels[stage.state] ? stage.state : 'waiting';
+      if (native === 'running' || top === 'running' || states.includes('running')) state = 'running';
+      else if (failed(top) || failed(native) || states.includes('stopped')) state = 'stopped';
+      parents.set(id, state);
     }
-    return {rows,work,parents,unitClips,active};
+    return { rows, work, parents, unitClips, active };
   }
   const range = (a, b) => Number.isFinite(a) && Number.isFinite(b) ? stamp(a) + ' – ' + stamp(b) : '时码待对齐';
-  const chosen = new Map();
-  let renderedModelRevision, renderedCutRevision;
-  let stageId, resourceKey, dispose = () => {};
+  const chosen = new Map(), linkedItems = new Map();
+  let stageId, resourceKey, dispose = () => {}, disposeComparison = () => {};
   let pauseSegment;
   let comparisonMode, wipePosition = 50;
-  function clearMedia() { dispose(); dispose = () => {}; pauseSegment = undefined; }
+  function clearMedia() {
+    dispose();
+    dispose = () => {};
+    pauseSegment = undefined;
+    syncDocument = undefined;
+  }
   function scenePlayer(host, item, m, cut) {
     if (m.sceneInputError) {
       host.append(el('p', m.sceneInputError, 'review-note'));
@@ -292,290 +376,485 @@ export function productionReview({ $, el, action, stamp, sceneUrl, getModel, get
     }
     layout();
   }
-  function showFile(host, item, textReady) {
-    const path = item.url, ext = path.split('?')[0].split('.').pop().toLowerCase();
-    let node;
-    if (/^(png|jpg|jpeg|webp|gif|avif|svg)$/.test(ext)) {
-      node = el('img'); node.alt = item.name;
-    } else if (/^(mp4|webm|mov|mp3|m4a|ogg|wav|aac|flac)$/.test(ext)) {
-      node = el(/^(mp4|webm|mov)$/.test(ext) ? 'video' : 'audio');
-      node.onplay = pauseMain;
-      node.controls = true; if (Number.isFinite(item.db)) node.volume = Math.min(1,10**(item.db/20)); node.preload = 'metadata';
-      dispose = () => { node.pause(); node.removeAttribute('src'); node.load(); };
-    } else if (ext === 'html' && item.url === getModel().chapters) {
-      node = el('iframe'); node.title = '章节播放器';
-      // Chapter pages are generated by this project and require its scene runtime.
-      node.setAttribute('sandbox', 'allow-scripts allow-same-origin');
-      node.src = '/__scene/' + path.slice('/project/'.length);
-      node.onload = () => {
-        node.contentDocument?.addEventListener('play', pauseMain, true);
-      };
-      host.append(node); return;
-    } else {
-      const pre = el('pre', '正在读取…'), controller = new AbortController();
-      host.append(pre);
-      dispose = () => controller.abort();
-      fetch(path, { signal: controller.signal }).then(async r => {
-        if (!r.ok) throw Error('成果暂时无法读取');
-        const raw = await r.text();
-        if (ext === 'json') pre.textContent = JSON.stringify(JSON.parse(raw), null, 2);
-        else pre.textContent = raw;
-        textReady?.();
-      }).catch(e => { if (!controller.signal.aborted) pre.textContent = e.message; });
-      return;
-    }
-    node.onerror = () => { if (node.isConnected) host.append(el('p', '当前成果无法载入')); };
-    node.src = path; host.append(node);
+  function openImage(resource, files, triggerEl) {
+    const images = files.filter(file => file.kind === 'image');
+    const index = images.findIndex(img => img.url === resource.url);
+    overlay.openLightbox(index < 0 ? [resource] : images, Math.max(index, 0), { triggerEl });
   }
-  function render(restoreScroll = 0) {
-    const menuScroll = menu.scrollTop;
-    const previousStage = menu.dataset.stageId;
-    const stageScroll = stages.scrollTop;
-    list.box.hidden = true;
-    menu.replaceChildren();
-    clearMedia();
-    const m = getModel(), cut = getCut();
-    renderedModelRevision = m.revision; renderedCutRevision = cut.revision;
-    const view = progressView(m,cut);
-    const {unitClips,active} = view;
-    const units = view.rows.motion;
-    const stage = m.stages.find(s => s.id === stageId) || m.stages[0];
-    if (!stage) { detail.textContent = '尚未登记制作步骤'; return; }
-    stageId = stage.id;
-    if (stage.id !== 'cover') panel.classList.remove('comparison-large');
-    stages.replaceChildren();
-    for (const [i, s] of m.stages.entries()) {
-      const b = action('', () => {
-        if (stageId === s.id) return;
-        stageId = s.id;
-        resourceKey = '';
-        render();
-        stages.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
-      });
-      b.dataset.stage = s.id; b.setAttribute('aria-current', String(s.id === stage.id));
-      const marker = el('span', String(i + 1).padStart(2, '0'), 'step-marker');
-      const title = el('span', names[s.id] || s.name);
-      b.append(marker, title, indicator()); stages.append(b);
-    }
-    stageDirectory.filter();
-    stages.scrollTop = stageScroll;
-    detail.replaceChildren();
-    detail.scrollTop = 0;
-    const header = el('div', undefined, 'review-heading');
-    header.append(el('h3', names[stage.id] || stage.name), el('span', '', 'work-label'));
-    const content = el('div', undefined, 'review-content');
-    const preview = el('article', undefined, 'review-item-detail');
-    preview.setAttribute('aria-label', '所选内容');
-    content.append(preview);
-    detail.append(header, content);
-    const resources = [];
-    function file(name, url, note) {
-      if ((url?.startsWith('/project/') || url?.startsWith('/__scene/')) && !resources.some(r => r.url === url))
-        resources.push({ name, url, note, key: url });
-    }
-    function live(name, from, to) {
-      if (m.page && Number.isFinite(from) && to > from)
-        resources.push({ name, from, to, onCanvas: stage.id === 'motion', key: 'live-' + from + '-' + to });
-    }
-    function picker(items, describe = () => ({})) {
-      items = view.rows[stage.id] || items;
-      if (!items.length) return;
-      const entries = items.map(row => {
-        const info = row.upcoming ? {} : describe(row);
-        return {
-          row, id: String(row.id ?? row.time), name: row.title || row.name,
-          start: row.t0 ?? row.time, end: row.t1, number: row.number, ...info,
-        };
-      });
-      const sortTime = e => Number.isFinite(e.start) ? e.start : Infinity;
-      entries.sort((a,b) => sortTime(a) - sortTime(b) || (a.number ?? 0) - (b.number ?? 0));
-      const selected = entries.find(e => e.id === chosen.get(stage.id)) || entries[0];
-      chosen.set(stage.id, selected.id);
-      const sameStage = previousStage === stage.id;
-      menu.dataset.stageId = stage.id;
-      const title = (names[stage.id] || stage.name)+'条目';
-      menu.setAttribute('aria-label', title);
-      list.heading.textContent = title+' · '+entries.length;
-      list.search.placeholder = '搜索'+title;
-      list.search.setAttribute('aria-label',list.search.placeholder);
-      if (!sameStage) list.search.value = '';
-      list.box.hidden = false;
-      for (const [index, entry] of entries.entries()) {
-        const button = action('', () => {
-          if (chosen.get(stage.id) === entry.id) return;
-          chosen.set(stage.id, entry.id); resourceKey = '';
-          render();
-          menu.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
-        });
-        button.dataset.item = entry.id;
-        button.dataset.search = [entry.id, entry.row.text, entry.row.name].filter(Boolean).join(' ');
-        button.setAttribute('aria-current', String(entry === selected));
-        const titleText = stage.id === 'cover' ? '第 '+(index+1)+' 帧' + (entry.name ? ' · '+entry.name : '') : entry.name;
-        const title = el('span', titleText, 'review-item-name');
-        const body = el('span', undefined, 'review-item-copy');
-        if (Number.isInteger(entry.number)) title.prepend(el('b', String(entry.number).padStart(2,'0'), 'review-item-number'));
-        body.append(title);
-        const timeText = Number.isFinite(entry.end) ? range(entry.start, entry.end)
-          : Number.isFinite(entry.start) ? stamp(entry.start) : '';
-        if (timeText || entry.info) body.append(el('small', [timeText,entry.info].filter(Boolean).join(' · ')));
-        if (entry.thumbnail) {
-          const image = el('img'); image.alt = ''; image.loading = 'lazy'; image.src = entry.thumbnail; button.append(image);
-        }
-        button.append(body,indicator());
-        menu.append(button);
+
+  function showFile(host, item, textReady) {
+    const path = item.rawUrl || item.url;
+    if (item.kind === 'image') {
+      const zoom = action('', () => openImage(item, galleryImages, zoom));
+      zoom.className = 'review-image-wrap';
+      zoom.classList.toggle('is-checker', Boolean(item.hasAlphaHint));
+      zoom.setAttribute('aria-label', '放大灯箱 · ' + item.name);
+      const image = el('img');
+      image.alt = item.name;
+      image.src = path;
+      image.onerror = () => { zoom.replaceChildren(el('span', '当前图片无法载入', 'rv-notice')); };
+      zoom.append(image);
+      host.append(zoom);
+    } else if (item.kind === 'audio' || item.kind === 'video') {
+      const node = el(item.kind);
+      node.onplay = pauseMain;
+      node.controls = true;
+      node.playsInline = true;
+      node.preload = 'metadata';
+      if (Number.isFinite(item.db)) node.volume = Math.min(1, 10 ** (item.db / 20));
+      node.src = path;
+      host.append(node);
+      if (item.sampleTimes?.length) {
+        const jumps = el('div', undefined, 'sfx-jump-row');
+        jumps.append(el('span', '落点跳转'));
+        for (const t of item.sampleTimes) jumps.append(action(stamp(t), () => seekMain(t)));
+        host.append(jumps);
       }
-      menu.onkeydown = e => {
-        const current = e.target.closest('button');
-        if (!current || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-        const visible = Array.from(menu.children).filter(button => !button.hidden);
-        const from = visible.indexOf(current);
-        let next;
-        if (e.key === 'ArrowDown') next = visible[from+1];
-        else if (e.key === 'ArrowUp') next = visible[from-1];
-        else if (e.key === 'Home') next = visible[0];
-        else if (e.key === 'End') next = visible.at(-1);
-        else return;
-        e.preventDefault();
-        next?.focus();
+      dispose = () => {
+        node.pause();
+        node.removeAttribute('src');
+        node.load();
       };
-      list.filter();
-      menu.scrollTop = sameStage ? menuScroll : 0;
-      if (selected.row.upcoming) {
-        const note = el('p','','review-note');
-        note.dataset.awaitingResult = selected.id;
-        preview.append(el('h4',selected.name),note);
+    } else if (item.kind === 'html') {
+      const url = reviewPage(item.url, getModel().chapters);
+      if (!url) {
+        host.append(el('p', '此页面不支持工作台内嵌预览。', 'rv-notice'));
         return;
       }
-      return selected.row;
-    }
-    let prose = '', note = stage.note, sub = '';
-    if (stage.id === 'motion') {
-      preview.classList.add('segment-detail');
-      const u = picker(units, row => {
-        const uses = unitClips(row).filter(active);
-        const primary = uses.find(c=>c.id===row.clipId) || uses.find(c=>c.scene===row.id) || uses[0];
-        return {number:primary?.number, thumbnail:primary?.thumbnail && sceneUrl(primary.thumbnail),
-          info:row.timeState==='planned' ? '计划' : row.timeState==='waiting' ? '待对齐' : ''};
-      });
-      if (u) {
-        const fs = m.materials.designFrames.filter(f => u.directorText ? f.unitId === u.id || f.id === u.reuseFrameId : f.time >= u.t0 && f.time < u.t1);
-        const seg = m.segments.find(v => u.directorText ? v.id === u.id : v.t0 === u.t0 && v.t1 === u.t1);
-        sub = u.title;
-        const badges = [range(u.t0, u.t1), seg?.state === 'checked' ? '✓ 整段已核验' : '整段待核验'];
-        if (u.timeState && u.timeState !== 'bound') badges.push(u.timeState === 'planned' ? '计划时码' : '时码待对齐');
-        note = badges.join('　·　');
-        prose = [...new Set([u.description, u.directorText, ...(u.issues || []), !fs.some(f => f.file || f.artifacts?.length) && (u.frameReason || '关键设计帧待发布')].filter(Boolean))].join('\n\n');
-        if ((!u.timeState || u.timeState === 'bound') && !m.draft) live('本段回放', u.t0, u.t1);
-        for (const f of fs) file('关键设计帧 · '+f.title, f.file);
-        file('整段核验记录', seg?.proof);
-        for (const f of fs) if (!f.file && !f.artifacts?.length) prose += '\n计划帧　' + f.title + '　' + stamp(f.time);
-      }
-    } else if (stage.id === 'cover') {
-      const f = picker(m.materials.designFrames, x => ({
-        thumbnail:x.file,
-        info:m.projectPhase === 'explore' ? !x.file ? '待发布' : m.directionConfirmationRecorded ? '已记录方向确认' : '设计帧已发布'
-          : m.implementationFrames.some(y=>y.id===x.id && y.time===x.time) ? '' : '待实现',
-      }));
-      if (f) {
-        const matched = m.implementationFrames.find(x=>x.id===f.id && x.time===f.time);
-        preview.append(el('h4',f.title), el('p', stamp(f.time) + '　·　' +
-          ({cover:'Cover 设计图',code:'程序设计图',reference:'对标参考图'}[f.source] || '设计参考'), 'review-note'));
-        if (f.file) compareFrames(preview,f,matched,m,cut);
-        else preview.append(el('p','等待设计帧生成','review-note'));
-        note = m.projectPhase === 'explore' ? m.directionConfirmationRecorded ? '方向确认已记录 · 等候全片资料' : '方向探索 · 等候用户确认' : '';
-      }
-      for (const sample of m.directionSamples ?? []) file('播放方向样片 · '+range(sample.t0,sample.t1), sample.href, sample.title);
-    } else if (stage.id === 'music' || stage.id === 'sfx' || stage.id === 'voice' && (view.rows.voice.length || cut.clips.some(c=>c.kind==='voice'))) {
-      const c = picker(m.materials.sound[stage.id]);
-      if (c) { sub = stage.name + ' ' + String(c.number).padStart(2,'0') + ' · ' + c.title;
-        note = range(c.t0,c.t1); file('试听已处理片段',c.href); if (resources.length) resources[0].db=c.db; }
-    } else if (stage.id === 'chapters') {
-      const c = picker(m.chapterAxis);
-      if(c) { sub=c.title; note=range(c.t0,c.t1)+(c.bound ? '　·　成片时钟' : '　·　SRT 规划'); if(c.bound && !m.draft) live('章节回放',c.t0,c.t1); }
-    } else if (stage.id === 'srt' && view.rows.srt.length) {
-      const cue = picker(m.captions, x => ({name:x.text.split('\n')[0], number:Number(x.id)}));
-      if (cue) {
-        sub = '字幕 ' + cue.id;
-        note = range(cue.t0, cue.t1);
-        preview.append(el('blockquote', cue.text, 'review-cue'));
-        if (!m.draft) live('回放这句字幕',cue.t0,cue.t1);
-        file('完整 SRT', stage.href);
-      }
-    } else if (stage.id === 'input') {
-      const inputs = m.materials.inputs.filter(a=>a.uses.length).map(a=>({...a,id:a.file}));
-      const a = picker(inputs, x => {
-        const times = cut.clips.filter(c=>x.uses.includes(c.id)).map(c=>c.t0+(cut.edits[c.id]?.offset||0));
-        return {start: times.length ? Math.min(...times) : undefined, info:'调用 '+x.uses.length+' 次'};
-      });
-      if (a) { file(a.name,a.href); note='用于 '+a.uses.map(id=>{const c=cut.clips.find(x=>x.id===id);return c ? c.title : id;}).join('、'); }
+      const frame = el('iframe', undefined, 'review-html-frame');
+      frame.title = item.name;
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      frame.onload = () => frame.contentDocument?.addEventListener('play', pauseMain, true);
+      frame.src = url;
+      host.append(frame);
+      dispose = () => { frame.onload = null; frame.remove(); };
     } else {
-      if (view.rows[stage.id].length) picker(view.rows[stage.id]);
-      if (stage.id === 'export' && m.finalReviewAudio) file('预听本版最终混音', m.finalReviewAudio);
-      file('查看成果', stage.href);
-      if (stage.id === 'mix' && cut.mixEdited) note = '已按片段修改重新混音，本版响度待复核。';
+      const pending = el('p', '正在读取…', 'rv-loading');
+      const controller = new AbortController();
+      host.append(pending);
+      dispose = () => controller.abort();
+      void readDocument(item, { signal: controller.signal, onJumpTime: seekMain, getCurrentTime: getTime })
+        .then(rendered => {
+          if (controller.signal.aborted) return;
+          host.replaceChildren(rendered.element);
+          syncDocument = rendered.syncActive;
+          textReady();
+        }).catch(() => {
+          if (!controller.signal.aborted) pending.textContent = '成果暂时无法读取。';
+        });
     }
-    paintProgress(view,m);
-    if (sub) header.firstElementChild.textContent = sub;
-    if (note) preview.append(el('p', note, 'review-note'));
-    if (resources.length) {
-      const tabs = el('div', undefined, 'resource-tabs'), media = el('div', undefined, 'review-media'), caption = el('p');
-      const show = r => {
-        clearMedia(); resourceKey = r.key;
-        for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.key === r.key));
-        media.classList.remove('segment-player');
-        media.replaceChildren(); caption.textContent = r.note || ''; caption.hidden = !r.note;
-        if (r.url) {
-          const top = restoreScroll;
-          showFile(media, r, () => { if (top && !preview.scrollTop) preview.scrollTop = top; });
-        } else scenePlayer(media, r, m, cut);
-      };
-      for (const r of resources) {
-        const b = action(r.name, () => { if (resourceKey !== r.key) show(r); }); b.dataset.key = r.key; tabs.append(b);
+  }
+
+  function stageReport(report) {
+    if (!report) return null;
+    const { message, completed, next, waitingFor, done, total, updatedAt } = report;
+    const groups = [['已完成', completed, 'ready'], ['接下来', next, 'partial'], ['待确认', waitingFor, 'running']];
+    const progress = [done, total].some(Number.isFinite) ? [done ?? 0, total].filter(Number.isFinite).join(' / ') : '';
+    if (!message && !progress && !updatedAt && !groups.some(([, items]) => items?.length)) return null;
+    const card = el('details', undefined, 'stage-report-card');
+    card.open = groups.reduce((count, [, items]) => count + (items?.length || 0), 0) <= 3 && (message?.length || 0) < 150;
+    const summary = el('summary', '阶段报告');
+    const meta = [progress, updatedAt && formatRelativeTime(Date.parse(updatedAt))].filter(Boolean).join(' · ');
+    if (meta) summary.append(el('span', meta));
+    card.append(summary);
+    if (message) card.append(el('p', message));
+    for (const [label, items, state] of groups) {
+      if (!items?.length) continue;
+      const section = el('div', undefined, 'stage-report-group');
+      section.dataset.workState = state;
+      const entries = el('ul');
+      for (const value of items) entries.append(el('li', value));
+      section.append(el('strong', label), entries);
+      card.append(section);
+    }
+    return card;
+  }
+
+  let stageMenuKey, itemMenuKey, detailKey, reportKey;
+  let syncDocument, restoreDetailScroll, reportOpen, galleryImages = [], suspended = false;
+  const groups = el('div', undefined, 'group-pills');
+  groups.setAttribute('aria-label', '画面分组');
+  list.search.after(groups);
+  groups.hidden = true;
+  let coverGroup = '';
+  const coverGroups = new Map([
+    ['先导黄金帧', '先导黄金帧'], ['资产总览图', '总览图'], ['主视觉生图', '主视觉图'],
+    ['分层透明组件', '分层与抠像'], ['透明抠像素材', '分层与抠像'], ['虚拟主讲人序列帧', '角色序列帧'],
+  ]);
+
+  function replaceMenu(nav, buttons) {
+    const scroll = nav.scrollTop;
+    const focused = nav.contains(document.activeElement) && document.activeElement;
+    const key = focused?.dataset?.stage ?? focused?.dataset?.item;
+    nav.replaceChildren(...buttons);
+    if (key) [...nav.children].find(b => (b.dataset.stage ?? b.dataset.item) === key)?.focus({ preventScroll: true });
+    nav.scrollTop = scroll;
+  }
+
+  function update() {
+    const m = getModel(), cut = getCut(), view = progressView(m, cut);
+    const stage = m.stages.find(s => s.id === stageId) || m.stages[0];
+    if (!stage) return;
+    stageId = stage.id;
+    if (stageId !== 'cover') panel.classList.remove('comparison-large');
+    const workspaceFiles = m.workspace?.stageAssets?.[stageId] || [];
+    const isComparison = stageId === 'cover' && (m.materials.designFrames.length || m.framePlan.length);
+    const isCues = stageId === 'srt' && m.captions.length;
+    const namesForGroups = [...new Set(workspaceFiles.filter(row => row.kind === 'image').map(row => coverGroups.get(row.group) || row.group).filter(Boolean))];
+    groups.hidden = stageId !== 'cover' || isComparison || namesForGroups.length < 2;
+    if (!groups.hidden) {
+      if (coverGroup && !namesForGroups.includes(coverGroup)) coverGroup = '';
+      const key = JSON.stringify([coverGroup, namesForGroups]);
+      if (groups.dataset.key !== key) {
+        groups.dataset.key = key;
+        groups.replaceChildren(...['', ...namesForGroups].map(group => {
+          const button = action(coverGroups.get(group) || group || '全部', () => {
+            coverGroup = group;
+            update();
+            [...groups.children].find(node => node.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });
+          });
+          button.setAttribute('aria-pressed', String(group === coverGroup));
+          return button;
+        }));
       }
-      tabs.hidden = resources.length === 1;
-      preview.append(tabs, media, caption);
-      show(resources.find(r => r.key === resourceKey) || resources[0]);
     }
-    if (prose) preview.append(el('p',prose.trim(),'review-prose'));
-    preview.scrollTop = restoreScroll;
-    restoreScroll = 0;
-  }
-  function update() { render(detail.querySelector('.review-item-detail')?.scrollTop || 0); }
-  function paintProgress(view,m) {
-    const done = [...view.parents.values()].filter(s=>s==='ready').length;
-    completion.textContent = done+' / '+m.stages.length+' 已生成';
-    for (const b of stages.children) paint(b,view.parents.get(b.dataset.stage));
+    const entries = view.rows[stageId].map(row => {
+      const id = String(row.id ?? row.time);
+      const uses = stageId === 'motion' ? view.unitClips(row).filter(view.active) : [];
+      const primary = uses.find(c => c.id === row.clipId) || uses.find(c => c.scene === row.id) || uses[0];
+      const name = isCues && row.text ? row.text.split('\n')[0] : row.title || row.name || id;
+      const start = row.t0 ?? row.time;
+      const timeText = Number.isFinite(row.t1) ? range(start, row.t1) : Number.isFinite(start) ? stamp(start) : '';
+      const info = [timeText, row.group, row.uses?.length ? '调用 ' + row.uses.length + ' 次' : row.badge,
+        row.timeState === 'planned' ? '计划' : row.timeState === 'waiting' ? '待对齐' : null].filter(Boolean).join(' · ');
+      const thumbnail = row.thumbnail || (primary?.thumbnail && sceneUrl(primary.thumbnail)) ||
+        (isComparison ? row.file : row.kind === 'image' ? row.url : null);
+      return { id, row, name, start, info, thumbnail, number: primary?.number ?? row.number ?? (isCues ? Number(id) : undefined) };
+    }).sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity) || (a.number ?? 0) - (b.number ?? 0));
+    const filtered = groups.hidden || !coverGroup ? entries : entries.filter(entry => (coverGroups.get(entry.row.group) || entry.row.group) === coverGroup);
+    const selected = filtered.find(entry => entry.id === chosen.get(stageId)) || filtered[0];
+    if (selected) chosen.set(stageId, selected.id);
+    const stageRows = m.stages.map((s, index) => ({
+      id: s.id, title: names[s.id] || s.name, number: index + 1, count: view.rows[s.id].length,
+    }));
+    const stageSignature = JSON.stringify([stageId, stageRows]);
+    if (stageMenuKey !== stageSignature) {
+      stageMenuKey = stageSignature;
+      replaceMenu(stages, stageRows.map(s => {
+        const button = action('', () => {
+          if (stageId === s.id) return;
+          stageId = s.id;
+          update();
+          stages.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+        });
+        button.dataset.stage = s.id;
+        button.setAttribute('aria-current', String(s.id === stageId));
+        const title = el('span', s.title, 'step-title');
+        title.title = s.title;
+        button.append(el('span', String(s.number).padStart(2, '0'), 'step-marker'), title);
+        if (s.count) button.append(el('span', String(s.count), 'step-badge'));
+        button.append(indicator());
+        return button;
+      }));
+    }
+    stageDirectory.filter();
+    const sameStage = menu.dataset.stageId === stageId;
+    if (!sameStage) {
+      menu.dataset.stageId = stageId;
+      list.search.value = '';
+      menu.scrollTop = 0;
+    }
+    list.box.hidden = !entries.length;
+    const itemsTitle = (names[stageId] || stage.name) + '条目';
+    list.heading.textContent = itemsTitle + ' · ' + entries.length;
+    list.search.placeholder = '搜索' + itemsTitle;
+    list.search.setAttribute('aria-label', list.search.placeholder);
+    menu.setAttribute('aria-label', itemsTitle);
+    const itemSignature = JSON.stringify([stageId, selected?.id, filtered.map(({ id, name, info, number, thumbnail, row }) =>
+      [id, name, info, number, thumbnail, row.rel, row.text, row.hasAlphaHint])]);
+    if (itemMenuKey !== itemSignature) {
+      itemMenuKey = itemSignature;
+      replaceMenu(menu, filtered.map(entry => {
+        const button = action('', () => {
+          if (chosen.get(stageId) === entry.id) return;
+          chosen.set(stageId, entry.id);
+          update();
+          menu.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+        });
+        button.dataset.item = entry.id;
+        button.dataset.search = [entry.id, entry.row.text, entry.row.rel, entry.row.group].filter(Boolean).join(' ');
+        button.setAttribute('aria-current', String(entry === selected));
+        const title = el('span', entry.name, 'review-item-name');
+        title.title = entry.name;
+        if (Number.isInteger(entry.number)) title.prepend(el('b', String(entry.number).padStart(2, '0'), 'review-item-number'));
+        const body = el('span', undefined, 'review-item-copy');
+        body.append(title);
+        if (entry.info) body.append(el('small', entry.info));
+        if (entry.thumbnail) {
+          const image = el('img');
+          image.alt = '';
+          image.loading = 'lazy';
+          image.src = entry.thumbnail;
+          image.classList.toggle('is-checker', Boolean(entry.row.hasAlphaHint));
+          button.append(image);
+        }
+        button.append(body, indicator());
+        return button;
+      }));
+    }
+    list.filter();
+
+    const row = selected?.row;
+    const stageMessage = m.stageReports?.[stageId]?.message;
+    const stageNote = stageMessage && stage.note?.endsWith(stageMessage)
+      ? stage.note.slice(0, -stageMessage.length).replace(/ · $/, '') : stage.note;
+    const resources = [];
+    function file(name, spec, note) {
+      const r = asFile(typeof spec === 'string' ? { url: spec } : spec || {});
+      if (!r.url || resources.some(resource => resource.url === r.url)) return;
+      resources.push({ ...r, name: name || r.name, note: note || r.meta, key: r.url });
+    }
+    function live(name, from, to) {
+      if (m.page && !m.draft && Number.isFinite(from) && to > from)
+        resources.push({ name, from, to, onCanvas: stageId === 'motion', key: 'live-' + from + '-' + to });
+    }
+    let heading = selected?.name || names[stageId] || stage.name;
+    let note = row?.meta || stageNote, prose, comparison;
+    if (!row?.upcoming) {
+      if (stageId === 'motion' && row) {
+        const proofFrames = m.materials.designFrames.filter(f => row.directorText
+          ? f.unitId === row.id || f.id === row.reuseFrameId : f.time >= row.t0 && f.time < row.t1);
+        const segment = m.segments.find(s => row.directorText ? s.id === row.id : s.t0 === row.t0 && s.t1 === row.t1);
+        note = [row.act, row.climate, range(row.t0, row.t1), segment?.state === 'checked' ? '整段已核验' : row.meta,
+          row.timeState === 'planned' ? '计划时码' : row.timeState === 'waiting' ? '时码待对齐' : ''].filter(Boolean).join(' · ');
+        if (!row.timeState || row.timeState === 'bound') live('本段回放', row.t0, row.t1);
+        for (const f of proofFrames) file('关键设计帧 · ' + f.title, f.file);
+        file('整段核验记录', segment?.proof);
+        prose = [...new Set([row.description, row.directorText, ...(row.issues || []),
+          !proofFrames.some(f => f.file || f.artifacts?.length) && row.frameReason].filter(Boolean))].join('\n\n');
+        for (const f of proofFrames) if (!f.file && !f.artifacts?.length)
+          prose += '\n计划帧　' + f.title + '　' + stamp(f.time);
+      } else if (isComparison && row) {
+        comparison = { design: row, implementation: m.implementationFrames.find(f => f.id === row.id && f.time === row.time) };
+        note = [Number.isFinite(row.time) && stamp(row.time), m.projectPhase === 'explore' &&
+          (m.directionConfirmationRecorded ? '方向确认已记录' : '方向探索 · 等候用户确认')].filter(Boolean).join(' · ');
+        for (const sample of m.directionSamples ?? []) file('播放方向样片 · ' + range(sample.t0, sample.t1), sample.href, sample.title);
+      } else if (isCues && row?.text) {
+        heading = '字幕 ' + row.id;
+        note = range(row.t0, row.t1);
+        const srt = asFile({ url: m.subtitles || stage.href });
+        const full = srt.url ? workspaceFiles.find(f => f.url === srt.url) || srt :
+          workspaceFiles.find(f => f.kind === 'srt' && f.isCurrent) || workspaceFiles.find(f => f.kind === 'srt');
+        file('完整 SRT', full);
+        for (const json of workspaceFiles.filter(f => f.kind === 'json')) file(json.name, json);
+        live('回放这句字幕', row.t0, row.t1);
+      } else if (stageId === 'chapters' && row) {
+        note = range(row.t0, row.t1) + (row.bound ? ' · 成片时钟' : ' · SRT 规划');
+        if (row.bound) live('章节回放', row.t0, row.t1);
+        file('章节播放器', m.chapters);
+      } else if (row?.uses?.length) {
+        note = '用于 ' + row.uses.map(id => cut.clips.find(c => c.id === id)?.title || id).join('、');
+      }
+      if (row && !(isCues && row.text) && !isComparison) file(row.kind === 'code' && stageId === 'motion' ? '场景代码' : row.name || row.title, row);
+      for (const companion of row?.companionUrls ?? []) file(companion.label, companion);
+      if (!row || stageId === 'brief' || stageId === 'srt' || stageId === 'export') {
+        if (stageId === 'brief' && m.brief && !resources.length) file('Brief', m.brief);
+        file('查看成果', stage.href);
+      }
+      if (stageId === 'mix' && cut.mixEdited) note = '已按片段修改重新混音，本版响度待复核。';
+      if (stageId === 'export') file('预听本版最终混音', m.finalReviewAudio);
+    }
+
+    galleryImages = [...new Map([...resources, ...entries.map(entry => entry.row)]
+      .filter(r => r.kind === 'image' && r.url).map(r => [r.url, r])).values()];
+    const nextKey = JSON.stringify([stageId, selected?.id, row, heading, note, prose, comparison, resources,
+      (comparison?.implementation || resources.some(r => !r.url)) ? [m.page, m.sceneInputError, m.renderRevision,
+        m.sceneTextRevision, cut.revision] : null]);
+    if (nextKey !== detailKey) {
+      const previous = detail.querySelector('.review-item-detail');
+      const sameItem = previous?.dataset.stage === stageId && previous?.dataset.item === selected?.id;
+      const oldTop = sameItem ? previous.scrollTop : 0;
+      const oldSearch = sameItem && previous.querySelector('.rv-search input, input.rv-search, .rv-cue-filter input, input.rv-cue-filter')?.value;
+      const requestedKey = sameItem ? resourceKey : null;
+      reportOpen = sameItem ? previous.querySelector('.stage-report-card')?.open : undefined;
+      let pendingTop;
+      clearMedia();
+      disposeComparison();
+      disposeComparison = () => {};
+      detailKey = nextKey;
+      reportKey = undefined;
+      suspended = false;
+      const header = el('div', undefined, 'review-heading');
+      const title = el('h3', heading);
+      title.title = heading;
+      const actions = el('div', undefined, 'review-heading-actions');
+      const workLabel = el('span', '', 'work-label');
+      const resourceActions = el('div', undefined, 'review-resource-actions');
+      actions.append(workLabel);
+      if (Number.isFinite(selected?.start)) actions.append(action('跳至时码', () => seekMain(selected.start)));
+      actions.append(resourceActions);
+      header.append(title, actions);
+      const preview = el('article', undefined, 'review-item-detail');
+      preview.dataset.stage = stageId;
+      if (selected) preview.dataset.item = selected.id;
+      preview.setAttribute('aria-label', '所选内容');
+      preview.classList.toggle('segment-detail', stageId === 'motion');
+      if (row?.upcoming) {
+        const pending = el('p', '', 'review-note');
+        pending.dataset.awaitingResult = selected.id;
+        preview.append(pending);
+      } else {
+        if (isCues && row?.text) preview.append(el('blockquote', row.text, 'review-cue'));
+        if (note) preview.append(el('p', note, 'review-note'));
+        if (comparison) {
+          if (comparison.design.file) {
+            compareFrames(preview, comparison.design, comparison.implementation, m, cut);
+            disposeComparison = dispose;
+            dispose = () => {};
+          } else preview.append(el('p', '等待设计帧生成', 'review-note'));
+        }
+        if (row?.climate) {
+          const climate = el('span', row.climate, 'climate-pill');
+          climate.dataset.climate = row.climate;
+          preview.append(climate);
+        }
+      }
+      const content = el('div', undefined, 'review-content');
+      content.append(preview);
+      detail.replaceChildren(header, content);
+      if (resources.length) {
+        const tabs = el('div', undefined, 'resource-tabs');
+        const media = el('div', undefined, 'review-media');
+        const caption = el('p', undefined, 'review-note');
+        function show(r, restore = false) {
+          clearMedia();
+          resourceKey = r.key;
+          for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.key === r.key));
+          media.classList.remove('segment-player');
+          media.replaceChildren();
+          resourceActions.replaceChildren();
+          caption.textContent = r.note || '';
+          caption.hidden = !r.note || r.note === note;
+          if (documentKinds.has(r.kind)) {
+            const btn = action('展开阅读', () => overlay.openDocument({ ...r, title: r.name, onJumpTime: seekMain, triggerEl: btn }));
+            resourceActions.append(btn);
+          } else if (r.kind === 'image') {
+            const btn = action('放大灯箱', () => openImage(r, galleryImages, btn));
+            resourceActions.append(btn);
+          } else if (r.kind === 'html' && reviewPage(r.url, m.chapters)) {
+            const btn = action('展开页面', () => overlay.openHtml({ ...r, title: r.name, url: reviewPage(r.url, m.chapters),
+              onPlayPauseMain: pauseMain, triggerEl: btn }));
+            resourceActions.append(btn);
+          } else if (r.kind === 'video') {
+            resourceActions.append(action('主屏播放', () => playExport(r.rawUrl || r.url)));
+          }
+          if (r.rel) {
+            const btn = action('复制路径', () => copyText(r.rel, btn, '复制路径'));
+            resourceActions.append(btn);
+          }
+          if (r.url) showFile(media, r, () => {
+            if (restore && oldSearch) {
+              const search = media.querySelector('input[type="search"]');
+              if (search) { search.value = oldSearch; search.dispatchEvent(new Event('input')); }
+            }
+            if (restore && oldTop && preview.scrollTop === pendingTop && preview.isConnected) preview.scrollTop = oldTop;
+          });
+          else scenePlayer(media, r, m, cut);
+        }
+        for (const r of resources) {
+          const button = action(r.name, () => { if (resourceKey !== r.key) show(r); });
+          button.dataset.key = r.key;
+          tabs.append(button);
+        }
+        tabs.hidden = resources.length === 1;
+        preview.append(tabs, media, caption);
+        show(resources.find(r => r.key === requestedKey) || resources[0], true);
+      } else resourceKey = null;
+      if (prose) preview.append(el('p', prose.trim(), 'review-prose'));
+      restoreDetailScroll = () => {
+        preview.scrollTop = oldTop;
+        pendingTop = preview.scrollTop;
+      };
+    }
+    const preview = detail.querySelector('.review-item-detail');
+    const report = m.stageReports?.[stageId];
+    const nextReportKey = JSON.stringify(report ?? null);
+    if (reportKey !== nextReportKey) {
+      reportKey = nextReportKey;
+      const existing = preview.querySelector('.stage-report-card');
+      const open = existing?.open ?? reportOpen;
+      const top = preview.scrollTop;
+      existing?.remove();
+      const card = stageReport(report);
+      if (card) {
+        if (open !== undefined) card.open = open;
+        preview.prepend(card);
+      }
+      preview.scrollTop = top;
+    }
+    restoreDetailScroll?.();
+    restoreDetailScroll = undefined;
+    reportOpen = undefined;
+    const done = [...view.parents.values()].filter(s => s === 'ready').length;
+    completion.textContent = done + ' / ' + m.stages.length + ' 就绪';
+    for (const b of stages.children) paint(b, view.parents.get(b.dataset.stage));
     const states = view.work.get(stageId);
-    const selected = menu.querySelector('[aria-current="true"]');
-    paint(detail.querySelector('.review-heading'), states?.get(selected?.dataset.item) ?? view.parents.get(stageId));
-    for (const b of menu.querySelectorAll('[data-item]')) paint(b,states.get(b.dataset.item));
+    paint(detail.querySelector('.review-heading'), states.get(selected?.id) ?? view.parents.get(stageId));
+    for (const b of menu.children) paint(b, states.get(b.dataset.item));
     const awaiting = detail.querySelector('[data-awaiting-result]');
-    if (awaiting) awaiting.textContent = states.get(awaiting.dataset.awaitingResult)==='stopped'
+    if (awaiting) awaiting.textContent = states.get(awaiting.dataset.awaitingResult) === 'stopped'
       ? '本次制作已停止，等待重试。' : '制作中，结果生成后可在这里查看。';
+    syncDocument?.(getTime());
   }
-  function updateStatus() {
-    const m=getModel(), view=progressView(m,getCut());
-    const buttons=menu.querySelectorAll('[data-item]'), states=view.work.get(stageId);
-    if (!states || states.size!==buttons.length || [...buttons].some(b=>!states.has(b.dataset.item))) update();
-    else paintProgress(view,m);
+
+  menu.onkeydown = e => {
+    if (!e.target.closest('button') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const visible = [...menu.children].filter(button => !button.hidden);
+    const from = visible.indexOf(e.target.closest('button'));
+    const destinations = { ArrowDown: from + 1, ArrowUp: from - 1, Home: 0, End: visible.length - 1 };
+    if (!Object.hasOwn(destinations, e.key)) return;
+    e.preventDefault();
+    visible[destinations[e.key]]?.focus();
+  };
+
+  function pauseMedia() {
+    pauseSegment?.();
+    for (const media of detail.querySelectorAll('audio,video')) media.pause();
+    for (const frame of detail.querySelectorAll('.review-html-frame'))
+      for (const media of frame.contentDocument?.querySelectorAll('audio,video') || []) media.pause();
   }
   return {
-    update, updateStatus,
-    pauseMedia() {
-      pauseSegment?.();
-      for (const media of detail.querySelectorAll('audio,video')) media.pause();
-      for (const frame of detail.querySelectorAll('iframe[title="章节播放器"]'))
-        for (const media of frame.contentDocument?.querySelectorAll('audio,video') || []) media.pause();
+    update,
+    pauseMedia,
+    syncTime(time) { syncDocument?.(time); },
+    suspend() {
+      pauseMedia();
+      if (!detail.querySelector('.rv-loading, .review-media > audio, .review-media > video, .review-html-frame')) return;
+      clearMedia();
+      suspended = true;
     },
-    open() {
-      const m = getModel(), units = getCut().units || m.units || m.shots;
-      if (!stageId) stageId = m.activeStage;
-      if (!chosen.has('motion')) {
-        const here = units.find(u => u.t0 <= getTime() && getTime() < u.t1);
-        if (here) chosen.set('motion', here.id);
+    open(targetStage, itemId, file) {
+      const m = getModel();
+      if (targetStage && m.stages.some(stage => stage.id === targetStage)) {
+        stageId = targetStage;
+        const previousStage = menu.dataset.stageId;
+        if (file) linkedItems.set(stageId, { ...file, id: itemId });
+        if (itemId != null) {
+          chosen.set(stageId, String(itemId));
+          if (previousStage === stageId) list.search.value = '';
+          stageDirectory.search.value = '';
+        }
+        if (stageId === 'cover') coverGroup = '';
       }
-      if (detail.childElementCount && renderedModelRevision === m.revision && renderedCutRevision === getCut().revision) updateStatus();
-      else update();
+      if (!stageId) stageId = m.stages.some(stage => stage.id === m.activeStage) ? m.activeStage :
+        m.workspace?.hasArtifacts && m.brief ? 'brief' : undefined;
+      if (!chosen.has('motion')) {
+        const units = progressView(m, getCut()).rows.motion ?? [];
+        const here = units.find(u => u.t0 <= getTime() && getTime() < u.t1);
+        if (here) chosen.set('motion', String(here.id));
+      }
+      if (suspended) detailKey = undefined;
+      update();
     },
   };
 }

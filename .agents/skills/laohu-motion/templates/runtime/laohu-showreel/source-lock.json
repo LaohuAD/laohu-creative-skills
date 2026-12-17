@@ -297,8 +297,8 @@
     },
     {
       "path": "scripts/build-long.mjs",
-      "sha256": "f9dd3f0c6212b6b813281014c1c41222b8f0fb930f103b050d5e165375efa53d",
-      "bytes": 17565
+      "sha256": "d7981f430ce2b30bac4e6445bb6fbfaa532674cf3e35456dca75a5fc873cd3c2",
+      "bytes": 20258
     },
     {
       "path": "scripts/check-env.mjs",
@@ -402,8 +402,8 @@
     },
     {
       "path": "scripts/render.mjs",
-      "sha256": "b35c3ddc93f5e6c91c0db170110f028bd31d311b514763d4719b42fb7afbc636",
-      "bytes": 25446
+      "sha256": "8a65aeb240698b1cad1f1ece0f5765333e012dc04b7f609a11cf63475fb54150",
+      "bytes": 35353
     },
     {
       "path": "scripts/scaffold.sh",

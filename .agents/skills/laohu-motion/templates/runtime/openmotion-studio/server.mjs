@@ -29,6 +29,8 @@ const studioAssetTypes = new Map(Object.entries({
 }));
 const gardenAssetTypes = new Map([...Object.entries(mediaTypes), ...studioAssetTypes, ['.html', 'text/html; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'], ['.mjs', 'text/javascript; charset=utf-8'],
+  ['.csv', 'text/csv; charset=utf-8'], ['.ttf', 'font/ttf'], ['.otf', 'font/otf'],
+  ['.woff', 'font/woff'], ['.woff2', 'font/woff2'],
   ['.glb', 'model/gltf-binary'], ['.gltf', 'model/gltf+json'], ['.ktx2', 'image/ktx2'], ['.wasm', 'application/wasm'],
   ...['.bin', '.hdr', '.exr'].map(extension => [extension, 'application/octet-stream'])]);
 
@@ -418,7 +420,7 @@ function studioBridge(project, options, port, serveEditorFile, source) {
     const importing = url.pathname === '/__workbench/input';
     const speech = url.pathname === '/__workbench/dictate';
     const selection = url.pathname === '/__workbench/selection';
-    const cutAsset = ['/__workbench/cut.js','/__workbench/cut.css','/__workbench/progress-review.js'].includes(url.pathname);
+    const cutAsset = ['/__workbench/cut.js','/__workbench/cut.css','/__workbench/progress-review.js','/__workbench/rich-viewers.js'].includes(url.pathname);
     const sceneFile = url.pathname.startsWith('/__scene/');
     if (!favicon && !importing && !speech &&  !cutAsset && !selection && !cutApi && !sceneFile && !entry && !editor && !gardenAsset && !gardenModel && !evidencePrefix && url.pathname !== '/laohu-studio/status') return false;
     if (![new URL(origin).host, `localhost:${port}`].includes(req.headers.host) ||
@@ -531,17 +533,19 @@ function studioBridge(project, options, port, serveEditorFile, source) {
       let file;
       try { file=visibleProjectFile(project,readSetup(project,options),relative); } catch {}
       const ext=file && path.extname(file).toLowerCase();
-      const type = gardenAssetTypes.get(ext) || ({
-        '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2',
-        '.txt': 'text/plain; charset=utf-8', '.ogg': 'audio/ogg',
-      })[ext];
-      if(!file || !type) reply(res,404,{error:'工程素材未就绪'});
-      else {
-        if(['.html','.js','.mjs','.css','.json'].includes(ext)){
-          const bytes=readFileSync(file);
-          res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; " + ancestors});res.end(req.method==='HEAD'?undefined:bytes);
-        } else serveEvidence(req,res,file,type);
-      }
+      const type = gardenAssetTypes.get(ext);
+      if (!file || !type) reply(res, 404, { error: '工程素材未就绪' }, req.method);
+      else if (['.html', '.js', '.mjs', '.css', '.json'].includes(ext)) {
+        const bytes = readFileSync(file);
+        const csp = ext === '.html'
+          ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+            "img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; " +
+            "worker-src 'self' blob:; connect-src 'self'; " + ancestors
+          : "default-src 'self'; connect-src 'self'; " + ancestors;
+        res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': csp });
+        res.end(req.method === 'HEAD' ? undefined : bytes);
+      } else serveEvidence(req, res, file, type);
       return true;
     }
     if (editor && options.standalone) {reply(res,404,{error:'当前项目使用片段工作台'});return true;}

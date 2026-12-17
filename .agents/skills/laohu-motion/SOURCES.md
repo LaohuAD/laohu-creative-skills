@@ -462,3 +462,17 @@ These source scopes support conditional local questions and production mapping o
 - 独立公开技能 `laohu-audio` 正式建立并完成真片验证后，完整清理本仓过渡音频模块：移除 `assets/audio/`（约 52 MB，其 52 项职责概念与画梦枋 32 套风格声音调色板已蒸馏为 `laohu-audio/references/physical-foley-lexicon.md`）、6 个旧音频脚本（`audio.mjs`、`laohu-audio-source.mjs`、`sfx-sources.py`、`audio-map.mjs`、`showreel-audio-scene.mjs`，及已迁入 `laohu-audio/scripts/audio-qa.mjs` 的 `laohu-audio-check.mjs`）、9 个 `templates/runtime/laohu-audio-*.mjs` 与 `LAOHU-AUDIO-LICENSE.txt` 模板、3 个旧音频单测，并同步解绑 `laohu-showreel.mjs`、`production-plan.mjs`、`templates/catalog.json`（`huashu-motion.localRuntime`）与 `evals/speech-binding.test.mjs` 的旧挂钩；恢复备份留存于 `.cache/restore/laohu-audio-rollout/`。
 - **核心资产 100% 永久保护**：完整保留全部动画创作与渲染引擎、`scripts/showreel-review-audio.mjs`（分章长片外部音频封装）、`scripts/bind-speech.mjs`、`references/speech-cue-binding.md`、受 SHA-256 锁保护的 `templates/runtime/laohu-showreel/` 与 `.cache/`。
 - **全链路闭环增强**：`scripts/fast-scaffold.mjs` 新增 `?nosub=1`、`render --no-audio/--audio none --no-subtitles`（导出 1080p 无声无字幕纯净母带交 `laohu-audio`）与 `sync-subtitles`（原子接收 `laohu-asrcut` 回流终版双语 SRT 并一次压制成片），`references/showreel-sound.md` 纯化为永久 Motion ↔ `laohu-audio` 视听出入口契约。
+
+
+## 2026-12-09 `AUD-20261209-MOT-01` 光学后期工艺升级、防长片退化改革与正向保核瘦身
+
+- 依据 `AUD-20261209-MOT-01` 对标实证与长片后段视觉密度退化（`-44.7%`）复盘，完成 `laohu-motion` 自底向上全包升级（`references/` → 3 个 L3 子技能 → L2 `SKILL.md` 与 `knowledge/动画创作偏好.md`）：
+  1. **新增按需光学与后期工艺手册 `references/lighting-and-shaders.md`**：对接 `scripts/cinema-kit.js` 14 项确定性函数（`drawDualShadow`、`drawVolumetricBeam`、`drawTripleBloom`、`drawBrightBgHalo`、`drawInkMultiply`、`drawFilmGrainOverlay`、`drawVignette`、`drawSafeFlash`、`tintBlueprintSafe`、`createPostFX2DCanvas`、`laserScanWipe`、`zAxisDive`、`tornPaperPeel`、`symbolMatchCut`），涵盖十项实证硬工艺与按气质显式帧率选型（`60fps / 30fps / 24fps`）；同步更新 `references/showreel-runtime.md`，恢复 `setup` 默认包含 Three.js 并登记 `fast-scaffold.mjs` 新增画质参数（`--with-three / --fps / --grain / --subframes / --dpr / --shutter / --crf / --png`）。
+  2. **根治长片后段退化（`production-collaboration.md` & `direction-and-brief.md`）**：取消机械 `150–280 行` 整场封顶，改以视觉节拍密度（常态每 `2–3s` 有视觉增量、`≥ 3.5s` 严格静止 0 段）为准；确立单 Worker 单场（`15–45s`）硬契约，取消 Trio 三场打包；向定妆与分镜 Worker 开放 1 张 `1280×720` 拼接 `Asset Sheet` 实看权；建立先导黄金帧像素锁 ＋ `s01` 密度基准；升级为双档验片（自适应 `960×540` 分场联系表 ＋ FFmpeg `freezedetect` ＋ Gemini 审美主力实看原帧与短动态条，取消 `≤ 300 字` 过度压缩）；显式固化换阶段存档并清空上下文，以及 `region()` 数据外置与单点痛点式极简迭代。
+  3. **同色温四气候光谱与去反渗**：将 `knowledge/动画创作偏好.md` 扩展为四气候按题材混搭（手作档案/3D 立体纸雕 · 暗房光学/Scale Dive 3D 微距 · 高燃极简排印/双色调纪录片 · 活体交互模拟器/3D 曲面屏），保留账号头像、双风格五姿态虚拟主讲人、暖色温与零圆角卡片纪律，增补底黑渐变无硬描边电影字幕选项，并清除 `direction-and-brief.md`、`motion-language.md`、`typography-and-legibility.md` 中的默认纸系偏置。
+  4. **保核瘦身、正向化与切分上限统一**：消除跨文件机械复读，将深色/发光/粒子/混引擎的强负向围栏改写为正向美学吸引子（三层复合 Bloom ＋ `3%–12%` 高饱和强调色配额），并将 `SKILL.md` 旧 `5 分钟` 切分笔误统一对齐 `laohu-audio` 的 **≤ 6 分钟 / ≤ 10,000 字符**。
+- **本次新增光学、电影摄影与实时渲染经典理论冷归档**：
+  - **Three-Point Lighting & Chiaroscuro（三点布光与明暗对照法）**：源自文艺复兴绘画明暗对照传统与经典好莱坞电影摄影体系（参见 Blain Brown, *Cinematography: Theory and Practice*, Focal Press/Routledge），以主光（Key）、补光（Fill）与轮廓光（Rim）构建冷暖光比与空间剥离，聚焦观众视线。
+  - **ACES Filmic Tone Mapping（学院色彩编码系统电影色调映射）**：Academy of Motion Picture Arts and Sciences (AMPAS) 行业标准（实时渲染近似拟合参见 Krzysztof Narkowicz, "ACES Filmic Tone Mapping Curve", 2015），以 S 型高光滚降曲线平滑压缩高动态范围亮部并保持自然色相。
+  - **Real-Time Optical Depth of Field / Halation（实时光学景深与胶片溢光）**：基于薄透镜弥散圆（*Circle of Confusion*）焦平面离焦模型、胶片乳剂层背散射红橙溢光（*Halation*）及确定性时域微颗粒合成（参见 Tomas Akenine-Möller, Eric Haines & Naty Hoffman, *Real-Time Rendering*, 4th ed., CRC Press, 2018）。
+- 以上理论溯源与规则升级记录用于指导条件化创作与渲染参数选型，不替代沙箱实渲验真、独立对比评估与人类终审。

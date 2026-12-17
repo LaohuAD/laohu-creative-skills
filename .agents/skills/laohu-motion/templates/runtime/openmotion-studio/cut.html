@@ -10,6 +10,14 @@
   <body>
     <header>
       <h1 id="project">动画</h1>
+      <div id="header-summary" hidden>
+        <span class="header-completion"><span id="completion-label"></span><progress id="completion-bar" aria-label="就绪步骤"></progress></span>
+        <span id="project-spec" class="header-spec"></span>
+        <span id="live-status" class="live-status"></span>
+      </div>
+      <div class="push"></div>
+      <button id="activity-btn" aria-controls="activity-drawer" aria-expanded="false">最新动态<span id="activity-count" hidden></span></button>
+      <button id="refresh-btn">刷新</button>
     </header>
     <main>
       <aside id="workspace-sidebar" aria-label="作品侧栏">
@@ -34,9 +42,21 @@
             <section id="review-detail" aria-label="当前步骤"></section>
           </div>
         </section>
+        <div id="sidebar-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="调整侧栏宽度" aria-controls="workspace-sidebar"></div>
       </aside>
       <section class="viewer" aria-label="成片预览">
+        <div id="monitor-bar" class="monitor-bar" hidden>
+          <div class="monitor-modes" role="group" aria-label="预览模式">
+            <button id="mode-video" aria-pressed="false">成片视频</button>
+            <button id="mode-live" aria-pressed="true">工程实渲</button>
+          </div>
+          <select id="export-select" aria-label="选择导出成片" hidden></select>
+          <span id="export-stale" class="monitor-pill is-warn" hidden>源文件较新</span>
+          <span id="active-scene-label" class="monitor-scene"></span>
+        </div>
         <div class="monitor" id="monitor">
+          <video id="video-stage" aria-label="成片视频" preload="metadata" playsinline controls hidden></video>
+          <div id="scene-loading" class="scene-loading" role="status" hidden>正在载入工程实渲与字体…</div>
           <iframe id="scene" title="当前剪辑的工程实渲" tabindex="-1"></iframe>
           <button id="play" class="preview-surface" aria-label="播放" disabled><span class="segment-icon" aria-hidden="true"></span></button>
           <button id="pick" aria-pressed="false" hidden>指认片段</button>
@@ -52,15 +72,18 @@
           <div class="push"></div>
           <button id="captions">字幕与标记</button
           ><select id="zoom" aria-label="时间轴显示范围">
+            <option value="10">10 秒</option>
             <option value="30">30 秒</option>
             <option value="90">90 秒</option>
+            <option value="300">5 分钟</option>
             <option value="0" selected>全片</option>
-            <option value="10">10 秒</option>
           </select>
         </div>
         <div id="scroll"><div id="tracks"></div></div>
         <div class="commands">
-          <span id="selected">选择片段</span><button id="hide" disabled>隐藏</button
+          <span id="selected">选择片段</span>
+          <span id="readonly-hint" class="readonly-badge" hidden>只读实时轨道</span>
+          <button id="inspect-scene" hidden>查看本场</button><button id="hide" disabled>隐藏</button
           ><button id="remove" disabled>移除</button><button id="audition" disabled>回放片段</button
           ><button id="undo" disabled>撤销</button><button id="redo" disabled>重做</button>
           <form id="form">
@@ -75,12 +98,24 @@
         </div>
       </section>
     </main>
-    <aside id="drawer" hidden>
+    <aside id="drawer" aria-labelledby="drawer-title" hidden>
       <div class="drawer-title">
         <h2 id="drawer-title">字幕与标记</h2>
         <button id="close" aria-label="关闭面板">×</button>
       </div>
+      <div class="drawer-search">
+        <input id="caption-search" type="search" aria-label="搜索字幕台词或时码" placeholder="搜索字幕台词或时码…" />
+        <span id="caption-count"></span>
+      </div>
       <div id="drawer-body"></div>
+    </aside>
+
+    <aside id="activity-drawer" role="complementary" aria-labelledby="activity-title" hidden>
+      <div class="drawer-title">
+        <h2 id="activity-title">最新动态</h2>
+        <button id="activity-close" aria-label="关闭最新动态">×</button>
+      </div>
+      <div id="activity-body"></div>
     </aside>
 
     <div id="notice" role="status" hidden></div>

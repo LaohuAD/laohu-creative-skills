@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>对读</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ee;color:#1d3438;font:16px/1.75 system-ui,sans-serif}main{width:min(1024px,100%);margin:auto;padding:30px 28px 90px}header{color:#74604c;letter-spacing:.1em;font-size:14px;padding-bottom:12px;border-bottom:1px solid #cfc7b7}h1,h2,.words{font-family:Georgia,"Songti SC",serif}h1{font-size:clamp(30px,4vw,42px);margin:20px 0 5px}h2{font-size:23px;margin:8px 0}p{margin:8px 0 14px}nav,.line{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 10px}button{font:inherit;cursor:pointer;color:#175c52;background:#fffefa;border:1px solid #b4c7bd;padding:6px 16px;border-radius:20px}button[aria-pressed=true],#copy{background:#14564c;color:white}button:focus-visible,summary:focus-visible{outline:3px solid #bf802d}article,details{background:#fffefa;border-radius:14px;border:1px solid #e2dfd6;padding:20px 24px;margin:12px 0;overflow-wrap:anywhere}summary{color:#195d51;cursor:pointer;font-weight:600}pre,.words{white-space:pre-wrap;overflow-wrap:anywhere}pre{font:inherit;margin:14px 0}.words{font-size:19px;line-height:1.9;min-height:2px}.accent{color:#085648;font-weight:bold;border-left:3px solid #b58745;padding:8px 12px;background:#f6f0df;margin:9px 0}small,.muted{color:#556767;font-size:14px}textarea{padding:12px;border:1px solid #c3d1ca;border-radius:8px;display:block;width:100%;font:inherit;background:#fffefa;color:#152d31;margin:10px 0;resize:vertical}[hidden]{display:none!important}.inline{font-size:14px;color:#82551b}#status{margin:10px 0} @media(max-width:560px){main{padding:17px 13px 50px}article,details{padding:14px 13px}button{font-size:15px;padding:5px 12px}.words{font-size:17px}}
+</style>
+<main><header id="tag"></header><h1></h1><p id="intro"></p>
+<nav><button>逐处对读</button><button>连起来读</button><button>原稿与复评</button></nav>
+<section id="compare"></section><section hidden id="whole"><p class="muted">按当前试读项拼接，仅供比较。跳过、都退或另写时仍显示屏幕上正在看的选项。</p><article class="words" id="preview"></article></section>
+<section hidden id="evidence"><p class="muted">先选再看，判断可以随时改。原稿与评语不会改变你的选择。</p></section>
+<footer><div id="status" role="status"></div><button id="copy">复制我的选择和改法</button><p class="muted" id="msg">留空等于跳过。可直接告诉我题号和选择。页面只在本机保存，复制后需贴回对话。</p><textarea id="receipt" hidden readonly rows="6" aria-label="复制结果"></textarea></footer>
+</main>
+<script>
+const {deck,data}=__PAYLOAD__,get=x=>document.getElementById(x),key='choices-'+deck;
+function el(tag,par,value,cls){let e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;par.append(e);return e}
+function btn(par,title,fn){let b=el('button',par,title);b.onclick=fn;return b}
+function detail(parent,title,body){let d=el('details',parent);el('summary',d,title);el('pre',d,body)}
+document.title=document.querySelector('h1').textContent=data.title;get('tag').textContent='作品对读　 /　'+deck.slice(0,8);get('intro').textContent=data.intro||'先读，选你想留下的部分。';
+let choices=data.groups.map(()=>({pick:'跳过',note:''})),storage=true;
+try{let last=JSON.parse(localStorage.getItem(key));if(Array.isArray(last)&&last.length===choices.length&&last.every(x=>x&&typeof x.pick==='string'&&typeof x.note==='string'))choices=last}catch{storage=false}
+const active=choices.map(x=>Math.max(0,'ABC'.indexOf(x.pick))),letters='ABC',refresh=[];
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(choices))}catch{storage=false}
+ get('receipt').hidden=true;get('msg').textContent=storage?'选择只保存在本浏览器。复制后贴回对话，或直接说题号和改法。':'本次无法保存，关闭前请复制。';
+ get('status').textContent='已回应 '+choices.filter(x=>x.pick!=='跳过'||x.note.trim()).length+' / '+choices.length;
+ get('preview').textContent=data.groups.map((g,i)=>[g.before,g.variants[active[i]],g.after].filter(Boolean).join('\n')).join('\n\n');
+ refresh.forEach(f=>f())
+}
+data.groups.forEach((g,i)=>{
+ let box=el('article',get('compare'));el('small',box,'0'+(i+1)+'　/　'+data.groups.length);el('h2',box,g.ask)
+ let row=el('div',box,undefined,'line'),switches=g.variants.map((s,k)=>btn(row,'读 '+letters[k],()=>{active[i]=k;save()}))
+ if(g.before)el('div',box,g.before,'words')
+ let focus=el('div',box,'','words accent')
+ if(g.after)el('div',box,g.after,'words')
+ let choose=el('div',box,undefined,'line'),options=[...letters.slice(0,g.variants.length),'都退','另写','跳过']
+ let votes=options.map((v,k)=>btn(choose,k<g.variants.length?'留 '+v:v,()=>{choices[i].pick=v;if(k<g.variants.length)active[i]=k;save();if(v==='另写')note.focus()}))
+ let note=el('textarea',box);note.rows=2;note.placeholder='也可以只留半句，混合两种，或写一句你自己的。';note.setAttribute('aria-label','第'+(i+1)+'处改法');note.value=choices[i].note;note.oninput=()=>{choices[i].note=note.value;save()}
+ refresh.push(()=>{switches.forEach((b,k)=>b.setAttribute('aria-pressed',k===active[i]));votes.forEach((b,k)=>b.setAttribute('aria-pressed',options[k]===choices[i].pick));focus.textContent=g.variants[active[i]]})
+ if(g.analysis)detail(box,'读完再看这处的差别',g.analysis)
+})
+;(data.originals||[]).forEach((s,i)=>detail(get('evidence'),'完整原稿 '+(i+1),s))
+if(data.review)detail(get('evidence'),'评审的判断与分歧',data.review)
+let tabs=[...document.querySelectorAll('nav button')];tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j));document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)});tabs[0].click()
+get('copy').onclick=async()=>{if(choices.some(c=>c.pick==='另写'&&!c.note.trim())){get('msg').textContent='选了另写的地方请留下几个字，或先跳过。';return}
+ let text=JSON.stringify({deck,choices});get('receipt').value=text;get('receipt').hidden=false;get('receipt').select()
+ try{await navigator.clipboard.writeText(text);get('msg').textContent='已复制。贴回对话即可，局部选择不代表整稿定稿。'}catch{get('msg').textContent='请复制下方选中的文字，贴回对话。'}}
+save()
+</script></html>

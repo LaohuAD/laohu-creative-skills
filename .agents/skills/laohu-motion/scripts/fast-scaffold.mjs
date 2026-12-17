@@ -10,7 +10,11 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parseArgs, promisify} from 'node:util';
 import {ARGS, loadChromium} from '../templates/runtime/laohu-showreel/scripts/lib/browser.mjs';
 import {resolveNativeCaptionProfile} from '../templates/runtime/native-presentation/captions.mjs';
+import {mountShowreelThree, showreelThreeVendor, withShowreelThreeImportMap} from './showreel-three.mjs';
 
+import {analyzeVideoEnergy, energySummary, parseFreezeDetect} from './motion-energy-qa.mjs';
+
+export {parseFreezeDetect};
 const runFile = promisify(execFile);
 const SKILL = fileURLToPath(new URL('../', import.meta.url));
 const RUNTIME = path.join(SKILL, 'templates/runtime/laohu-showreel/scripts');
@@ -35,16 +39,23 @@ const FONTS = [
 const str = {type: 'string'};
 const bool = {type: 'boolean'};
 const OPTIONS = {
-  init: {title: str, duration: str, fps: str, size: str, audio: str, srt: str, words: str, scenes: str, overwrite: bool},
+  init: {title: str, duration: str, fps: str, size: str, audio: str, srt: str, words: str, scenes: str, 'with-three': bool, overwrite: bool},
+  'extract-clip-frames': {out: str, fps: str, width: str, quality: str, start: str, duration: str},
   smoke: {samples: str, size: str, out: str},
-  render: {mode: str, fps: str, workers: str, audio: str, out: str, 'also-silent': str, hw: bool, sheet: bool, 'no-audio': bool, 'no-subtitles': bool},
+  render: {
+    mode: str, fps: str, workers: str, audio: str, out: str, 'also-silent': str,
+    grain: str, subframes: str, 'blur-windows': str, 'blur-subframes': str, dpr: str, shutter: str, crf: str, png: bool,
+    hw: bool, sheet: bool, 'no-audio': bool, 'no-subtitles': bool,
+  },
   'sync-subtitles': {srt: str, words: str},
 };
 const HELP = [
-  'fast-scaffold.mjs init --project <dir> [--title <text>] [--duration <sec>] [--fps 30] [--size 1920x1080]',
-  '  [--audio <file>] [--srt <file>] [--words <file>] [--scenes <id:start:end:label,...>] [--overwrite]',
+  'fast-scaffold.mjs init --project <dir> [--title <text>] [--duration <sec>] [--fps 24|30|60] [--size 1920x1080]',
+  '  [--audio <file>] [--srt <file>] [--words <file>] [--scenes <id:start:end:label,...>] [--with-three] [--overwrite]',
+  'fast-scaffold.mjs extract-clip-frames <video> --out <dir> [--fps 30] [--width 1280] [--quality 3] [--start 0] [--duration D]',
   'fast-scaffold.mjs smoke --project <dir> [--samples 8] [--size 1280x720] [--out qa/smoke]',
-  'fast-scaffold.mjs render --project <dir> [--mode preview|final] [--workers 8] [--audio <file>|none]',
+  'fast-scaffold.mjs render --project <dir> [--mode preview|final] [--fps 24|30|60] [--workers 8] [--audio <file>|none]',
+  '  [--grain <0-100>] [--subframes <1-32>] [--shutter <0-1>] [--blur-windows A-B,C-D] [--blur-subframes K] [--dpr <1-4>] [--crf <0-51>] [--png]',
   '  [--no-audio] [--no-subtitles] [--also-silent <mp4>] [--hw] [--out <mp4>] [--sheet]',
   'fast-scaffold.mjs sync-subtitles --project <dir> --srt <file> [--words <file>]',
 ].join('\n');
@@ -53,6 +64,14 @@ function positive(value, flag, integer = false) {
   const number = Number(value);
   if (!Number.isFinite(number) || number <= 0 || (integer && !Number.isSafeInteger(number))) {
     throw new Error(flag + ' requires a positive ' + (integer ? 'integer' : 'number'));
+  }
+  return number;
+}
+
+function boundedNumber(value, flag, min, max, integer = false) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < min || number > max || (integer && !Number.isSafeInteger(number))) {
+    throw new Error(flag + ' requires ' + (integer ? 'an integer' : 'a number') + ' in [' + min + ', ' + max + ']');
   }
   return number;
 }
@@ -200,7 +219,7 @@ export function makeScenes(value, duration) {
 
 function timelineSource({fps, width, height, duration, title, scenes, subtitles, words, audio}) {
   return Object.entries({FPS: fps, WIDTH: width, HEIGHT: height, DUR: duration, TITLE: title,
-    SCENES: scenes, SUBTITLES: subtitles, WORDS: words, AUDIO: audio})
+    SCENES: scenes.map(scene => ({...scene, transition: {type: 'hard', dur: 0}})), SUBTITLES: subtitles, WORDS: words, AUDIO: audio})
     .map(([key, value]) => 'export const ' + key + ' = ' + JSON.stringify(value, null, 2) + ';\n').join('') + '\n' +
 `export const clamp01 = value => Math.max(0, Math.min(1, value));
 export const easeOutCubic = value => 1 - (1 - clamp01(value)) ** 3;
@@ -316,9 +335,9 @@ async function subtitleSource() {
 
 const THEME = `export const palette = {background: '#121417', foreground: '#f3f0e9', accent: '#f5b959'};
 export const typography = {
-  sans: '"Source Han Sans CN VF", sans-serif',
-  serif: '"Noto Serif SC", serif',
-  mono: '"JetBrains Mono", monospace',
+  sans: "'Source Han Sans CN VF', sans-serif",
+  serif: "'Noto Serif SC', serif",
+  mono: "'JetBrains Mono', monospace",
 };
 
 export const ready = Promise.resolve();
@@ -331,32 +350,92 @@ export function fillBackground(ctx, width, height) {
 
 const SCENE_STUB = `export function drawScene(ctx, W, H, t, localT, scene, shared) {
   // Draw this scene from localT (seconds since scene.start).
+  // Shared cinema primitives are available at '../shared/cinema-kit.js'.
 }
 `;
 
-function pageSource(scenes) {
+function collectShowreelCaches(project) {
+  const seen = new Set();
+  const candidates = [];
+  const pushRoot = root => {
+    if (!root) return;
+    const resolved = path.resolve(root);
+    const cache = path.join(resolved, '.cache/laohu-showreel');
+    if (seen.has(cache)) return;
+    seen.add(cache);
+    if (existsSync(cache)) candidates.push(cache);
+  };
+  pushRoot(process.cwd());
+  pushRoot(project);
+  for (const seed of [path.resolve(SKILL, '../../..'), project]) {
+    let cur = path.resolve(seed);
+    for (let depth = 0; depth < 8; depth++) {
+      pushRoot(cur);
+      const parent = path.dirname(cur);
+      if (parent === cur) break;
+      cur = parent;
+    }
+  }
+  return candidates;
+}
+
+function resolveCachedThree(project) {
+  const identity = target => target;
+  for (const cache of collectShowreelCaches(project)) {
+    try {
+      const bundle = showreelThreeVendor(cache, identity, {install: false});
+      if (bundle) return bundle;
+    } catch {
+      // Ignore mismatched/incomplete vendor caches and continue probing.
+    }
+  }
+  return null;
+}
+
+function pageSource(scenes, {withThree = false, importMap = false} = {}) {
   const imports = scenes.map(({id}, i) => 'import {drawScene as draw' + i + '} from "./scenes/' + id + '.js";');
   const entries = scenes.map(({id}, i) => '[' + JSON.stringify(id) + ', draw' + i + ']');
-  return [
+  const webglCss = withThree ? '#webgl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}' : '';
+  const webglEl = withThree ? '<canvas id="webgl"></canvas>' : '';
+  const webglInit = withThree ? "const webglCanvas = document.querySelector('#webgl');\nwebglCanvas.width = WIDTH; webglCanvas.height = HEIGHT;\nwindow.__webglCanvas = webglCanvas;" : 'const webglCanvas = null;';
+  const webglResize = withThree ? '\n    webglCanvas.width = w; webglCanvas.height = h;' : '';
+  const defaultBg = withThree
+    ? 'ctx.clearRect(0, 0, WIDTH, HEIGHT);'
+    : 'shared.fillBackground(ctx, WIDTH, HEIGHT, t);';
+  const sceneCall = withThree
+    ? 'scenes.get(scene.id)(ctx, WIDTH, HEIGHT, t, t - scene.start, scene, shared, overlay, webglCanvas);'
+    : 'scenes.get(scene.id)(ctx, WIDTH, HEIGHT, t, t - scene.start, scene, shared, overlay);';
+  const beforeCall = withThree
+    ? 'shared.beforeFrame(ctx, overlay, WIDTH, HEIGHT, t, webglCanvas);'
+    : 'shared.beforeFrame(ctx, overlay, WIDTH, HEIGHT, t);';
+  const afterCall = withThree
+    ? 'shared.afterFrame(ctx, overlay, WIDTH, HEIGHT, t, webglCanvas);'
+    : 'shared.afterFrame(ctx, overlay, WIDTH, HEIGHT, t);';
+  const html = [
     '<!doctype html>',
     '<html lang="zh"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<link rel="icon" href="data:,"><link rel="stylesheet" href="./fonts/fonts.css">',
     '<title>Animation</title>',
     '<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#121417;overflow:hidden}' +
-      '#stage-root{position:relative;width:min(100vw,calc(100vh * var(--aspect)));aspect-ratio:var(--aspect);overflow:hidden}' +
+      '#stage-root{position:relative;width:min(100vw,calc(100vh * var(--aspect)));aspect-ratio:var(--aspect);overflow:hidden;background:#121417}' +
       'html.render #stage-root{width:100vw;height:100vh}' +
+      webglCss +
       '#stage,#subtitles{position:absolute;inset:0;width:100%;height:100%;display:block}' +
-      '#overlay{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;perspective:1400px}' +
+      '#stage{z-index:5}' +
+      '#overlay{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;perspective:1400px;z-index:10}' +
       '#subtitles{pointer-events:none;z-index:20}</style></head><body>',
-    '<div id="stage-root"><canvas id="stage"></canvas><div id="overlay"></div><canvas id="subtitles"></canvas></div>',
+    '<div id="stage-root">' + webglEl + '<canvas id="stage"></canvas><div id="overlay"></div><canvas id="subtitles"></canvas></div>',
     '<script type="module">',
-    'import {WIDTH, HEIGHT, DUR, TITLE, activeScenes, activeSubtitle} from "./timeline.js";',
+    'import {WIDTH, HEIGHT, DUR, FPS, TITLE, activeScenes, activeSubtitle} from "./timeline.js";',
     'import * as shared from "./shared/theme.js";',
+    'import {createAnchorBus} from "./scripts/motion-fx-bridge.js";',
+    'const anchorBus = window.anchorBus = createAnchorBus();',
     'import {drawLockedSubtitle} from "./shared/subtitle-bar.js";',
     ...imports,
     'const scenes = new Map([' + entries.join(', ') + ']);',
     `const root = document.querySelector('#stage-root');
+${webglInit}
 const canvas = document.querySelector('#stage');
 const overlay = document.querySelector('#overlay');
 const subCanvas = document.querySelector('#subtitles');
@@ -381,26 +460,29 @@ if (query.get('render') === '1') {
   const h = Number(query.get('h'));
   if (Number.isSafeInteger(w) && w > 0 && Number.isSafeInteger(h) && h > 0) {
     canvas.width = w; canvas.height = h;
-    subCanvas.width = w; subCanvas.height = h;
+    subCanvas.width = w; subCanvas.height = h;${webglResize}
   }
 }
 syncOverlayScale();
 window.addEventListener('resize', syncOverlayScale);
 window.DUR = DUR;
+window.RENDER_CONTEXT = true;
 window.READY = false;
-window.renderScene = t => {
+window.renderScene = (t, frame) => {
+  anchorBus.reset();
+  window.__renderFrame = frame ?? {frameTime: t, fps: FPS};
   subCtx.clearRect(0, 0, subCanvas.width, subCanvas.height);
   ctx.reset();
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
-  if (typeof shared.beforeFrame === 'function') shared.beforeFrame(ctx, overlay, WIDTH, HEIGHT, t);
-  else shared.fillBackground(ctx, WIDTH, HEIGHT, t);
+  if (typeof shared.beforeFrame === 'function') ${beforeCall}
+  else ${defaultBg}
   const list = activeScenes(t);
   for (const scene of list) {
     ctx.save();
-    try { scenes.get(scene.id)(ctx, WIDTH, HEIGHT, t, t - scene.start, scene, shared, overlay); }
+    try { ${sceneCall} }
     finally { ctx.restore(); }
   }
-  if (typeof shared.afterFrame === 'function') shared.afterFrame(ctx, overlay, WIDTH, HEIGHT, t);
+  if (typeof shared.afterFrame === 'function') ${afterCall}
 };
 window.renderSubtitle = t => {
   subCtx.clearRect(0, 0, subCanvas.width, subCanvas.height);
@@ -410,9 +492,9 @@ window.renderSubtitle = t => {
   drawLockedSubtitle(subCtx, subCanvas.width, subCanvas.height, sub);
   return true;
 };
-window.render = t => {
-  window.renderScene(t);
-  if (query.get('nosub') !== '1') window.renderSubtitle(t);
+window.render = (t, frame) => {
+  window.renderScene(t, frame);
+  if (query.get('nosub') !== '1') window.renderSubtitle(frame?.frameTime ?? t);
   else subCtx.clearRect(0, 0, subCanvas.width, subCanvas.height);
 };
 await Promise.all([shared.ready, document.fonts.load('700 48px "Source Han Sans CN VF"', '字幕 Aa')]);
@@ -421,6 +503,7 @@ window.render(0);
 window.READY = true;
 </script></body></html>`,
   ].join('\n') + '\n';
+  return importMap ? withShowreelThreeImportMap(html) : html;
 }
 
 async function init(project, options) {
@@ -454,22 +537,43 @@ async function init(project, options) {
     '  font-style: normal;', '  font-weight: ' + weight + ';', '  font-display: block;', '}',
   ].join('\n')).join('\n\n') + '\n';
 
+  const withThree = options['with-three'] === true;
+  const threeBundle = withThree ? resolveCachedThree(project) : null;
   const generated = new Map([
     ['package.json', '{"type":"module","private":true}\n'],
     ['timeline.js', timelineSource({fps, width, height, duration, title, scenes, subtitles, words,
       audio: inputs.audio?.relative ?? null})],
     ['shared/subtitle-bar.js', await subtitleSource()], ['shared/theme.js', THEME],
+    ['scripts/cinema-kit.js', 'export * from "../shared/cinema-kit.js";\n'],
     ['fonts/fonts.css', css], ...scenes.map(({id}) => ['scenes/' + id + '.js', SCENE_STUB]),
-    ['index.html', pageSource(scenes)],
+    ['index.html', pageSource(scenes, {withThree, importMap: Boolean(threeBundle)})],
   ]);
-  const copies = new Map(FONTS.map(([, , name, source]) => ['fonts/' + name, path.join(SKILL, source)]));
+  const copies = new Map([
+    ...FONTS.map(([, , name, source]) => ['fonts/' + name, path.join(SKILL, source)]),
+    ['shared/cinema-kit.js', path.join(SKILL, 'scripts/cinema-kit.js')],
+    ['scripts/motion-fx-bridge.js', path.join(SKILL, 'scripts/motion-fx-bridge.js')],
+    ...(withThree ? [['scripts/three-studio-rig.js', path.join(SKILL, 'scripts/three-studio-rig.js')]] : []),
+  ]);
   for (const input of Object.values(inputs)) {
     if (!input?.outside) continue;
     if (copies.has(input.relative)) throw new Error('Conflicting input filenames: ' + input.relative);
     copies.set(input.relative, input.file);
   }
   await publishScaffold(project, copies, generated, options.overwrite);
-  return {project, duration, fps, size: width + 'x' + height, scenes: scenes.map(scene => scene.id)};
+  let three = null;
+  if (withThree) {
+    if (threeBundle) {
+      mountShowreelThree(project, threeBundle, target => target);
+      three = {requested: true, mounted: true, version: threeBundle.version, path: 'vendor/three'};
+    } else {
+      three = {requested: true, mounted: false, version: null, reason: 'local three cache not found'};
+    }
+  }
+  return {
+    project, duration, fps, size: width + 'x' + height, scenes: scenes.map(scene => scene.id),
+    cinemaKit: 'shared/cinema-kit.js',
+    ...(withThree ? {withThree: true, three} : {}),
+  };
 }
 
 async function publishScaffold(project, copies, generated, overwrite) {
@@ -522,8 +626,7 @@ async function publishScaffold(project, copies, generated, overwrite) {
 function browserEnvironment(project, tmp) {
   const hash = createHash('sha256').update(readFileSync(path.join(RUNTIME, 'package-lock.json'))).digest('hex').slice(0, 16);
   const device = statSync(project).dev;
-  const caches = [process.cwd(), project, path.resolve(SKILL, '../../..')].map(root => path.join(root, '.cache/laohu-showreel'))
-    .filter(cache => existsSync(cache) && statSync(cache).dev === device);
+  const caches = collectShowreelCaches(project).filter(cache => statSync(cache).dev === device);
   const depsRoot = caches.map(cache => path.join(cache, 'runtime', hash))
     .find(dir => existsSync(path.join(dir, 'node_modules/playwright/package.json')));
   const browsers = caches.map(cache => path.join(cache, 'playwright-browsers')).find(existsSync);
@@ -651,23 +754,146 @@ async function smoke(project, options) {
   return report;
 }
 
-export async function contactSheet(output) {
+export function planContactSheet(durationSec, opts = {}) {
+  const dur = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : 0;
+  const tileWidth = positive(opts.tileWidth ?? 960, 'tileWidth', true);
+  const tileHeight = positive(opts.tileHeight ?? 540, 'tileHeight', true);
+  const padding = Number.isInteger(opts.padding) && opts.padding >= 0 ? opts.padding : 4;
+  const margin = Number.isInteger(opts.margin) && opts.margin >= 0 ? opts.margin : 4;
+  const maxSheets = positive(opts.maxSheets ?? 12, 'maxSheets', true);
+
+  let cols;
+  let rows;
+  let sheetCount = 1;
+  if (opts.cols && opts.rows) {
+    cols = positive(opts.cols, 'cols', true);
+    rows = positive(opts.rows, 'rows', true);
+  } else if (dur <= 15) {
+    cols = 2; rows = 2;
+  } else if (dur <= 45) {
+    cols = 3; rows = 3;
+  } else if (dur <= 120) {
+    cols = 4; rows = 3;
+  } else if (dur <= 240) {
+    cols = 4; rows = 4;
+  } else {
+    cols = 4; rows = 4;
+    const intervalSec = positive(opts.targetIntervalSec ?? 15, 'targetIntervalSec');
+    const targetTiles = Math.ceil(dur / intervalSec);
+    sheetCount = Math.min(maxSheets, Math.max(2, Math.ceil(targetTiles / (cols * rows))));
+  }
+  const tilesPerSheet = cols * rows;
+  const totalTiles = tilesPerSheet * sheetCount;
+  const sheetWidth = cols * tileWidth + (cols - 1) * padding + margin * 2;
+  const sheetHeight = rows * tileHeight + (rows - 1) * padding + margin * 2;
+  return {cols, rows, tilesPerSheet, sheetCount, totalTiles, tileWidth, tileHeight, padding, margin, sheetWidth, sheetHeight};
+}
+
+export async function detectFreezes(output, opts = {}) {
+  const noise = opts.noise ?? 0.004;
+  const minDuration = opts.minDuration ?? 3.5;
+  const durationSec = opts.durationSec ?? null;
+  if (!opts.force && Number.isFinite(durationSec) && durationSec < minDuration) {
+    return {
+      noise,
+      minDurationSec: minDuration,
+      skipped: true,
+      warningCount: 0,
+      hasWarnings: false,
+      freezes: [],
+      summary: `ok: clip (${durationSec.toFixed(2)}s) shorter than ${minDuration}s freeze threshold`,
+    };
+  }
+  try {
+    const {stderr} = await runFile(
+      'ffmpeg',
+      ['-hide_banner', '-nostats', '-v', 'info', '-i', output, '-vf', `freezedetect=n=${noise}:d=${minDuration}`, '-f', 'null', '-'],
+      {maxBuffer: 16 * 1024 * 1024},
+    );
+    const freezes = parseFreezeDetect(stderr, durationSec);
+    const hasWarnings = freezes.length > 0;
+    const detail = freezes.map(f => `${f.startSec.toFixed(2)}s–${f.endSec.toFixed(2)}s (${f.durationSec.toFixed(2)}s)`).join(', ');
+    const summary = hasWarnings
+      ? `warning: ${freezes.length} freeze/blank span(s) >= ${minDuration}s detected [${detail}]`
+      : `ok: no freeze/blank spans >= ${minDuration}s (n=${noise})`;
+    return {noise, minDurationSec: minDuration, skipped: false, warningCount: freezes.length, hasWarnings, freezes, summary};
+  } catch (error) {
+    return {
+      noise,
+      minDurationSec: minDuration,
+      skipped: true,
+      warningCount: 0,
+      hasWarnings: false,
+      freezes: [],
+      error: error?.message ?? 'freezedetect failed',
+      summary: 'freezedetect unavailable (non-blocking)',
+    };
+  }
+}
+
+export async function contactSheet(output, options = {}) {
   const {stdout} = await runFile('ffprobe', ['-v', 'error', '-show_entries',
     'format=duration:stream=codec_type,codec_name,width,height,nb_frames,channels,sample_rate',
     '-of', 'json', output]);
   const probe = JSON.parse(stdout);
   const video = probe.streams.find(stream => stream.codec_type === 'video');
   const count = positive(video?.nb_frames, 'Decoded video frame count', true);
-  const sheet = path.join(path.dirname(output), path.parse(output).name + '-sheet.png');
-  const tileCount = 16;
-  const frames = Array.from({length: tileCount}, (_, i) => Math.floor(i * (count - 1) / (tileCount - 1)));
-  const source = count < tileCount ? `tpad=stop_mode=clone:stop=${tileCount - 1},trim=end_frame=${tileCount}` :
-    "select='" + frames.map(frame => 'eq(n,' + frame + ')').join('+') + "'";
-  const filter = source + ',scale=480:270,tile=4x4:padding=4:margin=4:color=black';
-  await runFile('ffmpeg', ['-v', 'error', '-y', '-i', output, '-vf', filter,
-    '-frames:v', '1', '-update', '1', sheet]);
-  return {path: sheet, durationSec: Number(probe.format.duration), width: video.width, height: video.height,
-    audioStreams: probe.streams.filter(stream => stream.codec_type === 'audio')};
+  const durationSec = Number(probe.format.duration);
+  const layout = planContactSheet(durationSec, options);
+  const dir = path.dirname(output);
+  const stem = path.parse(output).name;
+  const allFrames = Array.from(
+    {length: layout.totalTiles},
+    (_, i) => layout.totalTiles === 1 ? 0 : Math.floor(i * (count - 1) / (layout.totalTiles - 1)),
+  );
+  const scaleAndPad = `scale=${layout.tileWidth}:${layout.tileHeight}:force_original_aspect_ratio=decrease,` +
+    `pad=${layout.tileWidth}:${layout.tileHeight}:(ow-iw)/2:(oh-ih)/2:color=black`;
+  const tileFilter = `tile=${layout.cols}x${layout.rows}:padding=${layout.padding}:margin=${layout.margin}:color=black`;
+  const sheets = [];
+
+  for (let s = 0; s < layout.sheetCount; s++) {
+    const suffix = s === 0 ? '-sheet.png' : `-sheet-${String(s + 1).padStart(2, '0')}.png`;
+    const sheetPath = path.join(dir, stem + suffix);
+    const slice = allFrames.slice(s * layout.tilesPerSheet, (s + 1) * layout.tilesPerSheet);
+    const source = (layout.sheetCount === 1 && count < layout.tilesPerSheet)
+      ? `tpad=stop_mode=clone:stop=${layout.tilesPerSheet - 1},trim=end_frame=${layout.tilesPerSheet}`
+      : "select='" + slice.map(frame => 'eq(n,' + frame + ')').join('+') + "'";
+    const filter = `${source},${scaleAndPad},${tileFilter}`;
+    await runFile('ffmpeg', ['-v', 'error', '-y', '-i', output, '-vf', filter,
+      '-frames:v', '1', '-update', '1', sheetPath]);
+    sheets.push(sheetPath);
+  }
+
+  const freezeDetect = await detectFreezes(output, {
+    noise: options.freezeNoise ?? 0.004,
+    minDuration: options.freezeDuration ?? 3.5,
+    durationSec,
+    force: options.forceFreezeDetect === true,
+  });
+  if (freezeDetect.hasWarnings) {
+    console.error(`[fast-scaffold][freezedetect] ${freezeDetect.summary}`);
+  }
+  const result = {
+    path: sheets[0],
+    sheets,
+    layout,
+    durationSec,
+    width: video.width,
+    height: video.height,
+    audioStreams: probe.streams.filter(stream => stream.codec_type === 'audio'),
+    freezeDetect,
+  };
+  const reportPath = path.join(dir, stem + '-sheet.json');
+  await fs.writeFile(reportPath, JSON.stringify({
+    output: path.basename(output),
+    sheets: sheets.map(file => path.basename(file)),
+    layout,
+    durationSec,
+    width: video.width,
+    height: video.height,
+    freezeDetect,
+  }, null, 2) + '\n', 'utf8');
+  return {...result, reportPath};
 }
 
 function replaceExportedConst(source, name, value) {
@@ -744,8 +970,14 @@ export async function resolveRenderPlan(project, options) {
   if (!['preview', 'final'].includes(mode)) throw new Error('--mode must be preview or final');
   const workers = positive(options.workers ?? 6, '--workers', true);
   if (workers > 16) throw new Error('--workers must be at most 16');
-  const defaultFps = mode === 'preview' ? 30 : 30;
-  const fps = options.fps ? positive(options.fps, '--fps') : defaultFps;
+  const defaultFps = 30;
+  const fps = options.fps !== undefined ? boundedNumber(options.fps, '--fps', 1, 240) : defaultFps;
+  const grain = options.grain !== undefined ? boundedNumber(options.grain, '--grain', 0, 100) : null;
+  const subframes = options.subframes !== undefined ? boundedNumber(options.subframes, '--subframes', 1, 32, true) : null;
+  const dpr = options.dpr !== undefined ? boundedNumber(options.dpr, '--dpr', 1, 4) : null;
+  const shutter = options.shutter !== undefined ? boundedNumber(options.shutter, '--shutter', 0, 1) : null;
+  const crf = options.crf !== undefined ? boundedNumber(options.crf, '--crf', 0, 51) : null;
+  const png = options.png === true;
   const [size, defaultOut] = mode === 'preview'
     ? ['1280x720', 'out/preview-720p.mp4']
     : ['1920x1080', 'out/final-1080p.mp4'];
@@ -763,10 +995,24 @@ export async function resolveRenderPlan(project, options) {
     '--fps', String(fps), '--workers', String(workers)];
   if (useHw) args.push('--hw');
   else if (mode === 'preview') args.push('--preset', 'veryfast');
+  if (grain !== null) args.push('--grain', String(grain));
+  if (subframes !== null) args.push('--subframes', String(subframes));
+  for (const name of ['blur-windows', 'blur-subframes']) {
+    if (options[name] !== undefined) args.push('--' + name, String(options[name]));
+  }
+  if (dpr !== null) args.push('--dpr', String(dpr));
+  if (shutter !== null) args.push('--shutter', String(shutter));
+  if (crf !== null) args.push('--crf', String(crf));
+  if (png) args.push('--png');
   if (audio) args.push('--audio', audio);
   if (alsoSilent) args.push('--also-silent', alsoSilent);
   if (options['no-subtitles'] === true) args.push('--q', 'nosub=1');
-  return {mode, size, fps, workers, output, alsoSilent, hw: useHw, audio, silent: !audio, subtitles: !options['no-subtitles'], args};
+  return {
+    mode, size, fps, workers, output, alsoSilent, hw: useHw, audio,
+    silent: !audio, subtitles: !options['no-subtitles'],
+    grain, subframes, dpr, shutter, crf, png,
+    args,
+  };
 }
 
 async function render(project, options) {
@@ -785,10 +1031,55 @@ async function render(project, options) {
       });
     });
     const sheet = options.sheet ? await contactSheet(output) : null;
+    const freezeCheck = sheet?.freezeDetect;
+    // Report after publication. A QA failure cannot withhold a successfully encoded video.
+    void analyzeVideoEnergy(output, {
+      freezes: freezeCheck && !freezeCheck.error ? freezeCheck.freezes : undefined, noAudio: silent,
+    }).then(qa => console.error(energySummary(qa))).catch(error => console.error('[energy QA] ' + error.message));
     return {mode, output, alsoSilent, hw, elapsedSec: (performance.now() - start) / 1000, size, fps, workers, silent, subtitles, sheet};
   } finally {
     await fs.rm(tmp, {recursive: true, force: true});
   }
+}
+
+// Publish the manifest last. Exclusive links keep pre-existing frames intact if an export collides.
+export async function extractClipFrames(video, options = {}) {
+  if (!video || !options.out) throw new Error('Expected a video path and --out <dir>');
+  const source = path.resolve(video), out = path.resolve(options.out);
+  const fps = positive(options.fps ?? 30, '--fps');
+  const width = positive(options.width ?? 1280, '--width', true);
+  const quality = boundedNumber(options.quality ?? 3, '--quality', 1, 31, true);
+  const start = boundedNumber(options.start ?? 0, '--start', 0, Number.MAX_SAFE_INTEGER);
+  const duration = options.duration === undefined ? null : positive(options.duration, '--duration');
+  await fs.mkdir(out, {recursive: true});
+  const lock = path.join(out, '.extract-clip-frames');
+  await fs.mkdir(lock);
+  const published = [];
+  try {
+    if ((await fs.readdir(out)).some(name => name === 'manifest.json' || /^f_\d+\.jpg$/.test(name)))
+      throw new Error('Output already contains a frame sequence: ' + out);
+    const pattern = 'f_%05d.jpg';
+    await runFile('ffmpeg', ['-nostdin','-v','error','-ss',String(start),'-i',source,'-map','0:v:0',
+      ...(duration === null ? [] : ['-t',String(duration)]), '-vf', `fps=${fps},scale=${width}:-2,setsar=1`,
+      '-q:v',String(quality),'-fps_mode','vfr',path.join(lock,pattern)]);
+    const files = (await fs.readdir(lock)).filter(f => /^f_\d+\.jpg$/.test(f)).sort();
+    if (!files.length) throw new Error('The selected interval contains no frames');
+    const {stdout} = await runFile('ffprobe', ['-v','error','-select_streams','v:0','-show_entries',
+      'stream=width,height','-of','json',path.join(lock,files[0])]);
+    const dimensions = JSON.parse(stdout).streams[0];
+    const manifest = {version: 1, source: path.basename(source), fps, frameCount: files.length,
+      width: dimensions.width, height: dimensions.height, pattern};
+    await fs.writeFile(path.join(lock,'manifest.json'), JSON.stringify(manifest,null,2) + '\n');
+    for (const name of [...files,'manifest.json']) {
+      const target = path.join(out,name);
+      await fs.link(path.join(lock,name),target);
+      published.push(target);
+    }
+    return manifest;
+  } catch (error) {
+    for (const target of published) await fs.unlink(target);
+    throw error;
+  } finally { await fs.rm(lock,{recursive:true,force:true}); }
 }
 
 async function main([command, ...args]) {
@@ -797,6 +1088,12 @@ async function main([command, ...args]) {
     return;
   }
   if (!Object.hasOwn(OPTIONS, command)) throw new Error('Unknown command: ' + command + '\n' + HELP);
+  if (command === 'extract-clip-frames') {
+    const {values, positionals} = parseArgs({args, allowPositionals: true, options: OPTIONS[command]});
+    if (positionals.length !== 1) throw new Error('Expected exactly one video path');
+    console.log(JSON.stringify(await extractClipFrames(positionals[0], values)));
+    return;
+  }
   const {values} = parseArgs({args, options: {project: str, ...OPTIONS[command]}});
   if (!values.project) throw new Error('--project <dir> is required');
   const project = path.resolve(values.project);

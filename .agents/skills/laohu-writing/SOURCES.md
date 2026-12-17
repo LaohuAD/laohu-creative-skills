@@ -123,3 +123,42 @@
      - Dan Sperber & Deirdre Wilson, *Relevance: Communication and Cognition*（1986 / 1995）→ 关联效费比与泄气试金石；
      - P. R. R. White, *An Introductory Tour Through Appraisal Theory*（Graduation: Force & Focus）＋ 吕叔湘《现代汉语八百词》／聂仁发（2017）／李明静、洪文婷（2022）→ 评价力度两轴、态度与事实分离及高危汉语关系词语义承诺边界；
      - Matthew S. McGlone & Jessica Tofighbakhsh, “Birds of a Feather Flock Conjointly (?): Rhyme as Reason in Aphorisms”（2000, *Psychological Science*, 11(5), 424–428）→ 将韵律流畅度与语义前提支持分别复读检验。
+- **v12.2（2026-12-11，经 v5 隔离对比与乱序留出验证并获老胡确认合入，补齐宏观问题链排骨、三步决策剪裁与理论术语 1-to-1 高激活咬合）**：
+  - Craige Roberts, “Information Structure in Discourse: Towards an Integrated Formal Theory of Pragmatics”（1996 稿 / 2012, *Semantics & Pragmatics*）→ `QUD` 待决问题树（`Big Question`、`Sub-question`、`QUD Stack` 闭栈与极性归组、`Relevance`、`Focus` 首句对位）；
+  - Teun A. van Dijk, *Macrostructures: An Interdisciplinary Study of Global Structures in Discourse*（1980）→ 宏观三规则 `Deletion`（删除无关背景史）、`Generalization`（归并次要并列项）、`Construction`（抽离有用碎片迁入对应决策节）；
+  - Barbara Minto *The Pyramid Principle*（`Vertical Q-A Dialogue` 纵向问答链）× George Loewenstein（1994, *Information Gap Theory*，`Moderate Baseline → Tip-of-the-Tongue Gap`）；
+  - Douglas Biber（1988, *Variation across Speech and Writing*，第一维度 `Involved vs. Informational Production`）、Ken Hyland（2005，`Stance` 模型；*更正：v12.2 原注误将 `Epistemic Stance` 与 `Affect` 二分归于 Hyland，`Affect` 实属上文 Martin & White 的 Appraisal Theory，完整模型见下方 v12.3-sandbox 条目*）、Arthur Koestler（`Bisociation`，`Setup → Punchline` 双域闭环）与 Randolph Quirk 等（`End-Weight Principle` 尾重原则）。
+- **v12.3-sandbox（2026-12-11，档二保核整理：恢复 v12.1 十项流失资产 ＋ 保留 v12.2 五项有效资产，替换五桶并列模板为因果推进链与完整读者参与模型；以下书目均为元数据与机制概括，不含未核实逐字原话）**：
+  - **新增理论与精确出处**：
+    - Murray S. Davis（1971）, “That's Interesting! Towards a Phenomenology of Sociology and a Sociology of Phenomenology”, *Philosophy of the Social Sciences*, 1(4), 309–344 → 有趣性理论（`Assumed-Ground` 默认共识 → 否定弱持有假设，避开 `That's obvious!` 与 `That's absurd!` 两极）；
+    - Tom Trabasso & Paul van den Broek（1985）, “Causal thinking and the representation of narrative events”, *Journal of Memory and Language*, 24(5), 612–630 → 因果网络模型（`Causal Chain` 因果主干链、`Causal Connectivity` 因果连通度、`Dead-End` 死胡同并列节点），配合重新激活的 Randy Olson（2015）, *Houston, We Have a Narrative*, University of Chicago Press（`AAA` 并列堆砌 vs `ABT` 因果转折弧）替代硬编码五桶分类模板；
+    - Michael Hoey（2001）, *Textual Interaction: An Introduction to Written Discourse Analysis*, Routledge → 语篇交互理论（`Writer-in-the-Text` × `Reader-in-the-Text` 模拟即时对话与 `Anticipated Objection` 预期异议回应）；
+  - **修正与重新激活的既有来源**：
+    - Ken Hyland（2005）, “Stance and engagement: a model of interaction in academic discourse”, *Discourse Studies*, 7(2), 173–192 → 修正 v12.2 术语嫁接错误，补全 `Stance`（`Hedges` / `Boosters` / `Attitude Markers` / `Self-Mention`）× `Engagement`（`Reader Pronouns` / `Directives` / `Questions` / `Shared Knowledge` / `Personal Asides`）共 9 项交互子机制，区分于虚假心理汇报（`Self-Narrated Affect`）；
+    - Karl Maton（2013）, “Making semantic waves: A key to cumulative knowledge-building”, *Linguistics and Education*, 24(1), 8–22（续接上文 §三条目）→ 重新激活 `Semantic Gravity (SG)` × `Semantic Density (SD)` 与 `Unpacking` ↔ `Repacking` 垂直往返；
+  - **规则体系同步更新**：① 拆分任务形态，重构百科式旧稿默认走「T 形单点重框裁剪」，同时保留「忠实整理」「全料保真洗顺」与「局部修订 / 授权原创」；② 单点深挖轨显式二分「悖论推演轨」与「体验发现轨」，保留「全量参考轨」；③ 将 Roberts *QUD* 降级为局部节内焦点卫生；④ 同步对齐 `pre-design.md`、`prose-polish.md`、`laohu-writing-spoken`、`laohu-writing-condense` 与 `laohu-writing-gzh`。
+- **v12.4-sandbox（2026-12-11，补齐“内容高惊奇 × 表达高流畅”玻璃透明母律、交互式元话语换挡离合器、汉语韵律双音节化、脱稿重立题机制及规则词面启动排毒；以下书目为元数据与机制概括）**：
+  - Rolf Reber, Norbert Schwarz & Piotr Winkielman（2004）, “Processing fluency and aesthetic pleasure: Is beauty in the perceiver's processing experience?”, *Personality and Social Psychology Review*, 8(4), 364–382 → 加工流畅度效应（高流畅度被无意识体验为自然、舒适、真诚与可信，与前文 Oppenheimer 2006 互证）；
+  - Roger Levy（2008）, “Expectation-based syntactic comprehension”, *Cognition*, 106(3), 1126–1177 → 预期惊奇度理论（`Surprisal`，阅读耗力与词面不可预测度成正比 → 低可预测性只配置在观点、事实反差与洞察，功能词/连接词/日常动词与评价词保持极低惊奇度）；
+  - Alison Wray（2002）, *Formulaic Language and the Lexicon*, Cambridge University Press → 预制语块理论（`Formulaic Sequences` 整块提取降低处理摩擦）；
+  - Ken Hyland（2005）, *Metadiscourse: Exploring Interaction in Writing*, Continuum → 交互式元话语（`Interactive Metadiscourse` 中的 `Transition Markers` 与 `Frame Markers` 承担话题与情绪极性换挡离合器职能，区别于零信息官话评语与全文目录）；
+  - 冯胜利（1997；2009 修订版）, 《汉语的韵律、词法与句法》, 北京大学出版社 → 汉语韵律词与标准双音节音步（`Prosodic Word & Disyllabic Foot` → 明确「单句单功能 ≠ 压缩字数」，日常动词与评价优先完整舒展双音节通用汉语）。
+  - 同步在 `SKILL.md` 新增第 6 类任务形态「脱稿重立题（剥离旧稿文章外壳、仅取纯事实与保留素材另起切口骨架）」、补实开头 `Front-Loading × Relevance Theory × Loss Aversion`、清洗规则与偏好文件自身易反渗的紧缩工作词，并修正 `prose-polish.md`（十类分诊表）、`laohu-writing-spoken/SKILL.md`（口播换挡软着陆缓冲）、`laohu-writing-condense/SKILL.md`（小标题零自造压缩词）与 `laohu-topic/SKILL.md`（封闭/禁网任务 0 加载 `live-sourcing.md`）。
+- **v12.5-sandbox（2026-12-11，档一局部精准微创：保留全套既有规则与理论架构 0 删减，专锁“衔接问答 / 情绪调节与幽默进出 / 转折换挡缓冲 / 段落定论收口”四类接口的条件约束；以下书目为元数据与机制概括）**：
+  - Douglas Biber & Susan Conrad（2009）, *Register, Genre, and Style*, Cambridge University Press → 语域与人际基调包络一致律（进出调侃与转折句前后 1 句留在同一平视说话人语域，避免单句内多腔调撞车）；
+  - Penelope Brown & Stephen C. Levinson（1987）, *Politeness: Some Universals in Language Usage*, Cambridge University Press → 礼貌理论与面子威胁（`FTA` → 问答与衔接接口零身份门槛预审、去讲台提醒前缀与强预设打断句模）；
+  - H. Paul Grice（1975）, “Logic and Conversation” → 合作原则量准则（`Quantity`）与关系准则（`Relation`），配合 `Question-Answer Congruence`（问完立刻兑现核心答案，轻量引子逗号直连答案不欠债，段落定论零复读与零同义注水）；
+  - 赵元任（Yuen Ren Chao, 1968）, *A Grammar of Spoken Chinese*（《汉语口语语法》）＆ 沈家煊（2012）, 《“零句”和“流水句”——为赵元任先生诞辰120周年而作》, 《中国语文》2012 年第 5 期 → 话题–说明结构与汉语流水句（在保留完整前提与条件的前提下，将英文式超长前置定语与抽象名词化拆为动词驱动的顺流短分句）。
+  - 仅修订 `SKILL.md` 四处接口条款、`skills/laohu-writing-spoken/SKILL.md` L17、`skills/laohu-writing-condense/SKILL.md` L29 与 `references/prose-polish.md` 新增 §二「四类接口独立联查」（其余实质内容写作条款与 `laohu-topic` 保持不动）。
+- **v12.6-sandbox（2026-12-11，档一局部精准微创：将文口语态分家前置至第 1 步动笔前，新增反语法隐喻事件解压与空壳名词实指化；以下书目为元数据与机制概括）**：
+  - M.A.K. Halliday（1985 / 1989, Oxford University Press）, *Spoken and Written Language* → 书面语（`High Lexical Density, Low Grammatical Intricacy`）与口语（`Low Lexical Density, High Grammatical Intricacy`）双通道前置分流，及反 `Grammatical Metaphor`（解开压扁成四字宾语的事件短语，文章用完整从句、口播拆回带主谓的小分句）；
+  - Hans-Jörg Schmid（2000, Mouton de Gruyter）, *English Abstract Nouns as Conceptual Shells: From Corpus to Cognition* → `Shell Nouns` 与 `Shell-Content Pairing`（写具体得失与影响时不拿无具体指向的抽象空壳名词占位，直接写出读者看得见的变化）。
+  - 同步修订 `SKILL.md`、`skills/laohu-writing-gzh/SKILL.md`、`skills/laohu-writing-spoken/SKILL.md`、`references/prose-polish.md`（新增 §二.5 文口纯度与空壳联查及「最多／至少／超过不修饰区间」核对）。
+- **v12.7-sandbox（2026-12-12，档一局部精准微创，追溯 `AUDIT-SPK-01 ~ 05`：纯文章轨与既有理论 0 删减，专修口播层的“议论文段首戴帽、蛇形长句零短段、过渡过矫直抄、专栏比喻套词与偏密朗诵符”，确立 C 轨场景自适应双声口与单句切拍起伏；以下书目为元数据与机制概括）**：
+  - Wallace Chafe（1994）, *Discourse, Consciousness, and Time: The Flow and Displacement of Conscious Experience in Speaking and Writing*, University of Chicago Press → 语调单位与单一新意念约束（`Intonation Units` & `One New Idea Constraint` → 口播分句尽量约 4–12 字一气、每分句只送出 1 个新意念，整句约 12–30 字为主，展开段间穿插 40 字以内短段换气，避免超长蛇形单句与等厚砖墙）；
+  - Deborah Tannen（1989；2nd ed. 2007）, *Talking Voices: Repetition, Dialogue, and Imagery in Conversational Discourse*, Cambridge University Press → 口语卷入策略（`Involvement Strategies` → 用具体日常动作、真实物件与朴素还原对话替代抽象评论员比喻外壳与晚会升华结尾）；
+  - Peter Elbow（2012）, *Vernacular Eloquence: What Speech Can Bring to Writing*, Oxford University Press → 口语语法流（`Vernacular Eloquence` → 废除“像议论文把论点摆在段首”的书面要求，改按真人开口说话的推进顺序展开：眼前事／具体场景／轻转折／5–12 字直问 → 因果推演 → 顺嘴落稳）。
+  - 同步修订 `skills/laohu-writing-spoken/SKILL.md`（主改项，含 C 轨公开资料清醒面聊 / 亲手实测现场分享自适应、同篇单句单功能正经/吐槽切拍、大节点 2–3 次整句软着陆与常规相邻段 7–8 成轻接、幽默按因果顺位安放、`【】` 降至每分钟约 1–2 处）、`SKILL.md`（仅 L39 / L77 / L148 三处口播指向短语，纯文章轨零改动）、`references/prose-polish.md`（§一 row 3 频次区分与 §二.5 ② 四类朗诵播报病快检）。
+- **v12.8-sandbox（2026-12-12，档一局部精准微创，追溯 `AUDIT-GZH-01 ~ 04`：`laohu-writing-spoken` 与既有理论 0 改动，将 `v12.7` 口播已验证的四项同源原理按阅读媒介物理规律转译进公众号文章轨，复用 Chafe 1994 *Intonation Units*、Tannen 1989/2007 *Talking Voices*、Elbow 2012 *Vernacular Eloquence* 与 Biber & Conrad 2009 *Register Variation*，不重复增列书目）**：
+  - 修订 `skills/laohu-writing-gzh/SKILL.md`（主改项：保留书面精准、表格、双币种明细与 `##` 导航，补入 C 轨场景自适应双温度与“该严肃时严肃、该有人味时有人味”单句单功能切拍、手机竖屏短句分句呼吸律〔约 5–13 字分句 / 14–32 字整句为主，只切句号不压字〕、自然思考推进与节尾 7–8 成轻衔接、素颜具体词与真实收尾、加粗不每节末尾机械打卡）；
+  - 同步对齐 `SKILL.md`（仅 L38 / L146 两处文章轨短语，口播轨零改动）、`references/prose-polish.md`（§二.5 ① 增补四类文章同源僵硬病快检，② 口播零改动）。

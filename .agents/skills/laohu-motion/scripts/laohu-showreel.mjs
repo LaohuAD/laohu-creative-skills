@@ -743,11 +743,10 @@ function makeInputBundle(currentSpec, pageLimit = inputPageLimit) {
   if (!Number.isInteger(pageLimit) || pageLimit < 2000 || pageLimit > inputPageLimit) fail(`--page-characters 必须是 2000–${inputPageLimit} 之间的整数。`);
   const catalogText = callResourceCli(['resource-overview', '--scope', 'global-map'], { json: false });
   const catalogBinding = sha256(Buffer.from(catalogText));
-  const styleIndexPath = 'templates/styles/index.json';
-  const indexBytes = fs.readFileSync(path.join(skillRoot, styleIndexPath));
-  const styleIndexSha256 = sha256(indexBytes);
+  const binding = callResourceCli(['index-binding']);
+  const styleIndexSha256 = binding.sha256;
   const sources = [
-    { id: 'formal-style-index', sourcePath: styleIndexPath, bytes: indexBytes.length, sha256: styleIndexSha256 },
+    { id: 'formal-style-index', sourcePath: binding.sourcePath, bytes: binding.bytes, sha256: styleIndexSha256 },
     { id: 'global-map', sourcePath: 'scripts/laohu-styles.py resource-overview --scope global-map',
       bytes: Buffer.byteLength(catalogText), sha256: catalogBinding },
   ];
