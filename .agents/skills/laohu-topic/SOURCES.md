@@ -11,6 +11,7 @@
 - **使用与满足、待办任务与信息觅食**：Elihu Katz, Jay G. Blumler & Michael Gurevitch, *Uses and Gratifications*（1974，本地凝练为认知／实用／情绪／社交／审美五大核心价值主次总账）；Clayton Christensen / Christensen Institute, *Jobs to Be Done*；Peter Pirolli & Stuart Card, *Information Foraging*（1999，用于当天全网大众热潮 × 赛道一手源双轨采风与信息气味核对）。
 - **预期违背、时机窗口与激励排雷**：Judee Burgoon, *Expectancy Violation Theory*（1978）；古希腊修辞学**时机恰当性（*Kairos*）**与亚里士多德 ***Ethos***（为什么是现在 × 为什么是你双锚）；Leonid Hurwicz（机制设计激励相容, 1972）；Charlie Munger（逆向思考）与 Gary Klein（事前验尸 *Pre-Mortem*），收敛为 `references/pre-analysis.md` 深度工坊与评论区最高赞反驳预演。
 - **原创叙事、抒情与媒介平视**：亚里士多德 *Catharsis* 与双向力量拉扯（冲动 × 阻力）；Edward Bullough, *Psychical Distance*（1912）；Wolfgang Iser, *Gap of Indeterminacy*（接受美学召唤空白）；Marshall McLuhan, *Medium Specificity*（大媒介长板平视）；T. S. Eliot, *Objective Correlative*（1919）。
+- **有趣性理论、问题化与信号理论**：Murray S. Davis, “That's Interesting! Towards a Phenomenology of Sociology and a Sociology of Phenomenology”（1971, *Philosophy of the Social Sciences*, 1(4), 309–344，`Assumed-Ground` 默认共识击穿检验，防 `That's obvious!` 正确废话与 `That's absurd!` 无据怪论；仅作书目元数据与机制概括）；*Problematization*（问题化方法：区分原始素材与成品命题，质询并淘汰默认平庸外壳）；*Signaling Theory*（信号理论：区分低成本通用整理与不可伪造的三类稀缺供给信号）。
 - **选材原型、传播记忆与渐进交互封装**：Eleanor Rosch（原型效应, 1975）、Daniel Kahneman（可得性启发法）、Dedre Gentner（结构映射理论, 1983）与 Jonah Berger（*Contagious*, STEPPS）；John Sweller（认知负荷理论 *Cognitive Load Theory*, 1988）与 Jakob Nielsen（渐进式信息披露 *Progressive Disclosure*，支撑「顶部极简百分制评分目录 → 最高分一对一零间隔深拆 → 回复编号按需点选拆解」的舒适阅读与多轮交互流）；Barbara Minto（金字塔原理）、David Parnas（信息隐藏与接口封装）、Noam Chomsky & Charles Fillmore（选择限制／同域搭配）。
 
 ## 本土实战与开源方法整合
@@ -26,6 +27,8 @@
 ## 演进摘要
 
 - **2026-12-03（保核结构整理 v2.2 · 宽口倒金字塔 × 极简评分目录 × 一对一零间隔渐进深拆）**：经多轮沙箱实证与人类终审定稿，① 顶层显式确立「带爆款／现象主动联网深拆」与「只报赛道查当天双轨最热」两大高频入口；② 确立「面向作者的冷静分析 ＋ 新闻播报式直白陈述」口吻（0 观众文章悬念腔），采用「顶部极简百分制整数评分目录表（只放标题与分维参考分，零详情堆砌）→ 仅将综合推荐指数最高的 A 一对一贴身拆透（新闻背景紧贴拆解零间隔，讲透怎么把价值和情绪体现得淋漓尽致）→ 单一首推交接简报 → 回复编号按需深拆 B/C/D」的渐进交互范式；③ 引入市场五级认知阶梯（*Five Stages of Awareness*）、社会学想象力（*The Sociological Imagination*）与双钻模型，撑大受众开口、挖穿隐藏结构现象并确保变现导流血脉同根，强化评论区高赞反驳预演与事实／岗位口径零滑移底线；④ 拆出 `laohu-topic-public` 与 `laohu-topic-creative` 两份强异质 L3 实现零串味，提纯 4 份按需参考并校准生态与评测集。
+- **2026-12-10（T 形单点深挖与稀缺三源更新）**：引入 *Problematization* 问题化方法覆盖热搜标题、官方通稿、大佬演讲目录与模型第一反应，明确淘汰公域“功能全盘点 / 框架按层百科 / N 大红利拼盘”默认外壳并转向宽口单点升维；以 *Signaling Theory* 确立稀缺利他三源（一手亲历与真实代价 / 作者已有深研与方法资产映射 / 公开素材中的发现权与纵深穿透）及严格身份分界，并在交接简报中补齐淘汰公版拍法、作者一手素材缺口、独特供给锚点与详略裁剪边界。
+- **2026-12-11（sandbox 微创强化）**：① 主文第 2 步显性命名「宽入口 × 纵深一竖（T 形单点结构）」，联动 `references/live-sourcing.md` 的 `HV` 横纵交叉盲区，并新增 Davis（1971）`Assumed-Ground` 假设击穿 1 句试金石；② 主文第 3 步交接简报第 1、4、5 项分别补齐 `X → Y → Z` 认知跃迁弧、1–2 个约 10 分钟可完成的写前微实测动作与建议叙事轨（悖论推演 / 体验发现 / 全量参考）；③ `references/materials-and-production.md` §1 新增百科式旧稿重框条款；④ `skills/laohu-topic-public/SKILL.md` §3.2 显性接入 `HV` 横纵对照与 Davis `That's obvious!` 排雷。
 
 ## 本地适配边界
 

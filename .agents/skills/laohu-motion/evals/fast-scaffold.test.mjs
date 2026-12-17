@@ -195,7 +195,7 @@ test('smoke returns a failing JSON report when a project page is missing', async
   assert.deepEqual(report.frames, []);
 });
 
-test('contact sheet probes an MP4 and tiles sixteen decoded frames even when the clip is short', async t => {
+test('contact sheet probes an MP4 and tiles adaptive 960x540 frames even when the clip is short', async t => {
   for (const binary of ['ffmpeg', 'ffprobe']) {
     if (spawnSync(binary, ['-version']).error?.code === 'ENOENT') {
       t.skip(binary + ' is not installed');
@@ -214,8 +214,11 @@ test('contact sheet probes an MP4 and tiles sixteen decoded frames even when the
     assert.deepEqual([sheet.width, sheet.height], [64, 36]);
     assert.equal(sheet.audioStreams.length, 1);
     assert.equal(sheet.audioStreams[0].codec_name, 'aac');
+    assert.equal(sheet.layout.tileWidth, 960);
+    assert.equal(sheet.layout.tileHeight, 540);
+    assert.equal(sheet.freezeDetect.hasWarnings, false);
     const png = await fs.readFile(sheet.path);
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1940, 1100]);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1932, 1092]);
   }
 });
 

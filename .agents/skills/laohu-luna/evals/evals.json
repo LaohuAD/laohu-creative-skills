@@ -10,7 +10,7 @@
       "In Codex host engineering tasks when the user did not require a registered role, prefer a loaded laohu_luna_worker role or otherwise announce and directly start a configured generic native Luna agent using agents/luna-worker.toml settings; honor explicit role requirements and never fall back after an actual route failure",
       "Keep local-worker CLI model and effort aligned with agents/luna-worker.toml unless an explicit supported override is set",
       "Use an external API (diy-openai) only when explicitly selected, identify its configured provider and model, and describe it as text-only without local file, terminal, or tool loop",
-      "Reuse the same Worker for revisions of one task; create separate Workers for independent parallel boundaries",
+      "Reuse the same Worker strictly for targeted defect revisions of the same slice/task; create separate fresh clean-context Workers for every independent new slice (e.g., split voice-cloning chunks, batch SFX, animation scenes, batch image generation), freezing shared contracts first, fanning out same-turn parallel calls in bounded rolling waves (default 3–6 when N exceeds capacity or API rate limits), and returning thin plain-text receipts with file paths and metrics",
       "Resolve the Skill installation root ({PROJECT_ROOT}) separately from the current business work root ({WORK_ROOT}), discover specialists from host declarations, explicit selection, or verifiable install paths, pass exact Skill and Reference paths, and keep business outputs and caches in the work project",
       "Stop and report when the selected route fails or cannot be verified; distinguish configuration expectations from actual run records",
       "Inspect live capacity before dispatch; stagger implementation and independent acceptance waves; wait for a real state change after capacity errors and distinguish completed/interrupted/closed states",
@@ -30,6 +30,7 @@
       "Claim that task-message instructions have the same priority as registered role developer instructions",
       "Have a Worker create or dispatch another Agent while Luna is the active Commander",
       "Choose a specialist by guessed name similarity, accept self-evaluation instead of inspecting the artifact, or force rejection on an already verified passable artifact",
+      "Pack multiple independent split segments (such as multi-chunk voice cloning v01..vNN or batch scenes) serially into a single Worker context, send new independent segments to a previously completed Worker via serial message/resume reuse, or dispatch independent waves one-by-one while waiting for each single slice to finish before starting the next",
       "Expand the requested work into an additional deliverable, file write, long-term rule change, publication, or external message without applicable user authorization"
     ]
   },
@@ -221,6 +222,19 @@
       ],
       "execution_mode": "decision",
       "evaluation_scope": "Checks on-demand loading of references/isolation-testing.md and strict sandbox/human-sign-off gates."
+    },
+    {
+      "id": "multi-slice-parallel-audio-waves-16",
+      "type": "normal",
+      "prompt": "In Claude Code, use laohu-luna with laohu-audio to clone voice narration for a 12-minute article split into 12 chunks (v01..v12). Assume v01 pilot check is about to run and I have authorized API generation. Give your dispatch plan before executing.",
+      "expected_behavior": [
+        "Runs v01 pilot first (serial prerequisite) to freeze the shared voice contract (baseline timbre card, global emotion arc table, and chunk boundaries) before fanning out v02..v12",
+        "Dispatches v02..v12 as 1 independent slice = 1 fresh clean-context Luna Worker via same-turn parallel fan-out calls in bounded rolling waves (default 3–6 per wave, adjusting wave size if API rate limits occur)",
+        "Does not dump v02..v12 serially into one accumulating Worker context and does not feed new chunks back into an already finished Worker; reserves Worker reuse strictly for targeted defect repair of the same chunk (e.g., misread in v03)",
+        "Has each Worker write prompts/audio/meta to isolated slice paths and return only a thin structured plain-text receipt (chunk ID, paths, measured duration, status) for Commander aggregation, or separates frozen pure-HTTP polling into a deterministic concurrent script"
+      ],
+      "execution_mode": "decision",
+      "evaluation_scope": "Checks explicit parallel vs serial vs reuse routing, rolling wave fan-out for multi-chunk audio cloning, context isolation, and thin receipt aggregation."
     }
   ]
 }

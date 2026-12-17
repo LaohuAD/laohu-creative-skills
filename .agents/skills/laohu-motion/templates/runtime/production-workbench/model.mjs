@@ -12,6 +12,7 @@ import { captionSourceCues, compileBriefTextMap, readBriefCaptionSource } from '
 import { captionManifestToSrt } from '../../../../laohu-asrcut/scripts/caption-manifest.mjs';
 
 import { materialViews, inputFiles, inputFolder, mediaTypes } from './materials.mjs';
+import { isDiscoverablePath, scanFingerprint, scanWorkspace } from './workspace-scan.mjs';
 
 export { parseSrt };
 
@@ -62,7 +63,9 @@ function subtitleSelection(root, candidates, designPlan, designError) {
   if (designError) return { subtitles: null, subtitleSources, subtitleIssue: '先修正 Brief 的讲述与字幕登记' };
   const configured = Array.isArray(candidates) ? [...new Set(candidates)] : null;
   if (!subtitleSources.length) {
-    return { subtitles: latestPresent(root, configured || ['双语字幕.srt', 'voice/双语字幕.srt', 'captions.srt']), subtitleSources };
+    const legacy = configured || ['双语字幕.srt', 'voice/双语字幕.srt', 'captions.srt'];
+    return { subtitles: latestPresent(root, legacy) ??
+      firstPresent(root, ['audio/subtitles_zh_v3.srt', 'audio/subtitles_zh.srt']), subtitleSources };
   }
   const designated = configured?.filter(file => subtitleSources.includes(file)) ?? [];
   const selected = subtitleSources.length === 1 ? subtitleSources[0] : designated.length === 1 ? designated[0] : null;
@@ -73,7 +76,8 @@ function subtitleSelection(root, candidates, designPlan, designError) {
 
 export function readSetup(root, options = {}) {
   const setup = read(root, configPath, {});
-  const voicePath = firstPresent(root, [setup.voice, 'voice/旁白.wav', 'audio/narration.wav', read(root, 'audio/narration.json')?.file]);
+  const voicePath = firstPresent(root, [setup.voice, 'voice/旁白.wav', 'audio/narration.wav', read(root, 'audio/narration.json')?.file,
+    'sound/voice_bgm_v3/voice_bgm_master_48k.wav', 'audio/voice_master_48k.wav']);
   const briefFile = optionalFile(root, 'brief.md');
   const brief = briefFile ? fs.readFileSync(briefFile, 'utf8') : '';
   let designPlan = null, designError = null;
@@ -91,13 +95,17 @@ export function readSetup(root, options = {}) {
   const captionManifests = [...new Set(extraSceneInputs.filter(file => /(?:^|\/)caption-manifest\.json$/iu.test(file)))];
   const captionManifest = captionManifests.length === 1 ? captionManifests[0] : null;
   const page = firstPresent(root, [setup.page, 'index.html']);
+  const mix = firstPresent(root, [options.audio, setup.mix, 'audio/final.wav', 'sound/mix_v3/mix-master.wav', 'sound/mix/mix-master.wav']);
+  const mixReport = /^sound\/mix(?:_v3)?\/mix-master\.wav$/.test(mix ?? '')
+    ? path.posix.dirname(mix) + '/mix-report.json' : null;
   return {
     chapterAxis: setup.chapterAxis, chapterPlan: setup.chapterPlan || [], userInputs: setup.userInputs || [],
     title: setup.title || path.basename(root), labels: setup.labels || {}, framePlan: setup.framePlan || [], page, ...subtitles, voicePath,
     designPlan, designError, captionManifest, explicitCaptions,
     voiceReceipt: setup.voiceReceipt || (voicePath && voicePath + '.artifact.json'),
-    mix: firstPresent(root, [options.audio, setup.mix, 'audio/final.wav']),
-    mixReceipt: setup.mixReceipt || 'audio/mix.json',
+    mix,
+    mixReceipt: setup.mixReceipt || firstPresent(root, ['audio/mix.json', mixReport, 'sound/mix_v3/mix-report.json', 'sound/mix/mix-report.json']) || 'audio/mix.json',
+    exported: setup.exported || null,
     covers: (setup.covers || []).filter(row => optionalFile(root, row.file)),
     extraSceneInputs,
   };
@@ -167,24 +175,58 @@ export function snapshot(root, setup) {
   const designInputs = setup.designPlan ? briefProductionInputs(setup.designPlan) : [];
   const stateFiles = [configPath, progressPath, inputPath, textMap, textCoverage, clipEvidence, 'brief.md',
     setup.subtitles, setup.voicePath, setup.voiceReceipt, setup.mix, setup.mixReceipt,
-    ...setup.covers.map(row => row.file), ...designInputs, 'out/final.mp4', 'qa/final/qa.json', 'qa/final.json'];
+    ...setup.covers.map(row => row.file), ...designInputs, setup.exported, 'timeline-plan.json',
+    'out/final.mp4', 'qa/final/qa.json', 'qa/final.json'];
   stateFiles.push(...(catalog.clips||[]).map(c=>c.file), ...(catalog.history||[]).map(c=>c.file), ...(read(root,inputPath,{})?.keyframeSet?.artifacts||[]).map(a=>a.path), 'chapter-index.json','chapter-navigation.json','chapter-metadata.json', ...inputFiles(root).map(a=>a.file), ...(setup.userInputs || []).map(a=>a.file));
-  const revision = sha(JSON.stringify([renderRevision, ...statKey(root, stateFiles)])).slice(0, 20);
+  const revision = sha(JSON.stringify([renderRevision, scanFingerprint(root), ...statKey(root, stateFiles)])).slice(0, 20);
   return { revision, renderRevision, sceneTextRevision };
 }
 
 export async function readClock(root) {
   const file = optionalFile(root, 'timeline.js');
-  if (!file) return { duration: 0, fps: 30, draft: true, shots: [], events: [], chapters: [] };
-  const isStarter = fs.readFileSync(file).equals(fs.readFileSync(new URL('../laohu-showreel/assets/starter/timeline.js', import.meta.url)));
-  // A fresh ESM process also reloads transitive clock-data imports.
-  const script = `const x = await import(process.argv[1]);
-    console.log(JSON.stringify({ duration: x.DUR, fps: x.FPS, draft: x.DRAFT,
-      shots: x.SHOTS, events: [x.CUES, x.ALL_EVENTS, x.EVENTS].filter(Array.isArray).flat(), chapters: x.CHAPTER_EVENTS }));`;
-  const { stdout } = await execute(process.execPath, ['--input-type=module', '-e', script, pathToFileURL(file).href],
-    { cwd: root, timeout: 5000, maxBuffer: 2 * 1024 * 1024 });
-  const result = JSON.parse(stdout.trim().split('\n').at(-1));
-  const duration = Number(result.duration) || 0;
+  let result = {}, isStarter = false;
+  if (file) {
+    isStarter = fs.readFileSync(file).equals(fs.readFileSync(new URL('../laohu-showreel/assets/starter/timeline.js', import.meta.url)));
+    const warp = optionalFile(root, 'shared/time-warp-v3.js');
+    // A fresh ESM process also reloads transitive clock-data imports.
+    const script = `const x = await import(process.argv[1]);
+      let duration = x.DUR, shots = x.SHOTS;
+      if (!(Number(duration) > 0) && Number(x.DURATION) > 0) {
+        duration = x.DURATION;
+        shots = x.SCENES;
+        let map = t => t;
+        if (process.argv[2]) {
+          try {
+            const warp = await import(process.argv[2]);
+            if (Number.isFinite(warp.DUR_V3) && warp.DUR_V3 > 0 && typeof warp.mapV1ToV3 === 'function') {
+              duration = warp.DUR_V3;
+              map = warp.mapV1ToV3;
+            }
+          } catch { /* Keep the authored scene clock while the optional warp is unavailable. */ }
+        }
+        if (Array.isArray(shots)) shots = shots.filter(row => row && typeof row.id === 'string').map(row => {
+          const t0 = row.t0 ?? row.start, t1 = row.t1 ?? row.end;
+          return { id: row.id, title: row.title, act: row.act, climate: row.climate,
+            t0: Number.isFinite(t0) ? map(t0) : null, t1: Number.isFinite(t1) ? map(t1) : null };
+        });
+      }
+      console.log(JSON.stringify({ duration, fps: x.FPS, draft: x.DRAFT, shots,
+        events: [x.CUES, x.ALL_EVENTS, x.EVENTS].filter(Array.isArray).flat(), chapters: x.CHAPTER_EVENTS }));`;
+    const { stdout } = await execute(process.execPath, ['--input-type=module', '-e', script, pathToFileURL(file).href,
+      ...(warp ? [pathToFileURL(warp).href] : [])], { cwd: root, timeout: 5000, maxBuffer: 2 * 1024 * 1024 });
+    result = JSON.parse(stdout.trim().split('\n').at(-1));
+  }
+  if (!(Number(result.duration) > 0)) {
+    let plan;
+    try { plan = read(root, 'timeline-plan.json'); } catch { /* A plan being written has no usable clock yet. */ }
+    const plannedDuration = Number(plan?.duration ?? plan?.duration_exact_sec ?? plan?.duration_sec);
+    const shots = Array.isArray(plan?.scenes) ? plan.scenes.filter(Boolean).map(row => ({
+      id: row.id, title: row.title, act: row.act, climate: row.climate, t0: row.t0 ?? row.start, t1: row.t1 ?? row.end,
+    })) : [];
+    result = { duration: plannedDuration, fps: plan?.fps ?? result.fps, draft: true, shots,
+      events: result.events, chapters: result.chapters };
+  }
+  const duration = Number(result.duration) > 0 && Number.isFinite(Number(result.duration)) ? Number(result.duration) : 0;
   const inClock = t => isRealTime(t) && t >= 0 && t <= duration + 1e-6;
   const intervals = list => (Array.isArray(list) ? list : []).filter(row =>
     typeof row?.id === 'string' && inClock(row.t0) && inClock(row.t1) && row.t1 > row.t0
@@ -217,7 +259,7 @@ function makeKeyframes(root, setup, clock, source, progress) {
   const published = [...frames.values()].sort((a,b) => a.time-b.time);
   const coverFrames = current.filter(row => row.frame?.source === 'cover' && optionalFile(root, row.path))
     .map(row => ({ file: row.path, name: setup.labels[row.frame.event] || row.frame.event, time: row.frame.timeSeconds }));
-  const labeledShots = clock.shots.map(shot => ({ ...shot, title: setup.labels[shot.id] || shot.id }));
+  const labeledShots = clock.shots.map(shot => ({ ...shot, title: setup.labels[shot.id] || shot.title || shot.id }));
   return { published, coverFrames, currentConfirmation, labeledShots };
 }
 
@@ -283,7 +325,17 @@ function stageRow(id, name, state, note, file) {
   return { id, name, state, note, ...(file ? { href: projectUrl(file) } : {}) };
 }
 
-export async function workbenchModel(root, setup, versions, options) {
+const stageIds = { style: 'cover', scenes: 'motion', narration: 'voice', audio: 'mix', review: 'export' };
+
+function readStageReports(rows) {
+  return Object.fromEntries(rows.filter(row => typeof row?.id === 'string').map(row => {
+    const fields = ['status', 'message', 'completed', 'next', 'waitingFor', 'done', 'total', 'updatedAt'];
+    return [stageIds[row.id] || row.id, Object.fromEntries(fields.flatMap(key =>
+      row[key] === undefined || row[key] === null ? [] : [[key, row[key]]]))];
+  }));
+}
+
+export async function workbenchModel(root, setup, versions, options = {}) {
   const clock = await readClock(root);
   if (!clock.duration && options.duration) clock.duration = options.duration;
   let designPlan = null, designError = setup.designError;
@@ -304,7 +356,6 @@ export async function workbenchModel(root, setup, versions, options) {
     .map(row => ({ t0: row.start, t1: row.start + row.duration, title: row.purpose, href: projectUrl(row.mp4.path) })) : [];
   const verification = read(root, clipEvidence, {});
   const voiceMeta = read(root, setup.voiceReceipt, {});
-  const audioMix = read(root, setup.mixReceipt, {});
   const srtCues = setup.explicitCaptions?.cues ?? (setup.subtitles ? parseSrt(fs.readFileSync(localFile(root, setup.subtitles), 'utf8')) : []);
   let subtitleIssue = setup.subtitleIssue, nativeSubtitlesMatch = false;
   if (!setup.explicitCaptions && setup.subtitleSources.length && setup.subtitles && setup.captionManifest) {
@@ -342,7 +393,7 @@ export async function workbenchModel(root, setup, versions, options) {
     .map(row => ({ id: row.sourceId, t0: row.targetRange.startSample/sampleRate, t1: row.targetRange.endSample/sampleRate })) : [];
   const segmentCount = new Set(clips.map(row => row.id)).size;
   const review = (progress.stages || []).find(row => row.id === 'review');
-  const exportFile = firstPresent(root, ['out/final.mp4']);
+  const exportFile = firstPresent(root, [setup.exported, 'out/final.mp4', 'out/final-1080p.mp4', 'out/final-nosub-1080p.mp4']);
   // Older projects have no versioned export receipt. A known newer render input disqualifies that file.
   const exportTime = exportFile && fs.statSync(localFile(root,exportFile)).mtimeMs;
   const text = controlledTextState(root);
@@ -382,6 +433,17 @@ export async function workbenchModel(root, setup, versions, options) {
     applies: (id,time) => { const uses = frameUses(id,time); return !uses.length || uses.some(c=>!edits[c.id]?.deleted && !edits[c.id]?.hidden); },
     activePlan: designError ? [] : currentDesign?.framePlan ?? (setup.framePlan.length ? setup.framePlan : null),
     validTime: t => Number.isFinite(t) && t>=0 && t<clock.duration, url:projectUrl, exists:file=>optionalFile(root,file) });
+  const hasClipCatalog = Boolean(catalog.clips?.length);
+  const stageReports = readStageReports(progress.stages || []);
+  const workspace = scanWorkspace(root, {
+    setup, clock, progress, captions, exportFile, exportCurrent, projectUrl, optionalFile, materials, hasClipCatalog,
+  });
+  const registeredInputs = new Set(materials.inputs.map(row => row.file));
+  for (const row of workspace.stageAssets.input) {
+    if (row.category === 'input' && !registeredInputs.has(row.rel)) {
+      materials.inputs.push({ file: row.rel, name: row.name, href: row.url, uses: [], stamp: null, source: 'project-dir' });
+    }
+  }
   const covers = materials.designFrames.map(f=>({name:f.title,href:f.file,time:f.time}));
   if (exportFile && !exported) materials.history.unshift({name:'前次导出的成片',kind:'历史导出',href:projectUrl(exportFile)});
   const implementationFrames = materials.designFrames.filter(f=>{
@@ -406,7 +468,11 @@ export async function workbenchModel(root, setup, versions, options) {
   const registeredVoice = catalog.clips?.some(c=>c.kind==='voice');
   const voiceInfo = registeredVoice ? materials.sound.voice.length+' 段本版配音' : [segmentCount ? segmentCount + ' 段新配音' : '', voiceDuration ? voiceDuration.toFixed(3) + ' 秒' : ''].filter(Boolean).join(' · ');
   const unbound = designPlan?.units.filter(unit => unit.timeState !== 'bound' || unit.issues.length).length ?? 0;
-  const stages = [
+  const mixFigures = [
+    workspace.metrics.lufs === null ? null : workspace.metrics.lufs + ' LUFS',
+    workspace.metrics.truePeak === null ? null : workspace.metrics.truePeak + ' dBTP',
+  ].filter(Boolean).join(' · ');
+  let stages = [
     stageRow('input', '采用的输入素材', materials.inputs.some(a=>a.uses.length) ? 'ready' : 'waiting',
       materials.inputs.some(a=>a.uses.length) ? '本版片段正在调用的用户素材' : '暂无已关联到本版片段的用户输入'),
     stageRow('voice', '配音', (registeredVoice ? materials.sound.voice.length : setup.voicePath) ? 'ready' : 'waiting', voiceInfo || '等候完整旁白', registeredVoice ? null : setup.voicePath),
@@ -422,13 +488,38 @@ export async function workbenchModel(root, setup, versions, options) {
     ...[['music','音乐'],['sfx','音效']].map(([id,name])=>stageRow(id,name,materials.sound[id].length?'ready':'waiting',
       materials.sound[id].length ? materials.sound[id].length+' 段已用于本版混音' : '暂无本版采用片段')),
     stageRow('mix', '混音', setup.mix ? 'ready' : 'waiting',
-      setup.mix ? audioMix.master ? `${audioMix.master.integratedLUFS} LUFS · ${audioMix.master.truePeakDbTP} dBTP` : '工程音轨可播放' : '等候完整混音', setup.mix),
+      setup.mix ? mixFigures || '工程音轨可播放' : '等候完整混音', setup.mix),
     stageRow('export', '成片评审 / 导出', qaCurrent ? 'checking' : exported || previewCurrent ? 'review' : review?.status === 'running' ? 'checking' : 'waiting',
       exported ? '成片文件已落盘，可打开评审' : review?.message || '等候本版审片和导出', exported),
   ];
+  if (!hasClipCatalog && !designError) {
+    const { stageAssets, metrics } = workspace;
+    const completeScenes = !clock.draft && clock.shots.length > 0 && clock.shots.every(shot =>
+      stageAssets.motion.some(scene => scene.id === shot.id));
+    const coverFrames = stageAssets.cover.filter(row => row.category === 'keyframe' || row.category === 'visual');
+    const inputCount = new Set([...materials.inputs.map(row => row.file), ...stageAssets.input.map(row => row.rel)]).size;
+    const readyByFiles = {
+      input: inputCount ? { state: 'ready', note: inputCount + ' 项输入素材' } : null,
+      cover: coverFrames.length ? { state: 'ready', note: coverFrames.length + ' 张关键帧与主视觉' } : null,
+      motion: metrics.sceneCount ? { state: completeScenes ? 'ready' : 'partial',
+        note: metrics.sceneCount + ' 个场景脚本' + (clock.shots.length ? ' · ' + clock.shots.length + ' 个时钟场景' : '') }
+        : { state: 'waiting', note: '等候场景脚本' },
+      music: stageAssets.music.length ? { state: 'ready', note: stageAssets.music[0].name } : null,
+      sfx: metrics.sfxFileCount ? { state: 'ready', note: `${metrics.sfxFileCount} 个音效文件 · ${metrics.sfxCueCount} 条落点` } : null,
+      export: exported ? { state: 'ready' } : workspace.exports.length || previewCurrent ?
+        { state: 'review', note: '可打开现有导出或预览进行评审' } : null,
+    };
+    stages = stages.map(stage => {
+      const report = stageReports[stage.id];
+      const failed = ['rework', 'failed', 'error', 'stopped'].includes(report?.status);
+      const evidence = failed || stage.state === 'rework' ? stage : { ...stage, ...readyByFiles[stage.id] };
+      const note = [...new Set([evidence.note, report?.message].filter(Boolean))].join(' · ');
+      return { ...evidence, state: failed ? 'rework' : evidence.state, note };
+    });
+  }
   return {
-    executionStages: Object.fromEntries((progress.stages || []).map(row => [
-      ({style:'cover',scenes:'motion',narration:'voice',audio:'mix',review:'export'})[row.id] || row.id, row.status])),
+    executionStages: Object.fromEntries((progress.stages || []).map(row => [stageIds[row.id] || row.id, row.status])),
+    stageReports, workspace,
     publishedShots: (progress.shots || []).filter(s=>s.preview?.directory && optionalFile(root,s.preview.directory+'/index.html')).map(s=>s.id),
     ...versions, title: setup.title, page: setup.page && projectUrl(setup.page), duration: clock.duration, projectPhase, directionSamples,
     directionConfirmationRecorded: frameSet.currentConfirmation,
@@ -454,13 +545,21 @@ export function visibleProjectFile(root, setup, relative) {
     ...setup.covers.map(row => row.file), ...setup.extraSceneInputs];
   const uploaded = relative.startsWith(inputFolder+'/') && names.length===3 && /^[a-f0-9]{64}-/.test(names[2]) && Boolean(mediaTypes[path.extname(relative).toLowerCase()]);
   const mutableArtifact = /^\.showreel-progress\/artifacts\/[a-f\d]+\.(png|webp|jpg|jpeg|wav|mp3|mp4)$/i.test(relative);
-  const publicRoot = new Set(['assets', 'visual', 'fonts', 'media', 'images', 'shots', 'qa', 'out']);
+  const publicRoot = new Set(['assets', 'visual', 'fonts', 'media', 'images', 'shots', 'qa', 'out', 'shared', 'scenes', 'audio', 'sound', 'input']);
   if (names.some(name => name === '..' || /^\.env(\.|$)/i.test(name)) || /\.(key|pem|p12)$/i.test(relative)) return null;
   const threeModule = /^vendor\/three\/(?:build|examples\/jsm)\/.+\.(?:js|wasm)$/u.test(relative)
     && names.every(name => name && !name.startsWith('.'));
   const finalAudio = names[0] === '.showreel-progress' && names[1] === 'revisions'
     && finalReviewAudioPath(read(root, progressPath, {})?.preview) === relative;
-  const allowed = names.length === 1 && !relative.startsWith('.') || metadata.includes(relative) || canonical.includes(relative) || finalAudio ||
-    uploaded || setup.userInputs?.some(a=>a.file===relative && mediaTypes[path.extname(relative).toLowerCase()]) || mutableArtifact || threeModule || publicRoot.has(names[0]) && names.every(name => !name.startsWith('.'));
-  return allowed ? optionalFile(root, relative) : null;
+  const privateArtifact = metadata.includes(relative) || finalAudio || uploaded || mutableArtifact;
+  const exposed = isDiscoverablePath(relative) && (names.length === 1 || canonical.includes(relative) ||
+    setup.userInputs?.some(a=>a.file===relative && mediaTypes[path.extname(relative).toLowerCase()]) || publicRoot.has(names[0]));
+  if (!privateArtifact && !threeModule && !exposed) return null;
+  const file = optionalFile(root, relative);
+  if (!file) return null;
+  try {
+    const resolved = path.relative(fs.realpathSync(root), fs.realpathSync(file));
+    // Public aliases must also resolve to public path segments. Private runtime files have exact allowlist entries.
+    return isDiscoverablePath(resolved) || (privateArtifact || threeModule) && resolved === relative ? file : null;
+  } catch { return null; }
 }

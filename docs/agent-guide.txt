@@ -209,9 +209,9 @@ https://lao-hu.com/learn/laohu-creative-skills/
 
 24. 视听声音导演与全轨音频提示词：laohu-audio
 
-适合：根据无声视频、关键帧或《视听动作提示清单》与参考草稿 SRT，为支持看视频生音、多参考音频、0.1 秒级时间戳与分轨输出的新一代音频模型（如 SeedAudio 1.5）编写一体化中文三段式全轨音频提示词；也支持无词拟音动效、反僵硬 SRT 气口重构、跨拍《画面返调预警单》、听后定点返修与确定性音画封装测量（audio-qa.mjs）。
+适合：视听声音导演与双模式音频制作。默认【模式二·本地确定性配声】保留已有原人声，用内置 laohu-sound.py 检索精选真实 Foley（Freesound/Mixkit/Kenney）与长曲 BGM、用 Python/Surge XT/sfizz 合成精准卡点底层（sub-drop/riser/whoosh），经 FFmpeg 反抽吸侧链与两遍线性 loudnorm 导出四条独立 WAV 与试听页（BGM 不满意时联动 laohu-arrangement 定制纯音乐提示词）；另支持【模式一·云端提示词直出】为 Seed-Audio-1.5 等模型编写增强中文三段式＋官方 [起点s:终点s] 全轨提示词（≤ 6 分钟、≤ 10,000 字符）与官方分轨提示词（≤ 6 轨）。
 请提供：无声成片、关键帧或动作提示清单、草稿 SRT 或台词原文、可用声音参考槽位及情绪反差诉求；已生成音频需返修时提供具体实听反馈。
-交付：单块可直接复制的纯正向中文三段式音频提示词（【基础设定】【整体情绪与音乐走向】【分时声音内容】），块外附参考挂载清单、SRT 调拍摘要／《画面返调预警单》及人声分轨回流 laohu-asrcut 编译双语字幕、laohu-motion 压制成片的闭环指引。
+交付：模式二默认交付 4 条独立 48kHz/24-bit WAV（人声/BGM/SFX/终混）、交互试听页、素材许可清单、audio-qa.mjs 客观测量收据与封装预览 MP4（长片先交黄金样片）；模式一交付单块可直接复制的增强中文三段式提示词（第三段采用官方 [起点s:终点s] 与整句完整引号）及分轨／字幕回流闭环指引。
 边界：专注音频生成导演与按需技术测量；原始口播录音降噪、EQ 与响度修音唯一归属 laohu-asrcut，独立歌曲谱曲编曲与乐谱/MIDI 唯一归属 laohu-arrangement，无声画面渲染与字幕合体归属 laohu-motion；提示词与工具测量均不替代亲耳试听。
 官方定义：https://github.com/LaohuAD/laohu-creative-skills/blob/main/.agents/skills/laohu-audio/SKILL.md
 
