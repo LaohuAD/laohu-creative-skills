@@ -476,3 +476,20 @@ These source scopes support conditional local questions and production mapping o
   - **ACES Filmic Tone Mapping（学院色彩编码系统电影色调映射）**：Academy of Motion Picture Arts and Sciences (AMPAS) 行业标准（实时渲染近似拟合参见 Krzysztof Narkowicz, "ACES Filmic Tone Mapping Curve", 2015），以 S 型高光滚降曲线平滑压缩高动态范围亮部并保持自然色相。
   - **Real-Time Optical Depth of Field / Halation（实时光学景深与胶片溢光）**：基于薄透镜弥散圆（*Circle of Confusion*）焦平面离焦模型、胶片乳剂层背散射红橙溢光（*Halation*）及确定性时域微颗粒合成（参见 Tomas Akenine-Möller, Eric Haines & Naty Hoffman, *Real-Time Rendering*, 4th ed., CRC Press, 2018）。
 - 以上理论溯源与规则升级记录用于指导条件化创作与渲染参数选型，不替代沙箱实渲验真、独立对比评估与人类终审。
+
+## 2026-12-17 · 独立审片中的关系判断
+
+沿用上一轮隔离研究台账的历史线索与以下三组出处，本轮未重新核验外链。上轮候选未获优选，出现答非所问与标签拥挤。本次将具体排查移至 [Wave 5](references/production-collaboration.md)，先答当前问题和示范后简写属于待验证的本地改法。
+
+- 本仓 1.10.0 的 42593f7f 中 laohu-motion-relations、laohu-motion-collage 和 meaning-to-motion。回收成员与呈现实例分离、轮廓端点、材料证据与起中落核验。旧引擎接口不移植。
+- [Palmer 的共同区域研究](https://eric.ed.gov/?id=EJ450926)与[Heiser、Tversky 的机械图箭头实验](https://www.tc.columbia.edu/faculty/bt2158/faculty-profile/files/sincomprehendingandproducingmechanicaldiagrams.PDF)。区域可以让人分组，箭头可能引入功能读法。不能从分组推出确切关系，也不能从箭头推出真实因果。
+- [OpenStax 的集合运算](https://openstax.org/books/contemporary-mathematics/pages/1-4-set-operations-with-two-sets)和[UpSet](https://vdl.sci.utah.edu/publications/2014_infovis_upset/)给出成员判定与矩阵替代方案。面积、次数、成员不可混用。
+- [动画理解综述](https://www.tc.columbia.edu/faculty/bt2158/faculty-profile/files/_Morrison_Betrancourt_AnimationCanitfacilitate.pdf)与[统计图形转场研究](https://vis.stanford.edu/papers/animated-transitions.html)。从结构对应、可追踪与分阶段演变取法。不能外推出任意动画的最佳速度。
+
+## 2026-12-17 · 镜头备料
+
+[按镜头备料](references/direction-and-brief.md) 承接本仓上一轮隔离候选「从素材倒推镜头」。本轮用唱片画幅和演唱原片核对裁区、采样与来源去重。动图处置、机位余量与回退顺序为本地工作建议，未做跨片验证。
+
+## 2026-12-17 · 变速与跨镜摄影
+
+[分工](references/production-collaboration.md)与[交接测法](references/motion-language.md)沿用本仓隔离候选「上镜的终点怎样接成下镜的起点」和剖面样片的正视复位记录。比例由透视相似三角形推得。两端复位数据只覆盖该样片，变速取舍与遮挡排查是工作建议，尚无跨片效果结论。

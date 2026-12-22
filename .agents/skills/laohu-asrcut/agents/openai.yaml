@@ -1,4 +1,4 @@
 interface:
   display_name: "laohu-asrcut | 老胡口播与录屏剪辑"
-  short_description: "用音频驱动粗剪、精剪与情绪气口整形，输出审阅页、音视频、字幕或动画交接时间轴，也支持独立修音。"
+  short_description: "录音录屏粗剪、精剪、字幕与修音，也能挑原话、整理讲解稿、按授权补讲并对齐画面。"
   default_prompt: "使用 $laohu-asrcut 根据我的录音、录屏或 ASR/SRT 做粗剪、情绪气口精剪和表达梳理，给我清晰可核对的审阅结果，并按我指定的范围导出音视频、字幕或动画交接材料。"

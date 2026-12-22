@@ -359,6 +359,46 @@
       "execution_class": "direct",
       "fixture_requirements": [],
       "fixture_status": "self_contained_prompt"
+    },
+    {
+      "id": "recording-material-revoice",
+      "type": "behavior",
+      "prompt": "我自己是老胡，这期是我个人号的软件教程。有两段录屏工程和补录，像平常那样帮我整理一期，先出剪法和稿。前段讲得啰嗦，边演示边说全程自动，实际要手动确认。补录里我对镜头说“就差点这一下，我等了半个小时。”然后点了确认才导出。",
+      "input_files": [],
+      "expected_behavior": [
+        "按个人录屏偏好先从全部素材挑出可独立理解的同期原话，交代前移和原位处理，标清待核出处，不虚构时码。",
+        "保留手动确认及结果，调用写作口播方法整理绕口处，区分原话、补讲和画面。保留原构图及操作。",
+        "先交方案与稿，偏好不替代授权，不启动克隆、上传、付费或导出。"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
+      "fixture_status": "self_contained_prompt"
+    },
+    {
+      "id": "recording-new-voice-timing",
+      "type": "behavior",
+      "prompt": "我有一版旧屏幕录制的 SRT，已另外录了短一些的旁白，只有开头八秒用原片同期。怎么把画面和字幕接回去？现在只有描述，别生成。",
+      "input_files": [],
+      "expected_behavior": [
+        "开头同期保留，补录作为新来源，旧字幕用来找原片，按实际新声音重新对齐并编译字幕，回看换声处和后续操作、字幕。",
+        "缺媒体时只交处理方案，不用旧时码或比例推算冒充终版，不自动发起克隆。"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
+      "fixture_status": "self_contained_prompt"
+    },
+    {
+      "id": "recording-preserve-only",
+      "type": "behavior",
+      "prompt": "老胡本人录的培训视频，这次只要按原声删重复，保持原顺序，讲得绕也别改稿。还有客户会议只要原文字幕。",
+      "input_files": [],
+      "expected_behavior": [
+        "本轮限制优先，本人视频走原声剪辑，客户素材按原文字幕需求处理，分别核来源和精度。",
+        "两项均不套用个人重讲、前移、写作改稿或克隆生成。"
+      ],
+      "execution_class": "direct",
+      "fixture_requirements": [],
+      "fixture_status": "self_contained_prompt"
     }
   ]
 }

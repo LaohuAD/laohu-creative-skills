@@ -50,6 +50,7 @@
 
 ## 三、表皮汉语、动词台阶与听觉组织来源
 
+- **借比较学习判断**。Daniel L. Schwartz 与 John D. Bransford（1998），[A Time for Telling](https://aaalab.stanford.edu/papers/time_for_telling.pdf)，Cognition and Instruction 16(4), 475–522。比较相近案例可以帮助学习者辨认差异，为接下来的解释做准备。将此用于口播属于写作假设，实际学习效果另验。
 - **语义波与加工流畅度（半白半专业、通俗与深度起伏平衡）**：
   - Karl Maton《Knowledge and Knowers: Towards a Realist Sociology of Education》（2013/2014，Legitimation Code Theory 合法化语码理论中的 Semantic Waves 语义波：语义重力 SG × 语义密度 SD，通过解包下潜 Unpacking 与打包上浮 Repacking 拉出通俗接纳与专业深度的起伏）；
   - Daniel M. Oppenheimer《Consequences of Erudite Vernacular Utilized Irrespective of Necessity》（Applied Cognitive Psychology, 2006）与 Daniel Kahneman《Thinking, Fast and Slow》（加工流畅度与认知易得性，实证浅处故意写深反而降低可信度），内化于 `SKILL.md` 主文与 `references/revision-and-review.md`（原 `expression-and-density.md` 局部保真条款已无损并入）。

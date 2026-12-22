@@ -1,5 +1,5 @@
 {
-  "version": "3.2.1",
-  "notice": "找茬、分析、自进化支持对照选择与续接上次记录，文章口播可分开成稿，配声可分轨试听。",
+  "version": "3.3.0",
+  "notice": "口播写作保留开场冲突，作词可逐句推敲重音和换气，录屏剪辑与动画制作同步更新。",
   "details_url": "https://github.com/LaohuAD/laohu-creative-skills/blob/main/CHANGELOG.md"
 }
